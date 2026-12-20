@@ -2234,3 +2234,9 @@ body[data-skin="classic"] {
   border-color: var(--line-hi);
   color: var(--bright);
 }
+
+.helper-error {
+  display: block;
+  margin-top: 4px;
+  color: #e0a05a;
+}

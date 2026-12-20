@@ -54,7 +54,7 @@ Nach Code-Änderungen reicht ein Klick auf ↻ bei der Erweiterung und ein Neula
 
 ### Automatische Updates (Update-Helfer)
 
-Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig.
+Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; dort beginnt der Befehl mit `py` statt `python3`. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; der Befehl beginnt dort mit `py` statt `python3`.
 
 1. In TradeDeck unter **⚙ → Updates** den angezeigten Befehl kopieren. Er enthält die ID deiner Installation.
 2. Im Terminal im TradeDeck-Ordner ausführen, z. B. `python3 tools/updater/install.py --id abcd…`. Bei einer ZIP-Installation ist das der entpackte Ordner (der Helfer liegt seit 0.6.2 in der ZIP), bei einem Git-Klon der Repo-Ordner. Das richtet den Helfer für Chrome, Brave, Edge, Chromium und Vivaldi ein.

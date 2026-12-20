@@ -174,6 +174,15 @@
     } catch (err) {
       state.ninjaError = String(err.message || err);
     }
+    // After an error try again in a minute instead of never.
+    if (state.ninjaError) {
+      setTimeout(() => {
+        if (state.ninjaKey === key && !state.ninja) {
+          state.ninjaKey = "";
+          loadNinja();
+        }
+      }, 60e3);
+    }
     queueHighlight();
   }
 
@@ -194,11 +203,23 @@
     const on = state.settings.ninjaPrices && snap;
     let cheapest = null;
 
-    for (const row of rows) {
+    for (const [i, row] of rows.entries()) {
       const old = row.querySelector(".td-price");
       if (!on) {
-        old?.remove();
         row.classList.remove("td-cheapest");
+        // Prices switched on but poe.ninja failed: say so once, at the first listing.
+        if (i === 0 && state.settings.ninjaPrices && state.ninjaError) {
+          const badge = priceBadge(row);
+          const msg = `⚠ poe.ninja-Preise nicht geladen: ${state.ninjaError}`;
+          if (badge.dataset.key !== msg) {
+            badge.dataset.key = msg;
+            badge.className = "td-price td-price--error";
+            badge.textContent = msg;
+            badge.title = "TradeDeck versucht es jede Minute erneut.";
+          }
+        } else {
+          old?.remove();
+        }
         continue;
       }
       const price = Pricing.parsePrice(getPrice(row));
@@ -271,7 +292,7 @@
         tag = document.createElement("div");
         tag.className = "td-cheapest-tag";
         tag.textContent = "◆ Günstigstes Angebot";
-        row.prepend(tag);
+        row.append(tag); // positioned via CSS, not part of the row's layout
       } else if (!isCheapest) {
         tag?.remove();
       }

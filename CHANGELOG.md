@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.3] – 2026-12-20
+
+### Hinzugefügt
+- Lassen sich die poe.ninja-Preise nicht laden, steht der Grund beim ersten Angebot. TradeDeck versucht es jede Minute erneut statt gar nicht mehr
+- Update-Helfer: Unter ⚙ steht, was der Browser meldet, wenn der Helfer eingerichtet ist, aber nicht antwortet
+
+### Geändert
+- Update-Helfer unter Windows: Der angezeigte Befehl beginnt mit `py` statt `python3`, mit Hinweis auf Python 3. Die Ausgabe der Einrichtung bricht in Konsolen ohne UTF-8 nicht mehr ab
+
+### Behoben
+- Der Hinweis „◆ Günstigstes Angebot“ verschiebt das Angebot nicht mehr: Er sitzt als Schild auf der oberen Kante, die Zeile bleibt in einer Linie mit den übrigen
+- Update-Helfer unter macOS: Die Einrichtung entfernt die Quarantäne-Markierung aus dem Download, die den Start durch den Browser verhindern konnte
+
 ## [0.6.2] – 2026-12-20
 
 ### Behoben

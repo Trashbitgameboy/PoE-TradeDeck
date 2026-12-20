@@ -547,11 +547,14 @@ const HELPER = "de.tradedeck.updater";
 let helper = null; // { version, method: "git" | "zip", dir } once it answers
 
 async function pingHelper() {
+  let helperError = "";
   try {
     const res = await chrome.runtime.sendNativeMessage(HELPER, { cmd: "ping" });
     helper = res?.ok ? res : null;
-  } catch {
-    helper = null; // not installed
+    if (!helper) helperError = res?.error || "keine Antwort";
+  } catch (err) {
+    helper = null; // not installed or not startable
+    helperError = String(err?.message || err);
   }
   const s = await Store.get("settings");
   $("#set-autoinstall").checked = Boolean(s.autoInstall);
@@ -562,9 +565,14 @@ async function pingHelper() {
     );
   } else {
     // Not set up yet: show the one-time command with this extension's ID.
-    const cmd = `python3 tools/updater/install.py --id ${chrome.runtime.id}`;
+    const windows = /win/i.test(navigator.userAgentData?.platform || navigator.platform || "");
+    const cmd = windows
+      ? `py tools\\updater\\install.py --id ${chrome.runtime.id}`
+      : `python3 tools/updater/install.py --id ${chrome.runtime.id}`;
     $("#helper-status").replaceChildren(
-      "Update-Helfer nicht eingerichtet. Einmalig im Terminal im TradeDeck-Ordner ausführen:",
+      windows
+        ? "Update-Helfer nicht eingerichtet. Braucht Python 3 (python.org, mit „py launcher“). Einmalig in der Eingabeaufforderung im TradeDeck-Ordner ausführen:"
+        : "Update-Helfer nicht eingerichtet. Einmalig im Terminal im TradeDeck-Ordner ausführen:",
       el("code", { className: "helper-cmd", textContent: cmd }),
       el("button", {
         type: "button",
@@ -574,7 +582,11 @@ async function pingHelper() {
           await navigator.clipboard.writeText(cmd);
           e.target.textContent = "Kopiert ✓";
         }
-      })
+      }),
+      // What the browser said – helps when it is set up but still does not answer.
+      helperError && !/not found/i.test(helperError)
+        ? el("span", { className: "helper-error", textContent: `Browser meldet: ${helperError}` })
+        : ""
     );
   }
   $("#update-auto").hidden = !helper;

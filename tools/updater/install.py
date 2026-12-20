@@ -13,7 +13,14 @@ import json
 import os
 import re
 import stat
+import subprocess
 import sys
+
+# Windows consoles may not speak UTF-8: never let "✓" stop the setup.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, ValueError):
+    pass
 
 HOST = "de.tradedeck.updater"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,6 +94,10 @@ def install(ext_id, ext_dir):
             print(f"✓ {browser}")
     else:
         os.chmod(SCRIPT, os.stat(SCRIPT).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        if sys.platform == "darwin":
+            # Files from a downloaded ZIP carry the quarantine flag; the browser
+            # may then refuse to start the helper.
+            subprocess.run(["xattr", "-d", "com.apple.quarantine", SCRIPT], capture_output=True)
         browsers = MAC if sys.platform == "darwin" else LINUX
         for browser, base in browsers.items():
             if not os.path.isdir(os.path.join(HOME, base)):
