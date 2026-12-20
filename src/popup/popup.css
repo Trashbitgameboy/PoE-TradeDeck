@@ -169,6 +169,108 @@ body.is-panel #panel-collapse {
   color: #ff2bd6;
 }
 
+/* ---------- dock-position adaptations (left / bottom / window) ---------- */
+[data-dock="left"] #panel-collapse {
+  left: auto;
+  right: 0;
+  padding: 0 0 0 2px;
+  border-left: 1px solid var(--line-hi);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.55);
+}
+[data-skin="minimal"][data-dock="left"] #panel-collapse {
+  border-radius: 10px 0 0 10px;
+}
+[data-skin="pob"][data-dock="left"] #panel-collapse,
+[data-skin="pixel"][data-dock="left"] #panel-collapse,
+[data-skin="decker"][data-dock="left"] #panel-collapse {
+  border-radius: 0;
+}
+[data-skin="pixel"][data-dock="left"] #panel-collapse {
+  border-left: 2px solid #f4f4f4;
+  border-right: 0;
+}
+[data-skin="decker"][data-dock="left"] #panel-collapse {
+  border-left: 1px solid #00e5ff;
+  border-right: 0;
+}
+
+[data-dock="bottom"] #panel-collapse {
+  left: 50%;
+  right: auto;
+  top: 0 !important;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line-hi);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+[data-dock="bottom"] #panel-collapse:hover {
+  width: 64px;
+  height: 22px;
+}
+[data-skin="pixel"][data-dock="bottom"] #panel-collapse {
+  border: 2px solid #f4f4f4;
+  border-top: 0;
+  border-radius: 0;
+}
+[data-skin="decker"][data-dock="bottom"] #panel-collapse {
+  border: 1px solid #00e5ff;
+  border-top: 0;
+  border-radius: 0;
+}
+
+/* Bottom dock: compact horizontal header + multi-column grid for searches & settings */
+[data-dock="bottom"] .top {
+  padding: 20px 14px 4px;
+}
+[data-dock="bottom"] .list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 6px;
+}
+[data-dock="bottom"] .list .folder,
+[data-dock="bottom"] .list .folder-empty,
+[data-dock="bottom"] .list .empty {
+  grid-column: 1 / -1;
+}
+[data-dock="bottom"] #tab-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+[data-dock="bottom"] #tab-settings[hidden] {
+  display: none;
+}
+[data-dock="bottom"] #tab-settings .set-card {
+  margin: 0;
+}
+[data-dock="bottom"] #tab-settings .set-foot {
+  grid-column: 1 / -1;
+}
+
+/* Detached window: clean top-right close button */
+[data-dock="window"] #panel-collapse {
+  left: auto;
+  right: 8px;
+  top: 8px !important;
+  transform: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: none;
+}
+[data-dock="window"] #panel-collapse:hover {
+  width: 26px;
+}
+
 .item-head {
   position: relative;
   margin: 0 10px;
@@ -733,6 +835,98 @@ button:hover,
   margin: 4px 2px 0;
   text-align: center;
   opacity: 0.8;
+}
+
+/* ---------- full-text stat highlight picker ---------- */
+.term-picker {
+  position: relative;
+  margin-top: 8px;
+}
+
+.term-picker input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.term-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 2px;
+  border: 1px solid var(--line-hi);
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.term-opt {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 8px;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--text) !important;
+  font-size: 12px !important;
+  text-align: left;
+  cursor: pointer;
+}
+
+.term-opt:hover {
+  background: rgba(226, 182, 92, 0.14) !important;
+  color: var(--bright) !important;
+}
+
+.term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.term-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid #3f5d72;
+  border-radius: 3px;
+  background: rgba(127, 179, 213, 0.14);
+  color: #cfe6f5;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.term-chip button {
+  min-height: 0;
+  padding: 0 2px;
+  border: 0 !important;
+  background: none !important;
+  color: inherit !important;
+  font-size: 11px;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.term-chip button:hover {
+  opacity: 1;
+}
+
+[data-skin="decker"] .term-chip {
+  border-color: var(--neon);
+  border-radius: 0;
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--neon);
+}
+
+[data-skin="pixel"] .term-chip {
+  border-color: #f4f4f4;
+  border-radius: 0;
 }
 
 [data-skin="minimal"] .set-card {

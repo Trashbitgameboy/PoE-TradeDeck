@@ -60,6 +60,130 @@
   opacity: 0.55;
 }
 
+/* ---------- 1-click mod +/- filter buttons ---------- */
+.td-mod-line {
+  position: relative;
+}
+
+.td-mod-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.td-mod-line:hover .td-mod-acts,
+.td-mod-acts:focus-within {
+  opacity: 1;
+}
+
+.td-mod-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  border-radius: 2px;
+  font: 700 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.td-mod-add {
+  border: 1px solid #3c7a44;
+  background: rgba(34, 78, 40, 0.85);
+  color: #9bf2a3;
+}
+
+.td-mod-add:hover {
+  border-color: #6fd16f;
+  background: #2c6633;
+  color: #fff;
+}
+
+.td-mod-rm {
+  border: 1px solid #7d362d;
+  background: rgba(84, 30, 24, 0.85);
+  color: #ff9c8a;
+  opacity: 0.45;
+}
+
+.td-mod-acts--active .td-mod-rm {
+  opacity: 1;
+}
+
+.td-mod-rm:hover {
+  opacity: 1;
+  border-color: #e0705a;
+  background: #6e261f;
+  color: #fff;
+}
+
+[data-td-skin="minimal"] .td-mod-btn {
+  border-radius: 5px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[data-td-skin="minimal"] .td-mod-add {
+  border-color: #2d5a36;
+  background: #18271b;
+  color: #6fd16f;
+}
+[data-td-skin="minimal"] .td-mod-rm {
+  border-color: #662e26;
+  background: #281715;
+  color: #e0705a;
+}
+
+[data-td-skin="pob"] .td-mod-btn {
+  border-radius: 0;
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+}
+[data-td-skin="pob"] .td-mod-add {
+  border-color: #33ff77;
+  background: #08180e;
+  color: #33ff77;
+}
+[data-td-skin="pob"] .td-mod-rm {
+  border-color: #ff5555;
+  background: #1c0808;
+  color: #ff5555;
+}
+
+[data-td-skin="pixel"] .td-mod-btn {
+  border-radius: 0;
+  border-width: 2px;
+  font-family: "Courier New", monospace;
+}
+[data-td-skin="pixel"] .td-mod-add {
+  border-color: #38b764;
+  background: #1f2a5a;
+  color: #a7f070;
+}
+[data-td-skin="pixel"] .td-mod-rm {
+  border-color: #ef7d57;
+  background: #1f2a5a;
+  color: #ff8e7c;
+}
+
+[data-td-skin="decker"] .td-mod-btn {
+  border-radius: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+[data-td-skin="decker"] .td-mod-add {
+  border-color: #39ff14;
+  background: rgba(10, 26, 14, 0.92);
+  color: #39ff14;
+  box-shadow: 0 0 6px rgba(57, 255, 20, 0.3);
+}
+[data-td-skin="decker"] .td-mod-rm {
+  border-color: #ff3b5c;
+  background: rgba(30, 10, 16, 0.92);
+  color: #ff3b5c;
+  box-shadow: 0 0 6px rgba(255, 59, 92, 0.3);
+}
+
 /* ---------- save dialog ---------- */
 
 /* ---------- poe.ninja prices ---------- */
@@ -313,6 +437,54 @@
   box-shadow: -4px 0 18px rgba(184, 145, 63, 0.35);
 }
 
+/* Dock positions: left, bottom, detached window */
+[data-td-dock="left"] #td-dock-toggle {
+  right: auto;
+  left: 0;
+  padding: 5px 7px 5px 5px;
+  border-right: 1px solid #6b4a26;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 3px 0 14px rgba(0, 0, 0, 0.7);
+}
+[data-td-dock="left"] #td-dock-toggle:hover {
+  transform: translateY(-50%) translateX(2px);
+}
+
+[data-td-dock="bottom"] #td-dock-toggle {
+  right: auto;
+  left: 50%;
+  top: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 40px;
+  padding: 6px 6px 4px;
+  border-right: 1px solid #6b4a26;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.7);
+}
+[data-td-dock="bottom"] #td-dock-toggle:hover {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+[data-td-dock="window"] #td-dock-toggle {
+  right: 14px;
+  top: auto;
+  bottom: 14px;
+  transform: none;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 1px solid #6b4a26;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+}
+[data-td-dock="window"] #td-dock-toggle:hover {
+  transform: translateY(-2px);
+}
+
 #td-dock-toggle img {
   width: 30px;
   height: 30px;
@@ -373,6 +545,43 @@
 }
 [data-td-skin="decker"] #td-dock-toggle img {
   filter: contrast(1.15) hue-rotate(155deg) saturate(1.4);
+}
+
+/* Skin + dock-edge border alignment for left, bottom & window */
+[data-td-dock="left"] #td-dock-toggle {
+  border-left: 0 !important;
+  border-right-width: 1px !important;
+  border-right-style: solid !important;
+}
+[data-td-skin="pixel"][data-td-dock="left"] #td-dock-toggle {
+  border-right: 2px solid #f4f4f4 !important;
+  border-radius: 0 !important;
+}
+[data-td-skin="minimal"][data-td-dock="left"] #td-dock-toggle {
+  border-radius: 0 10px 10px 0 !important;
+}
+[data-td-skin="pob"][data-td-dock="left"] #td-dock-toggle,
+[data-td-skin="decker"][data-td-dock="left"] #td-dock-toggle {
+  border-radius: 0 !important;
+}
+[data-td-dock="bottom"] #td-dock-toggle {
+  border-bottom: 0 !important;
+  border-right-width: 1px !important;
+  border-right-style: solid !important;
+}
+[data-td-skin="pixel"][data-td-dock="bottom"] #td-dock-toggle {
+  border: 2px solid #f4f4f4 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+}
+[data-td-skin="pob"][data-td-dock="bottom"] #td-dock-toggle,
+[data-td-skin="decker"][data-td-dock="bottom"] #td-dock-toggle {
+  border-radius: 0 !important;
+}
+[data-td-skin="pixel"][data-td-dock="window"] #td-dock-toggle,
+[data-td-skin="pob"][data-td-dock="window"] #td-dock-toggle,
+[data-td-skin="decker"][data-td-dock="window"] #td-dock-toggle {
+  border-radius: 0 !important;
 }
 
 /* ---------- skins on the trade page (html[data-td-skin="<id>"]) ---------- */

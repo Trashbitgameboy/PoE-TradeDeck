@@ -15,10 +15,11 @@
       secretSounds: false,
       soundVolume: 0.5,
       highlightMods: true,
-      highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
+      highlightTerms: [], // selected stats/terms to highlight in blue
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
       skin: "classic",
+      panelPosition: "right", // "right" | "left" | "bottom" | "window"
       updateCheck: true, // look for new GitHub releases (see lib/update.js)
       autoInstall: false // install them via the update helper (tools/updater) without a click
     }

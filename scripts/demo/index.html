@@ -44,6 +44,16 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
+body[data-dock="left"] main{grid-template-columns:380px minmax(0,1fr)}
+body[data-dock="left"] .trade{order:2}
+body[data-dock="left"] aside{order:1}
+body[data-dock="bottom"] main{grid-template-columns:minmax(0,1fr);padding-bottom:340px}
+body[data-dock="bottom"] aside{position:fixed;left:0;right:0;bottom:0;top:auto !important;height:320px !important;margin:0 !important;z-index:40}
+body[data-dock="bottom"] aside .frame{border-width:1px 0 0 0 !important}
+body[data-dock="bottom"] aside iframe{width:100% !important;height:100% !important}
+body[data-dock="window"] main{grid-template-columns:minmax(0,1fr)}
+body[data-dock="window"] aside{position:fixed;right:24px;bottom:24px;top:auto !important;width:390px;height:min(680px,82vh) !important;margin:0 !important;z-index:50;border-radius:6px;overflow:hidden}
+body[data-dock="window"] aside .frame{border:1px solid var(--line-hi) !important;box-shadow:0 16px 48px rgba(0,0,0,.85) !important}
 body.panel-collapsed main{grid-template-columns:minmax(0,1fr);gap:0}
 body.panel-collapsed aside{display:none}
 body:not(.panel-collapsed) #td-dock-toggle{opacity:0;pointer-events:none;transform:translateY(-50%) translateX(100%)}
@@ -262,7 +272,9 @@ body.panel-mode .popup p{display:none}
   const STATS = ["+# to maximum Life", "+#% to Fire Resistance", "+#% to Cold Resistance", "+#% to Lightning Resistance",
     "+#% to Fire and Cold Resistances", "+#% to Cold and Lightning Resistances", "+#% to Fire and Lightning Resistances",
     "+#% to all Elemental Resistances", "+#% to Chaos Resistance", "#% increased Attack Speed", "#% increased Movement Speed",
-    "+# to Strength", "+# to Dexterity", "+# to Intelligence", "+# to maximum Energy Shield", "#% increased maximum Life"];
+    "+# to Strength", "+# to Dexterity", "+# to Intelligence", "+# to maximum Energy Shield", "#% increased maximum Life",
+    "#% increased Armour", "Blood Magic", "Adds # to # Physical Damage", "Bow Attacks fire # additional Arrows",
+    "+# to Level of all Projectile Skills"];
   function statMatches(q) {
     if (!q.trim()) return [];
     if (q.startsWith("~")) {
@@ -344,11 +356,24 @@ body.panel-mode .popup p{display:none}
   $("ver").textContent = `v${window.DEMO_VERSION || ""}`;
   setGame("poe2");
 
+  // Sync demo layout with the panelPosition setting (right / left / bottom / window).
+  demoChrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.settings?.newValue?.panelPosition) {
+      document.body.dataset.dock = changes.settings.newValue.panelPosition;
+      syncCollapseY();
+    }
+  });
+
   // Keep the collapse button inside the demo iframe at the exact same screen height as #td-dock-toggle (50vh).
   const syncCollapseY = () => {
+    const dock = document.body.dataset.dock || "right";
     const iframe = $("popup");
     const btn = iframe?.contentDocument?.getElementById("panel-collapse");
     if (!iframe || !btn) return;
+    if (dock === "bottom" || dock === "window") {
+      btn.style.top = "";
+      return;
+    }
     const rect = iframe.getBoundingClientRect();
     btn.style.top = `${Math.max(40, window.innerHeight / 2 - rect.top)}px`;
   };

@@ -13,6 +13,9 @@
     normalizeStat,
     getSearchedStats,
     getModLines,
+    getModText,
+    addStatFilter,
+    removeStatFilter,
     getSearchName
   } = globalThis.TDSite;
   const Store = globalThis.TDStore;
@@ -34,6 +37,7 @@
   async function loadState() {
     state.settings = await Store.get("settings");
     document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
+    document.documentElement.dataset.tdDock = state.settings.panelPosition || "right";
   }
 
   const playAlertSound = () =>
@@ -73,19 +77,55 @@
     if (node.textContent !== value) node.textContent = value;
   }
 
+  function ensureModActions(line, rawText, isHit) {
+    line.classList.add("td-mod-line");
+    let acts = line.querySelector(":scope > .td-mod-acts");
+    if (!acts) {
+      acts = document.createElement("span");
+      acts.className = "td-mod-acts";
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "td-mod-btn td-mod-add";
+      addBtn.textContent = "+";
+      addBtn.title = "Mod zum Suchfilter hinzufügen";
+      addBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        addStatFilter(acts.dataset.mod || rawText);
+      });
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "td-mod-btn td-mod-rm";
+      rmBtn.textContent = "−";
+      rmBtn.title = "Mod aus Suchfilter entfernen";
+      rmBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        removeStatFilter(acts.dataset.mod || rawText);
+      });
+      acts.append(addBtn, rmBtn);
+      line.append(acts);
+    }
+    acts.dataset.mod = rawText;
+    acts.classList.toggle("td-mod-acts--active", Boolean(isHit));
+  }
+
   function highlightRow(row, searched, terms) {
     const on = state.settings.highlightMods;
     const matched = new Set();
 
     for (const line of getModLines(row)) {
-      const raw = line.textContent.replace(/\s+/g, " ").trim();
+      const raw = getModText(line);
       const norm = normalizeStat(raw);
-      const hit = on && searched.find((f) => norm === f || norm.includes(f));
-      if (hit) matched.add(hit);
+      const hit = searched.find((f) => norm === f || norm.includes(f));
+      if (on && hit) matched.add(hit);
       const lower = raw.toLowerCase();
-      const term = on && terms.some((t) => lower.includes(t));
-      line.classList.toggle("td-mod-hit", Boolean(hit));
-      line.classList.toggle("td-mod-term", Boolean(term) && !hit);
+      const term =
+        on &&
+        terms.some((t) => (t.norm && (norm === t.norm || norm.includes(t.norm))) || lower.includes(t.raw));
+      line.classList.toggle("td-mod-hit", Boolean(on && hit));
+      line.classList.toggle("td-mod-term", Boolean(term) && !(on && hit));
+      ensureModActions(line, raw, Boolean(hit));
     }
 
     let badge = row.querySelector(":scope .td-mod-count");
@@ -422,7 +462,10 @@
     requestAnimationFrame(() => {
       highlightQueued = false;
       const searched = getSearchedStats();
-      const terms = (state.settings.highlightTerms || []).map((t) => t.trim().toLowerCase()).filter(Boolean);
+      const terms = (state.settings.highlightTerms || [])
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => ({ raw: t.toLowerCase(), norm: t.includes("#") ? normalizeStat(t) : "" }));
       const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
       rows.forEach((row) => highlightRow(row, searched, terms));
       priceAll(rows);

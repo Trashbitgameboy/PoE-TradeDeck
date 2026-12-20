@@ -96,6 +96,18 @@
             <select id="set-skin"></select>
           </label>
           <p id="skin-hint" class="hint small skin-hint"></p>
+          <label class="select">
+            Seitenleiste
+            <select id="set-dock">
+              <option value="right">Rechts</option>
+              <option value="left">Links</option>
+              <option value="bottom">Unten</option>
+              <option value="window">Losgelöstes Fenster</option>
+            </select>
+          </label>
+          <div class="backup" style="margin-top:6px">
+            <button type="button" id="detach-panel" class="ghost">↗ Als eigenes Fenster lösen</button>
+          </div>
         </div>
 
         <div class="set-card">
@@ -103,8 +115,12 @@
           <label class="check"><input type="checkbox" id="set-highlight" /> Gesuchte Mods hervorheben</label>
           <label class="check"><input type="checkbox" id="set-fuzzy" /> Volltextsuche („~“ automatisch voranstellen)</label>
           <label class="check"><input type="checkbox" id="set-ninja" /> poe.ninja-Preise &amp; Marktwert-Box anzeigen</label>
-          <label class="stack-label" for="set-terms">Eigene Highlight-Begriffe <span class="hint small">(einer pro Zeile)</span></label>
-          <textarea id="set-terms" rows="2" spellcheck="false" placeholder="maximum Life&#10;Fire Resistance"></textarea>
+          <div class="term-picker">
+            <label class="stack-label" for="term-search">Eigene Highlight-Begriffe <span class="hint small">(Volltextsuche mit Stat-Vorschlägen)</span></label>
+            <input id="term-search" type="search" autocomplete="off" spellcheck="false" placeholder="Stat suchen, z. B. cold fire res …" />
+            <div id="term-suggest" class="term-suggest" hidden></div>
+            <div id="term-chips" class="term-chips"></div>
+          </div>
         </div>
 
         <div class="set-card">

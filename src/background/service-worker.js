@@ -12,14 +12,45 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   return true; // async response
 });
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg?.type === "open-side-panel") {
-    const tabId = sender.tab?.id;
-    if (tabId !== undefined && chrome.sidePanel?.open) {
-      chrome.sidePanel.open({ tabId }).catch(() => {});
-    } else if (globalThis.browser?.sidebarAction?.open) {
-      globalThis.browser.sidebarAction.open().catch(() => {});
+let detachedWinId = null;
+
+async function openDetachedWindow() {
+  if (detachedWinId !== null) {
+    try {
+      await chrome.windows.update(detachedWinId, { focused: true });
+      return;
+    } catch {
+      detachedWinId = null;
     }
+  }
+  const win = await chrome.windows.create({
+    url: chrome.runtime.getURL("popup/popup.html?view=window"),
+    type: "popup",
+    width: 410,
+    height: 740
+  });
+  detachedWinId = win?.id ?? null;
+}
+
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type === "detach-panel") {
+    openDetachedWindow().catch(() => {});
+    return;
+  }
+  if (msg?.type === "open-side-panel") {
+    TDStore.get("settings")
+      .then((s) => {
+        if (s?.panelPosition === "window") return openDetachedWindow();
+        const tabId = sender.tab?.id;
+        if (tabId !== undefined && chrome.sidePanel?.open) {
+          return chrome.sidePanel.open({ tabId });
+        }
+        if (globalThis.browser?.sidebarAction?.open) {
+          return globalThis.browser.sidebarAction.open();
+        }
+        return openDetachedWindow();
+      })
+      .catch(() => {});
     return;
   }
   if (msg?.type !== "live-hit") return;

@@ -16,7 +16,7 @@
       { id: "lh1", item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", time: now - 120e3 },
       { id: "lh2", item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", time: now - 420e3 }
     ],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["+# to Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
 
   // Sample poe.ninja snapshots (made-up numbers, same shape as background/ninja.js builds).
@@ -149,6 +149,11 @@
     },
     runtime: {
       sendMessage: async (msg) => {
+        if (msg?.type === "detach-panel") {
+          document.body.classList.remove("panel-collapsed");
+          document.body.dataset.dock = "window";
+          return { ok: true };
+        }
         if (msg?.type === "open-side-panel") {
           document.body.classList.toggle("panel-collapsed");
           return { ok: true };

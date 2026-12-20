@@ -22,7 +22,13 @@
     // Dropdown search inputs (item search, stat filters, …) that understand a leading "~".
     fuzzyInput: "input.multiselect__input, .search-bar input, .filter-group input[type='text'], .filter-group input:not([type])",
     // Titles of the stat filters in the search form ("+# to maximum Life").
-    statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title"
+    statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title",
+    statFilterAddInput:
+      ".filter-group input.multiselect__input, .filter-group input[placeholder*='Add Stat' i], .filter-group input[type='text']",
+    statFilterOption:
+      ".filter-group .multiselect__option:not(.multiselect__option--disabled), #stat-drop button[data-p]",
+    statFilterRemove:
+      ".remove-btn, button.rm, button[title*='Remove' i], button[aria-label*='entfernen' i], .filter-remove"
   };
 
   // PoE 1: https://www.pathofexile.com/trade/search/Settlers/AbC123/live
@@ -130,6 +136,63 @@
     return "";
   }
 
+  /** Raw mod text without TradeDeck's own +/− buttons. */
+  function getModText(line) {
+    if (!line) return "";
+    const copy = line.cloneNode(true);
+    copy.querySelectorAll("[class^='td-'], [class*=' td-']").forEach((n) => n.remove());
+    return text(copy);
+  }
+
+  /** Remove a stat filter matching the given mod text from the trade form. */
+  function removeStatFilter(modText, root = document) {
+    const want = normalizeStat(modText);
+    if (!want) return false;
+    for (const titleEl of root.querySelectorAll(SELECTORS.statFilterTitle)) {
+      if (titleEl.closest(".row[data-id]")) continue;
+      const norm = normalizeStat(text(titleEl));
+      if (norm === want || want.includes(norm) || norm.includes(want)) {
+        const filterRow = titleEl.closest(".filter, .stat-filter") || titleEl.parentElement;
+        const rm = filterRow?.querySelector(SELECTORS.statFilterRemove);
+        if (rm) {
+          rm.click();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Add a stat filter matching the given mod text via the trade site's stat dropdown. */
+  function addStatFilter(modText, root = document) {
+    const input = root.querySelector(SELECTORS.statFilterAddInput);
+    if (!input) return false;
+    const words = normalizeStat(modText)
+      .replace(/[#%+()–-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!words) return false;
+    input.focus();
+    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    proto?.set?.call(input, `~${words}`);
+    input.dataset.tdPrev = input.value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const want = normalizeStat(modText);
+    setTimeout(() => {
+      const opts = [...root.querySelectorAll(SELECTORS.statFilterOption)].filter(
+        (el) => el.offsetParent !== null && !el.closest(".row[data-id]")
+      );
+      if (!opts.length) return;
+      const exact = opts.find((el) => normalizeStat(text(el)) === want);
+      const partial = opts.find((el) => {
+        const n = normalizeStat(text(el));
+        return n && (n.includes(want) || want.includes(n));
+      });
+      (exact || partial || opts[0]).click();
+    }, 120);
+    return true;
+  }
+
   const getModLines = (row) => [...row.querySelectorAll(SELECTORS.modLine)];
 
   globalThis.TDSite = {
@@ -141,6 +204,9 @@
     normalizeStat,
     getSearchedStats,
     getModLines,
+    getModText,
+    addStatFilter,
+    removeStatFilter,
     getSearchName
   };
 })();

@@ -652,15 +652,35 @@ function renderSoundOptions(includeSecret, selectedId) {
   $("#set-sound-id").value = Sounds.resolve(selectedId, includeSecret).id;
 }
 
+function applyDock(pos) {
+  const dock = pos || "right";
+  document.body.dataset.dock = dock;
+  const btn = $("#panel-collapse");
+  if (!btn) return;
+  const map = {
+    right: ["❯", "Seitenleiste nach rechts einklappen"],
+    left: ["❮", "Seitenleiste nach links einklappen"],
+    bottom: ["⌄", "Seitenleiste nach unten einklappen"],
+    window: ["✕", "Fenster schließen"]
+  };
+  const [glyph, tip] = map[dock] || map.right;
+  btn.textContent = glyph;
+  btn.title = tip;
+  btn.setAttribute("aria-label", tip);
+}
+
 async function renderSettings() {
   const s = await Store.get("settings");
   $("#set-skin").value = resolveSkin(s.skin);
   applySkin(s.skin);
+  const dock = s.panelPosition || "right";
+  $("#set-dock").value = dock;
+  applyDock(dock);
   $("#set-highlight").checked = s.highlightMods;
   $("#set-ninja").checked = s.ninjaPrices;
   $("#set-fuzzy").checked = s.fuzzySearch;
   $("#set-update").checked = s.updateCheck;
-  $("#set-terms").value = (s.highlightTerms || []).join("\n");
+  renderTermChips(s.highlightTerms || []);
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
   renderSoundOptions(Boolean(s.secretSounds), s.liveSoundId);
@@ -668,6 +688,20 @@ async function renderSettings() {
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
+$("#set-dock").addEventListener("change", async (e) => {
+  const pos = e.target.value;
+  applyDock(pos);
+  await saveSetting("panelPosition", pos);
+  if (pos === "window") {
+    chrome.runtime.sendMessage({ type: "detach-panel" }).catch?.(() => {});
+  }
+});
+$("#detach-panel").addEventListener("click", async () => {
+  applyDock("window");
+  await saveSetting("panelPosition", "window");
+  $("#set-dock").value = "window";
+  chrome.runtime.sendMessage({ type: "detach-panel" }).catch?.(() => {});
+});
 $("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
 $("#set-ninja").addEventListener("change", (e) => saveSetting("ninjaPrices", e.target.checked));
 $("#set-fuzzy").addEventListener("change", (e) => saveSetting("fuzzySearch", e.target.checked));
@@ -676,15 +710,127 @@ $("#set-update").addEventListener("change", async (e) => {
   if (e.target.checked) await Update.check();
   renderUpdate();
 });
-$("#set-terms").addEventListener("change", (e) =>
-  saveSetting(
-    "highlightTerms",
-    e.target.value
-      .split("\n")
-      .map((t) => t.trim())
-      .filter(Boolean)
-  )
-);
+
+// ---------- full-text stat autocomplete for custom highlights ----------
+let cachedStatTexts = null;
+let statTextsGame = "";
+
+async function loadStatTexts() {
+  const game = activePage?.game || "poe2";
+  if (cachedStatTexts && statTextsGame === game) return cachedStatTexts;
+  try {
+    const data = await tradeStats(game);
+    const seen = new Set();
+    const list = [];
+    for (const group of data?.result || []) {
+      for (const e of group.entries || []) {
+        const t = (e.text || "").trim();
+        if (!t || seen.has(t.toLowerCase())) continue;
+        seen.add(t.toLowerCase());
+        list.push(t);
+      }
+    }
+    cachedStatTexts = list;
+    statTextsGame = game;
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+function renderTermChips(terms) {
+  const box = $("#term-chips");
+  if (!box) return;
+  box.replaceChildren(
+    ...terms.map((t) =>
+      el(
+        "span",
+        { className: "term-chip" },
+        el("span", { textContent: t }),
+        el("button", {
+          type: "button",
+          textContent: "✕",
+          title: "Entfernen",
+          onclick: async () => {
+            const s = await Store.get("settings");
+            const next = (s.highlightTerms || []).filter((x) => x !== t);
+            await saveSetting("highlightTerms", next);
+            renderTermChips(next);
+          }
+        })
+      )
+    )
+  );
+}
+
+async function addHighlightTerm(term) {
+  const clean = (term || "").trim();
+  if (!clean) return;
+  const s = await Store.get("settings");
+  const cur = s.highlightTerms || [];
+  if (!cur.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+    const next = [...cur, clean];
+    await saveSetting("highlightTerms", next);
+    renderTermChips(next);
+  }
+  $("#term-search").value = "";
+  $("#term-suggest").hidden = true;
+}
+
+async function renderTermSuggestions() {
+  const q = $("#term-search").value.trim().toLowerCase();
+  const drop = $("#term-suggest");
+  if (!q) {
+    drop.hidden = true;
+    drop.replaceChildren();
+    return;
+  }
+  const words = q.split(/\s+/).filter(Boolean);
+  const [stats, s] = await Promise.all([loadStatTexts(), Store.get("settings")]);
+  const existing = new Set((s.highlightTerms || []).map((x) => x.toLowerCase()));
+  const hits = stats
+    .filter((t) => !existing.has(t.toLowerCase()) && words.every((w) => t.toLowerCase().includes(w)))
+    .slice(0, 8);
+  drop.hidden = false;
+  if (!hits.length) {
+    drop.replaceChildren(
+      el("button", {
+        type: "button",
+        className: "term-opt",
+        textContent: `„${$("#term-search").value.trim()}“ als eigenen Begriff hinzufügen`,
+        onclick: () => addHighlightTerm($("#term-search").value.trim())
+      })
+    );
+    return;
+  }
+  drop.replaceChildren(
+    ...hits.map((t) =>
+      el("button", {
+        type: "button",
+        className: "term-opt",
+        textContent: t,
+        onclick: () => addHighlightTerm(t)
+      })
+    )
+  );
+}
+
+$("#term-search").addEventListener("input", renderTermSuggestions);
+$("#term-search").addEventListener("focus", renderTermSuggestions);
+$("#term-search").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const first = $("#term-suggest").querySelector(".term-opt");
+    if (first) first.click();
+    else addHighlightTerm($("#term-search").value);
+  } else if (e.key === "Escape") {
+    $("#term-suggest").hidden = true;
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.(".term-picker")) $("#term-suggest").hidden = true;
+});
+
 $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
 $("#set-sound-id").addEventListener("change", (e) => {

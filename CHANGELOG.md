@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.15] – 2026-12-20
+
+### Hinzugefügt
+- **1-Klick-Mod-Filter (`+` / `−`):** Beim Drüberfahren über jede Mod-Zeile auf der Trade-Seite erscheinen grüne `+`- und rote `−`-Buttons (für alle 5 Skins gestaltet), um Mods direkt zu den Stat-Filtern hinzuzufügen oder zu entfernen
+- **Seitenleisten-Position & eigenes Fenster:** Unter **⚙ → Aussehen** lässt sich die Seitenleiste jetzt auf **Rechts**, **Links**, **Unten** (mit mehrspaltigem Grid) oder **Losgelöstes Fenster** (`↗ Als eigenes Fenster lösen`) umstellen – inklusive angepasster Einklapp-Buttons, Logo-Tabs und Skin-Styles
+- **Eigene Highlight-Begriffe mit Volltextsuche & Stat-Vorschlägen:** Statt einer einfachen Textbox schlägt die Suche echte Stats aus der offiziellen PoE-1-/PoE-2-Stat-Liste vor und verwaltet sie als entfernbare Chips (blaues Mod-Highlighting)
+
 ## [0.6.14] – 2026-12-20
 
 ### Hinzugefügt
