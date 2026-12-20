@@ -16,7 +16,7 @@
       { id: "lh1", rowId: "demo-2", tabId: 1, item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", ninja: { price: "5 c", pct: -21, cls: "good" }, time: now - 120e3 },
       { id: "lh2", rowId: "demo-1", tabId: 1, item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", ninja: { price: "170 div", pct: -9, cls: "fair" }, time: now - 420e3 }
     ],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["+# to Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
 
   // Sample poe.ninja snapshots (made-up numbers, same shape as background/ninja.js builds).

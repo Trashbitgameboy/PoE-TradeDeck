@@ -140,7 +140,7 @@
     acts.classList.toggle("td-mod-acts--active", Boolean(isHit));
   }
 
-  function highlightRow(row, searched, terms) {
+  function highlightRow(row, searched) {
     const on = state.settings.highlightMods;
     const matched = new Set();
 
@@ -149,12 +149,7 @@
       const norm = normalizeStat(raw);
       const hit = searched.find((f) => norm === f || norm.includes(f));
       if (on && hit) matched.add(hit);
-      const lower = raw.toLowerCase();
-      const term =
-        on &&
-        terms.some((t) => (t.norm && (norm === t.norm || norm.includes(t.norm))) || lower.includes(t.raw));
       line.classList.toggle("td-mod-hit", Boolean(on && hit));
-      line.classList.toggle("td-mod-term", Boolean(term) && !(on && hit));
       ensureModActions(line, raw, Boolean(hit));
     }
 
@@ -492,12 +487,8 @@
     requestAnimationFrame(() => {
       highlightQueued = false;
       const searched = getSearchedStats();
-      const terms = (state.settings.highlightTerms || [])
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((t) => ({ raw: t.toLowerCase(), norm: t.includes("#") ? normalizeStat(t) : "" }));
       const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
-      rows.forEach((row) => highlightRow(row, searched, terms));
+      rows.forEach((row) => highlightRow(row, searched));
       priceAll(rows);
     });
   }

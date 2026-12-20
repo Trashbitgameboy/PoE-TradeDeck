@@ -35,11 +35,6 @@
   line-height: inherit;
 }
 
-.td-mod-term {
-  background: linear-gradient(90deg, transparent, rgba(127, 179, 213, 0.14) 20%, rgba(127, 179, 213, 0.14) 80%, transparent) !important;
-  color: #cfe6f5 !important;
-}
-
 .td-mod-count {
   display: inline-block;
   margin: 4px 0;

@@ -16,7 +16,6 @@
       soundVolume: 0.5,
       trackerExpireMin: 0, // 0 = never auto-remove Tracker hits; else minutes
       highlightMods: true,
-      highlightTerms: [], // selected stats/terms to highlight in blue
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
       skin: "classic",

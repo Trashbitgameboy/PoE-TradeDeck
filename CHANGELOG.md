@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.23] – 2026-12-20
+
+### Entfernt
+- **Eigene Highlight-Begriffe (Volltextsuche mit Stat-Vorschlägen):** Vorerst aus den Einstellungen (**⚙ → Trade-Seite**) und dem Mod-Highlighting entfernt (das Hervorheben gesuchter Stat-Filter bleibt unverändert aktiv)
+
 ## [0.6.22] – 2026-12-20
 
 ### Behoben / Hinzugefügt
