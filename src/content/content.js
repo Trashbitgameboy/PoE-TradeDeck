@@ -907,7 +907,9 @@
     if (highlightQueued) return;
     highlightQueued = true;
     const wait = Math.max(0, 150 - (performance.now() - lastHighlight));
-    setTimeout(() => requestAnimationFrame(runHighlight), wait);
+    // A plain timer, not requestAnimationFrame: that one waits for the next painted frame
+    // and never fires in background tabs (Live searches), so badges came in late.
+    setTimeout(runHighlight, wait);
   }
 
   function runHighlight() {

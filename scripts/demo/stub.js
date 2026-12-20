@@ -72,8 +72,15 @@
           ["+# to maximum Life", "stat_3299347043"], ["+#% to Fire Resistance", "stat_3372524247"],
           ["+#% to Cold Resistance", "stat_4220027924"], ["+#% to Lightning Resistance", "stat_1671376347"],
           ["+#% to Chaos Resistance", "stat_2923486259"], ["#% increased Movement Speed", "stat_2250533757"],
-          ["+# to Strength", "stat_4080418644"], ["+# to Dexterity", "stat_3261801346"]
+          ["+# to Strength", "stat_4080418644"], ["+# to Dexterity", "stat_3261801346"],
+          ["Adds # to # Physical Damage to Attacks", "stat_3032590688"], ["+# to Accuracy Rating", "stat_803737631"]
         ].map(([text, id]) => ({ id: `explicit.${id}`, text, type: "explicit" }))
+      },
+      {
+        id: "pseudo",
+        entries: [
+          ["+# total maximum Life", "pseudo_total_life"], ["+#% total to Fire Resistance", "pseudo_total_fire_resistance"]
+        ].map(([text, id]) => ({ id: `pseudo.${id}`, text, type: "pseudo" }))
       },
       {
         id: "implicit",
@@ -196,7 +203,14 @@
           else demo.storage.local.set({ liveHits: [{ id: `lh-${Date.now()}`, tabId: 1, time: Date.now(), ...msg }, ...(data.liveHits || [])].slice(0, 50) });
         }
         if (msg?.type === "live-hit-stats" && window.TDStore) {
-          window.TDStore.setLiveHitStats(msg.rowId, msg.search, msg.stats);
+          window.TDStore.setLiveHitStats(msg.rowId, msg.search, msg.stats, msg.wscore);
+        }
+        if (msg?.type === "trade-stat-texts") {
+          // Same answer as the service worker: texts of the asked stat ids.
+          const want = new Set(msg.ids || []);
+          const texts = {};
+          STATS_SAMPLE.result.forEach((g) => g.entries.forEach((e) => want.has(e.id) && (texts[e.id] = e.text)));
+          return { ok: true, texts };
         }
         return demo._onNotify(msg);
       },
@@ -242,16 +256,19 @@
     action: { setPopup: async () => {} },
     tabs: {
       query: async () => [{ id: 1, url: demo._url, title: "Trade - Path of Exile" }],
+      // Like Chrome: a listener that returns true answers later via sendResponse.
       sendMessage: (_tabId, msg) =>
         new Promise((resolve) => {
           let answered = false;
-          messageListeners.forEach((fn) =>
-            fn(msg, { tab: { id: 1 } }, (res) => {
+          let pending = false;
+          messageListeners.forEach((fn) => {
+            const keepOpen = fn(msg, { tab: { id: 1 } }, (res) => {
               answered = true;
               resolve(res);
-            })
-          );
-          if (!answered) resolve(undefined);
+            });
+            if (keepOpen === true) pending = true;
+          });
+          if (!answered && !pending) resolve(undefined);
         }),
       create: async ({ url }) => demo._onTabCreate(url)
     }

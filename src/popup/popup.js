@@ -445,7 +445,7 @@ async function fillUpgradePanel(panel, s) {
     const guess = guessCompareItem(s, items);
     if (guess >= 0 && Object.keys(texts).length) {
       const it = items[guess];
-      await setCurrent({ score: score(it), label: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`, slot: it.slot });
+      await setCurrent({ score: score(it), label: `${it.slotLabel}: ${it.name}`, slot: it.slot });
       return;
     }
   }
@@ -464,7 +464,7 @@ async function fillUpgradePanel(panel, s) {
   select.addEventListener("change", () => {
     const i = Number(select.value);
     const it = items[i];
-    setCurrent(it ? { score: score(it), label: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`, slot: it.slot } : null);
+    setCurrent(it ? { score: score(it), label: `${it.slotLabel}: ${it.name}`, slot: it.slot } : null);
   });
   const manual = el("input", {
     type: "number",
@@ -517,7 +517,7 @@ async function fillUpgradePanel(panel, s) {
     }
   });
 
-  panel.replaceChildren(
+  const parts = [
     el("h4", { textContent: `Gewichte (${weights.length})` }),
     el(
       "div",
@@ -541,7 +541,8 @@ async function fillUpgradePanel(panel, s) {
     minInfo,
     rebuild,
     status
-  );
+  ];
+  panel.replaceChildren(...parts.filter(Boolean));
 }
 
 

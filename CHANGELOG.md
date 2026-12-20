@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.1] – 2026-12-20
+
+### Behoben
+- **Upgrade-Suche: Vergleich erscheint sofort:** Nach der Wahl des Vergleichs-Items in der Seitenleiste zeigte die Trade-Seite die Prozentwerte („+43 % vs. dein Item“) erst beim nächsten neuen Angebot. Die Badges werden jetzt sofort aktualisiert, auch in Hintergrund-Tabs von Live-Suchen
+- **Upgrade-Panel:** Unter dem Vergleichs-Item stand ein überflüssiges „null“; das Vergleichs-Item heißt jetzt nach seinem Namen („Ring 2: Doom Loop“) statt nach dem Basistyp
+- **Demo:** kennt die Upgrade-Suche (Stat-Texte für Gewichte, Antworten des Content-Scripts, die etwas später kommen)
+
 ## [0.7.0] – 2026-12-20
 
 ### Hinzugefügt
