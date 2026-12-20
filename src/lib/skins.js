@@ -8,6 +8,7 @@
     { id: "classic", name: "Klassisch", hint: "Trade-Seite, Gold & Braun", available: true },
     { id: "minimal", name: "Minimal", hint: "flach, ruhig, Systemschrift", available: true },
     { id: "pob", name: "PoB-Stil", hint: "angelehnt an Path of Building", available: true },
+    { id: "pixel", name: "Pixel-RPG", hint: "8-Bit-Dialogfenster, Retro-Palette", available: true },
     { id: "poe2", name: "Wraeclast 2", hint: "kühler Stein, PoE-2-Blau", available: false },
     { id: "midnight", name: "Mitternacht", hint: "fast schwarz, wenig Kontrast", available: false },
     { id: "blood", name: "Blutopfer", hint: "Tiefrot, Kampagnen-Stil", available: false },

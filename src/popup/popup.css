@@ -20,6 +20,14 @@
   font-weight: 400;
 }
 @font-face {
+  font-family: "TD Pixel";
+  src: url("../fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "TD Terminal";
+  src: url("../fonts/vt323-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
   font-family: "TD Sans";
   src: url("../fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
@@ -890,6 +898,299 @@ body[data-skin="pob"] {
 [data-skin="pob"] .empty {
   color: var(--muted);
   font-style: normal;
+}
+
+/* ---------- skin: pixel (8-bit JRPG menus, Sweetie 16 palette) ---------- */
+body[data-skin="pixel"] {
+  --bg: #1a1c2c;
+  --panel: #29366f;
+  --panel-2: #3b5dc9;
+  --line: #f4f4f4;
+  --line-hi: #f4f4f4;
+  --text: #f4f4f4;
+  --bright: #ffffff;
+  --muted: #94b0c2;
+  --gold: #ffcd75;
+  --green: #38b764;
+  --red: #b13e53;
+  --sc: "TD Pixel", monospace;
+  --body: "TD Terminal", monospace;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.12) 50%, transparent 50%) 0 0 / 100% 4px,
+    var(--bg);
+  font: 19px/1.05 var(--body);
+  -webkit-font-smoothing: none;
+}
+
+/* RPG window: white frame, dark outline, blue fill */
+[data-skin="pixel"] .rpg-window,
+[data-skin="pixel"] .panel {
+  border: 3px solid #f4f4f4;
+  background: linear-gradient(#29366f, #1f2a5a);
+  box-shadow: 0 0 0 3px #1a1c2c, inset 0 0 0 2px #333c57;
+}
+
+[data-skin="pixel"] .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  text-align: left;
+}
+
+[data-skin="pixel"] .item-head {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: 13px/1 var(--sc);
+  letter-spacing: 0;
+  text-shadow: 2px 2px 0 #b13e53;
+}
+
+[data-skin="pixel"] .item-head::before,
+[data-skin="pixel"] .item-head::after {
+  display: none;
+}
+
+[data-skin="pixel"] .badge {
+  margin: 0;
+  color: var(--muted);
+  font: 17px/1 var(--body);
+}
+
+[data-skin="pixel"] .badge b {
+  color: #ef7d57;
+}
+
+[data-skin="pixel"] .badge.poe2 b {
+  color: #41a6f6;
+}
+
+/* tabs: command menu with a ▶ cursor on the active entry */
+[data-skin="pixel"] .tabs {
+  gap: 0;
+  margin: 0 12px;
+  padding: 6px 4px;
+  border: 3px solid #f4f4f4;
+  background: #1f2a5a;
+  box-shadow: 0 0 0 3px #1a1c2c;
+}
+
+[data-skin="pixel"] .tabs button {
+  margin: 0;
+  padding: 4px 0 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 8px/1.4 var(--sc);
+  text-align: left;
+  position: relative;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+[data-skin="pixel"] .tabs button:active {
+  box-shadow: none;
+  transform: none;
+}
+
+[data-skin="pixel"] .tabs button[data-tab="settings"] {
+  flex: 0 0 34px;
+  font: 18px/1 var(--body);
+}
+
+[data-skin="pixel"] .tabs button:hover {
+  color: #f4f4f4;
+}
+
+[data-skin="pixel"] .tabs button[aria-selected="true"] {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: #ffcd75;
+}
+
+[data-skin="pixel"] .tabs button[aria-selected="true"]::before {
+  content: "▶";
+  position: absolute;
+  left: 0;
+  color: #ffcd75;
+  animation: td-blink 0.8s steps(2) infinite;
+}
+
+@keyframes td-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+[data-skin="pixel"] .panel {
+  margin: 12px;
+  padding: 12px 10px 10px;
+}
+
+[data-skin="pixel"] input,
+[data-skin="pixel"] select,
+[data-skin="pixel"] textarea {
+  padding: 3px 6px;
+  border: 2px solid #94b0c2;
+  border-radius: 0;
+  background: #1a1c2c;
+  color: #f4f4f4;
+  font: 19px/1.1 var(--body);
+}
+
+[data-skin="pixel"] input::placeholder {
+  color: #566c86;
+}
+
+[data-skin="pixel"] input:focus,
+[data-skin="pixel"] select:focus,
+[data-skin="pixel"] textarea:focus {
+  border-color: #ffcd75;
+  box-shadow: none;
+}
+
+/* 8-bit bevel buttons that press in */
+[data-skin="pixel"] button,
+[data-skin="pixel"] .file {
+  padding: 6px 8px 5px;
+  border: 2px solid #1a1c2c;
+  border-radius: 0;
+  background: #566c86;
+  color: #f4f4f4;
+  font: 8px/1.2 var(--sc);
+  text-shadow: none;
+  box-shadow: inset -2px -2px 0 #333c57, inset 2px 2px 0 #94b0c2;
+}
+
+[data-skin="pixel"] button:hover,
+[data-skin="pixel"] .file:hover {
+  background: #6a82a0;
+  color: #fff;
+}
+
+[data-skin="pixel"] button:active,
+[data-skin="pixel"] .file:active {
+  box-shadow: inset 2px 2px 0 #333c57, inset -2px -2px 0 #94b0c2;
+  transform: translateY(1px);
+}
+
+[data-skin="pixel"] .primary,
+[data-skin="pixel"] .primary:hover {
+  background: #38b764;
+  color: #1a1c2c;
+  box-shadow: inset -2px -2px 0 #257179, inset 2px 2px 0 #a7f070;
+}
+
+[data-skin="pixel"] .ghost {
+  background: #333c57;
+  color: #94b0c2;
+  box-shadow: inset -2px -2px 0 #1a1c2c, inset 2px 2px 0 #566c86;
+}
+
+[data-skin="pixel"] .folder {
+  margin: 10px 0 4px;
+  color: #ffcd75;
+  font: 8px/1 var(--sc);
+}
+
+[data-skin="pixel"] .folder::before,
+[data-skin="pixel"] .folder::after {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #ffcd75 0 4px, transparent 4px 8px);
+}
+
+[data-skin="pixel"] .list {
+  gap: 2px;
+  scrollbar-color: #94b0c2 #1a1c2c;
+}
+
+[data-skin="pixel"] .item,
+[data-skin="pixel"] #block-list .item {
+  position: relative;
+  padding: 4px 4px 4px 16px;
+  border: 0;
+  background: none;
+}
+
+[data-skin="pixel"] .item:hover {
+  background: rgba(65, 166, 246, 0.18);
+}
+
+[data-skin="pixel"] .item:hover::before {
+  content: "▶";
+  position: absolute;
+  left: 2px;
+  color: #ffcd75;
+  font-size: 14px;
+}
+
+[data-skin="pixel"] .item .title,
+[data-skin="pixel"] #whisper-list .item .title {
+  color: #f4f4f4;
+  font: 20px/1 var(--body);
+}
+
+[data-skin="pixel"] #whisper-list .item .title {
+  color: #ef7d57;
+}
+
+[data-skin="pixel"] .item .sub {
+  color: #94b0c2;
+  font: 16px/1 var(--body);
+}
+
+[data-skin="pixel"] .item button {
+  padding: 5px 6px 4px;
+  font-size: 7px;
+}
+
+[data-skin="pixel"] .item .del,
+[data-skin="pixel"] .item .del:hover {
+  background: #b13e53;
+  color: #f4f4f4;
+  box-shadow: inset -2px -2px 0 #5d275d, inset 2px 2px 0 #ef7d57;
+}
+
+[data-skin="pixel"] .tag,
+[data-skin="pixel"] .tag.poe2 {
+  padding: 3px 4px 2px;
+  border: 0;
+  background: #ef7d57;
+  color: #1a1c2c;
+  font: 7px/1 var(--sc);
+}
+
+[data-skin="pixel"] .tag.poe2 {
+  background: #41a6f6;
+}
+
+[data-skin="pixel"] hr {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #94b0c2 0 4px, transparent 4px 8px);
+}
+
+[data-skin="pixel"] .check input,
+[data-skin="pixel"] .range input {
+  accent-color: #38b764;
+}
+
+[data-skin="pixel"] .hint,
+[data-skin="pixel"] .empty {
+  color: #94b0c2;
+  font-style: normal;
+}
+
+[data-skin="pixel"] .stack-label,
+[data-skin="pixel"] .check,
+[data-skin="pixel"] .range,
+[data-skin="pixel"] .select {
+  color: #f4f4f4;
 }
 
 .backup {

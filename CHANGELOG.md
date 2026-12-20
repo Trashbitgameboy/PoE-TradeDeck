@@ -14,6 +14,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 - „★ Suche speichern“ öffnet ein eigenes Fenster mit editierbarem Namen und Ordnerauswahl statt des Browser-Dialogs. Enter speichert, Esc bricht ab
 - Skin-Auswahl in den Einstellungen: „Klassisch“ ist aktiv, weitere Skins sind als „bald“ vorbereitet
 - Neuer Skin „Minimal“: flach, Systemschrift, neutrale Grautöne mit Gold als Akzent
+- Neuer Skin „Pixel-RPG“: 8-Bit-Dialogfenster, Pixelschriften (Press Start 2P, VT323, SIL OFL), Buttons, die sich beim Klicken eindrücken, ein blinkender ▶-Cursor und die Retro-Palette Sweetie 16
 - Neuer Skin „PoB-Stil“, angelehnt an Path of Building: schwarzer Hintergrund, eckige Rahmen, Gruppenboxen mit Titel und farbige Texte
 - Klickbare Demo (`npm run demo`): echter Erweiterungs-Code auf einer nachgebauten Trade-Seite
 - Das Popup aktualisiert sich live, wenn sich Daten auf der Trade-Seite ändern
