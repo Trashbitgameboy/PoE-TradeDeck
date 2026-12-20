@@ -23,7 +23,51 @@ function empty(text) {
 const fmtDate = (ts) =>
   new Date(ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-const gameTag = (game) => el("span", { className: `tag ${game}`, textContent: GAME_LABEL[game] || "?" });
+const SLOT_ICONS = {
+  bow: { label: "Bogen", path: "M4 2.5c5.5 1.5 5.5 9.5 0 11M4 2.5v11M3 8h10.5M11.5 6l2 2-2 2" },
+  weapon: { label: "Waffe", path: "M13.5 2.5L6 10l-1.5-1.5L3 10l3 3 1.5-1.5L6 10l7.5-7.5zM3 13l2-2" },
+  offhand: { label: "Offhand / Schild", path: "M8 2L3 4v4c0 3.2 2.2 5.4 5 6 2.8-.6 5-2.8 5-6V4L8 2z" },
+  helmet: { label: "Helm", path: "M4 9V7a4 4 0 0 1 8 0v2l1 2H3l1-2zm2 0h4" },
+  body: { label: "Rüstung", path: "M5 3L2.5 5.5 4 7.5 5 6.5V13h6V6.5l1 1 1.5-2L11 3l-1.5 1.5h-3L5 3z" },
+  gloves: { label: "Handschuhe", path: "M5 13V7a1 1 0 0 1 2 0v1h1V5.5a1 1 0 0 1 2 0V8h1V6.5a1 1 0 0 1 2 0V11a2 2 0 0 1-2 2H5z" },
+  boots: { label: "Stiefel", path: "M5 3h4v6l3.5 1.5V13H4v-2l1-1V3z" },
+  amulet: { label: "Amulett", path: "M4 3c0 2.5 1.8 4.5 4 4.5S12 5.5 12 3M8 7.5L5.8 10.5 8 13.5l2.2-3L8 7.5z" },
+  ring: { label: "Ring", path: "M8 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-2.5l1.5 1.5-1.5 1-1.5-1L8 2.5z" },
+  belt: { label: "Gürtel", path: "M2 6h12v4H2V6zm4.5-1h3v6h-3V5z" },
+  flask: { label: "Flask", path: "M6.5 2h3v2.2L12 9.5A2.5 2.5 0 0 1 9.7 13H6.3A2.5 2.5 0 0 1 4 9.5l2.5-5.3V2z" },
+  charm: { label: "Charm", path: "M8 2l1.8 3.6L14 6.2l-3 2.9.7 4.1L8 11.3 4.3 13.2 5 9.1 2 6.2l4.2-.6L8 2z" },
+  jewel: { label: "Juwel", path: "M8 2l5 6-5 6-5-6 5-6z" }
+};
+
+function detectSlot(search) {
+  const raw = `${search.slot || ""} ${search.name || ""}`.toLowerCase();
+  if (/\b(bow|shortbow|longbow|crossbow|bogen)\b/.test(raw)) return "bow";
+  if (/\b(weapon\s*2|offhand|shield|buckler|quiver|focus|sceptre)\b/.test(raw)) return "offhand";
+  if (/\b(weapon\s*1|waffe|wand|staff|quarterstaff|sword|axe|mace|claw|dagger|spear|flail)\b/.test(raw)) return "weapon";
+  if (/\b(helmet|helm|greathelm|circlet|hood|mask|crown|cap|hat|burgonet|bascinet)\b/.test(raw)) return "helmet";
+  if (/\b(body|armour|armor|rüstung|plate|robe|vestment|brigandine|coat|jacket|tunic|6-?link)\b/.test(raw)) return "body";
+  if (/\b(gloves|handschuhe|gauntlets|mitts|bracers|wraps)\b/.test(raw)) return "gloves";
+  if (/\b(boots|stiefel|greaves|slippers|shoes|sabatons)\b/.test(raw)) return "boots";
+  if (/\b(amulet|amulett|talisman|ashes of the stars)\b/.test(raw)) return "amulet";
+  if (/\b(ring|taming|kalandra's touch)\b/.test(raw)) return "ring";
+  if (/\b(belt|gürtel|mageblood|headhunter|stygian|sash)\b/.test(raw)) return "belt";
+  if (/\b(flask|flasche)\b/.test(raw)) return "flask";
+  if (/\b(charm)\b/.test(raw)) return "charm";
+  if (/\b(jewel|juwel|cluster|timeless|voices)\b/.test(raw)) return "jewel";
+  return null;
+}
+
+function slotBadge(search) {
+  const key = detectSlot(search);
+  const spec = key && SLOT_ICONS[key];
+  if (!spec) return null;
+  const wrap = document.createElement("span");
+  wrap.className = "slot-ico";
+  wrap.title = spec.label;
+  wrap.setAttribute("aria-label", spec.label);
+  wrap.innerHTML = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="${spec.path}"/></svg>`;
+  return wrap;
+}
 
 // ---------- tabs ----------
 document.querySelectorAll(".tabs button").forEach((btn) =>
@@ -56,8 +100,27 @@ $("#pob").addEventListener("toggle", () => {
 });
 
 // ---------- saved searches ----------
+let dragState = null; // { kind: "item" | "folder", id: string }
+
+async function getCollapsedFolders() {
+  const { collapsedFolders } = await chrome.storage.local.get("collapsedFolders");
+  return new Set(Array.isArray(collapsedFolders) ? collapsedFolders : []);
+}
+
+async function toggleFolderCollapsed(name) {
+  const set = await getCollapsedFolders();
+  if (set.has(name)) set.delete(name);
+  else set.add(name);
+  await chrome.storage.local.set({ collapsedFolders: [...set] });
+  renderSearches();
+}
+
 async function renderSearches() {
-  const [all, folders] = await Promise.all([Store.get("searches"), Store.get("folders")]);
+  const [all, folders, collapsed] = await Promise.all([
+    Store.get("searches"),
+    Store.get("folders"),
+    getCollapsedFolders()
+  ]);
   const list = all;
   const box = $("#search-list");
   box.replaceChildren();
@@ -65,25 +128,90 @@ async function renderSearches() {
 
   if (!list.length && !folders.length) return box.append(empty("Noch keine gespeicherten Suchen."));
 
+  // Preserve saved folder order; any implicit folders from searches follow; "Ohne Ordner" ("") last.
   const groups = new Map(folders.map((f) => [f.name, []]));
   list.forEach((s) => groups.set(s.folder || "", [...(groups.get(s.folder || "") || []), s]));
-  [...groups.keys()]
-    .sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
-    .forEach((folder) => {
-      const items = groups.get(folder);
-      const asc = meta.get(folder)?.asc || null;
-      const head = el("div", { className: "folder" });
-      if (folder) {
-        head.append(
-          el(
-            "button",
-            { type: "button", className: "asc-btn", title: "Ordner bearbeiten", onclick: () => openFolderDialog(folder) },
-            Asc.icon(asc)
-          )
-        );
+  const orderedFolders = [...groups.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : 0));
+
+  orderedFolders.forEach((folder) => {
+    const items = groups.get(folder);
+    const asc = meta.get(folder)?.asc || null;
+    const isCollapsed = collapsed.has(folder);
+    const head = el("div", { className: `folder${isCollapsed ? " is-collapsed" : ""}` });
+
+    if (folder) {
+      head.draggable = true;
+      head.addEventListener("dragstart", (e) => {
+        dragState = { kind: "folder", id: folder };
+        head.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", `folder:${folder}`);
+      });
+      head.addEventListener("dragend", () => {
+        dragState = null;
+        box.querySelectorAll(".dragging, .drop-over").forEach((n) => n.classList.remove("dragging", "drop-over"));
+      });
+    }
+
+    head.addEventListener("dragover", (e) => {
+      if (!dragState) return;
+      if (dragState.kind === "folder" && (!folder || dragState.id === folder)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      head.classList.add("drop-over");
+    });
+    head.addEventListener("dragleave", () => head.classList.remove("drop-over"));
+    head.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      head.classList.remove("drop-over");
+      if (!dragState) return;
+      if (dragState.kind === "folder" && folder && dragState.id !== folder) {
+        await Store.reorderFolders(dragState.id, folder, orderedFolders);
+        renderSearches();
+      } else if (dragState.kind === "item") {
+        // Dropped onto folder header -> move item into this folder (at the top of its items).
+        const firstId = items[0]?.id || null;
+        if (dragState.id !== firstId) {
+          await Store.moveSearch(dragState.id, firstId, folder);
+          renderSearches();
+        }
       }
-      head.append(el("span", { textContent: `${folder || "Ohne Ordner"} (${items.length})` }));
-      if (folder && !items.length) {
+    });
+
+    if (folder) {
+      head.append(
+        el(
+          "button",
+          { type: "button", className: "asc-btn", title: "Ordner bearbeiten", onclick: () => openFolderDialog(folder) },
+          Asc.icon(asc)
+        )
+      );
+    }
+
+    const titleBtn = el(
+      "button",
+      {
+        type: "button",
+        className: "folder-toggle",
+        title: isCollapsed ? "Ordner aufklappen" : "Ordner einklappen",
+        onclick: () => toggleFolderCollapsed(folder)
+      },
+      el("span", { className: "folder-name", textContent: `${folder || "Ohne Ordner"} (${items.length})` }),
+      el("span", { className: "folder-chevron", textContent: isCollapsed ? "▸" : "▾" })
+    );
+    head.append(titleBtn);
+
+    if (folder) {
+      head.append(
+        el("button", {
+          type: "button",
+          className: "icon-act",
+          textContent: "✎",
+          title: "Ordner umbenennen / Bild ändern",
+          onclick: () => openFolderDialog(folder)
+        })
+      );
+      if (!items.length) {
         head.append(
           el("button", {
             type: "button",
@@ -97,38 +225,84 @@ async function renderSearches() {
           })
         );
       }
-      box.append(head);
-      if (folder && !items.length) box.append(el("p", { className: "hint small folder-empty", textContent: "Leer. Beim Speichern einer Suche diesen Ordner wählen." }));
-      items.forEach((s) => {
-        const open = (live) => chrome.tabs.create({ url: live ? `${s.url}/live` : s.url });
-        box.append(
-          el(
-            "div",
-            { className: "item" },
-            gameTag(s.game),
-            el(
-              "div",
-              { className: "main" },
-              el("div", { className: "title", textContent: s.name, title: s.url }),
-              el("div", { className: "sub", textContent: s.league || "" })
-            ),
-            el("button", { textContent: "Öffnen", onclick: () => open(false) }),
-            s.url.includes("?q=")
-              ? null
-              : el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
-            el("button", {
-              className: "del",
-              textContent: "✕",
-              title: "Löschen",
-              onclick: async () => {
-                await Store.removeSearch(s.id);
-                renderSearches();
-              }
-            })
-          )
-        );
+      head.append(el("span", { className: "drag-grip", title: "Ordner ziehen zum Sortieren", textContent: "⬍" }));
+    }
+
+    box.append(head);
+    if (isCollapsed) return;
+
+    if (folder && !items.length) {
+      box.append(el("p", { className: "hint small folder-empty", textContent: "Leer. Suche hierher ziehen oder beim Speichern wählen." }));
+    }
+
+    items.forEach((s) => {
+      const open = (live) => chrome.tabs.create({ url: live ? `${s.url}/live` : s.url });
+      const row = el(
+        "div",
+        { className: `item ${s.game || ""}`.trim(), draggable: true },
+        el("span", { className: "drag-grip", title: "Ziehen zum Sortieren oder in anderen Ordner verschieben", textContent: "⬍" }),
+        slotBadge(s),
+        el(
+          "div",
+          { className: "main" },
+          el("div", { className: "title", textContent: s.name, title: s.url }),
+          el("div", { className: "sub", textContent: [GAME_LABEL[s.game], s.league].filter(Boolean).join(" · ") })
+        ),
+        el("button", { textContent: "Öffnen", onclick: () => open(false) }),
+        s.url.includes("?q=")
+          ? null
+          : el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
+        el("button", {
+          className: "icon-act",
+          textContent: "✎",
+          title: "Suche umbenennen",
+          onclick: async () => {
+            const next = prompt("Neuer Name für diese Suche:", s.name);
+            if (next && next.trim() && next.trim() !== s.name) {
+              await Store.renameSearch(s.id, next.trim());
+              renderSearches();
+            }
+          }
+        }),
+        el("button", {
+          className: "del",
+          textContent: "✕",
+          title: "Löschen",
+          onclick: async () => {
+            await Store.removeSearch(s.id);
+            renderSearches();
+          }
+        })
+      );
+
+      row.addEventListener("dragstart", (e) => {
+        dragState = { kind: "item", id: s.id };
+        row.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", `item:${s.id}`);
       });
+      row.addEventListener("dragend", () => {
+        dragState = null;
+        box.querySelectorAll(".dragging, .drop-over").forEach((n) => n.classList.remove("dragging", "drop-over"));
+      });
+      row.addEventListener("dragover", (e) => {
+        if (!dragState || dragState.kind !== "item" || dragState.id === s.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        row.classList.add("drop-over");
+      });
+      row.addEventListener("dragleave", () => row.classList.remove("drop-over"));
+      row.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        row.classList.remove("drop-over");
+        if (!dragState || dragState.kind !== "item" || dragState.id === s.id) return;
+        await Store.moveSearch(dragState.id, s.id, folder);
+        renderSearches();
+      });
+
+      box.append(row);
     });
+  });
 }
 
 
@@ -317,6 +491,7 @@ $("#pob-save").addEventListener("click", async () => {
   for (const [i, it] of [...picked.entries()].reverse()) {
     await Store.addSearch({
       name: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`,
+      slot: it.slot,
       folder,
       url: urls[i],
       game: build.game,
@@ -471,6 +646,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // ---------- active tab (side panel follows the tab; popup fallback reads it once) ----------
 const IS_PANEL = new URLSearchParams(location.search).get("view") !== "popup";
 document.body.classList.toggle("is-panel", IS_PANEL);
+$("#panel-collapse")?.addEventListener("click", () => {
+  if (typeof chrome !== "undefined" && chrome._collapsePanel) chrome._collapsePanel();
+  else window.close();
+});
 
 async function refreshActivePage() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

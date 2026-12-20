@@ -50,15 +50,48 @@
     // Saved searches
     addSearch: (s) => update("searches", (list) => [{ id: uid(), createdAt: Date.now(), folder: "", ...s }, ...list]),
     removeSearch: (id) => update("searches", (list) => list.filter((s) => s.id !== id)),
+    renameSearch: (id, name) =>
+      update("searches", (list) => list.map((s) => (s.id === id ? { ...s, name: name.trim() || s.name } : s))),
+    moveSearch: (dragId, targetId, targetFolder) =>
+      update("searches", (list) => {
+        const idx = list.findIndex((s) => s.id === dragId);
+        if (idx < 0) return list;
+        const copy = list.slice();
+        const [moved] = copy.splice(idx, 1);
+        const updated = targetFolder !== undefined ? { ...moved, folder: targetFolder } : moved;
+        if (!targetId) {
+          copy.push(updated);
+          return copy;
+        }
+        const tIdx = copy.findIndex((s) => s.id === targetId);
+        if (tIdx < 0) copy.push(updated);
+        else copy.splice(tIdx, 0, updated);
+        return copy;
+      }),
 
-    // Folders (name + optional ascendancy icon)
+    // Folders (name + optional ascendancy icon; array order = display order)
     setFolder: (name, asc) =>
-      update("folders", (list) => [...list.filter((f) => f.name !== name), { name, asc: asc || null }]),
+      update("folders", (list) => {
+        const idx = list.findIndex((f) => f.name === name);
+        if (idx >= 0) return list.map((f, i) => (i === idx ? { ...f, asc: asc || null } : f));
+        return [...list, { name, asc: asc || null }];
+      }),
     removeFolder: (name) => update("folders", (list) => list.filter((f) => f.name !== name)),
     async renameFolder(from, to) {
       await update("searches", (list) => list.map((s) => (s.folder === from ? { ...s, folder: to } : s)));
       await update("folders", (list) => list.filter((f) => f.name !== from));
     },
+    reorderFolders: (dragName, targetName, allNames) =>
+      update("folders", (list) => {
+        const map = new Map(list.map((f) => [f.name, f]));
+        const ordered = allNames.filter(Boolean).map((n) => map.get(n) || { name: n, asc: null });
+        const fromIdx = ordered.findIndex((f) => f.name === dragName);
+        const toIdx = ordered.findIndex((f) => f.name === targetName);
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return ordered;
+        const [moved] = ordered.splice(fromIdx, 1);
+        ordered.splice(toIdx, 0, moved);
+        return ordered;
+      }),
 
     // Full reset: clear all local data, settings and caches back to defaults.
     async resetAll() {

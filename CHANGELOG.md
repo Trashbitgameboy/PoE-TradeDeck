@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.13] – 2026-12-20
+
+### Hinzugefügt
+- Einfahrbare Seitenleiste mit neuem TradeDeck-Logo als schwebender Rand-Tab am rechten Bildschirmrand (für alle 5 Skins gestaltet) und Einklapp-Button (`❯`) auf derselben Höhe (`50 %`) am linken Rand der Seitenleiste
+- Ordner lassen sich direkt einklappen (`▾`/`▸`), per `✎`-Button bearbeiten und per Drag & Drop (`⬍`) neu sortieren
+- Gespeicherte Suchen lassen sich per `✎`-Button umbenennen und per Drag & Drop (`⬍`) innerhalb eines Ordners oder direkt in einen anderen Ordner verschieben
+- Eigene Vektor-Symbole für Equipment-Slots (Bogen, Waffe, Schild/Offhand, Helm, Rüstung, Handschuhe, Stiefel, Amulett, Ring, Gürtel, Flask, Charm, Juwel) bei gespeicherten Suchen
+
+### Geändert
+- Spiel-Kennzeichnung (`PoE 1` / `PoE 2`) bei gespeicherten Suchen kompakt über farbigen linken Rahmen (Gold = PoE 1, Blau = PoE 2; Decker: Acid/Neon) statt breitem Tag-Badge
+
 ## [0.6.12] – 2026-12-20
 
 ### Hinzugefügt

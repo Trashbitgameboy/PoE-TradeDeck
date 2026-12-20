@@ -284,6 +284,97 @@
   white-space: normal;
 }
 
+/* ---------- floating side-panel logo handle ---------- */
+#td-dock-toggle {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100001;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 48px;
+  padding: 5px 5px 5px 7px;
+  border: 1px solid #6b4a26;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(180deg, #1d150e, #0e0b08);
+  box-shadow: -3px 0 14px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  opacity: 0.88;
+  transition: transform 0.16s ease, opacity 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#td-dock-toggle:hover {
+  opacity: 1;
+  border-color: #b8913f;
+  transform: translateY(-50%) translateX(-2px);
+  box-shadow: -4px 0 18px rgba(184, 145, 63, 0.35);
+}
+
+#td-dock-toggle img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+[data-td-skin="minimal"] #td-dock-toggle {
+  border-color: #343434;
+  border-radius: 10px 0 0 10px;
+  background: #1a1a1a;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.5);
+}
+[data-td-skin="minimal"] #td-dock-toggle:hover {
+  border-color: #555;
+  box-shadow: -3px 0 14px rgba(0, 0, 0, 0.65);
+}
+[data-td-skin="minimal"] #td-dock-toggle img {
+  filter: saturate(0.75) contrast(1.05);
+}
+
+[data-td-skin="pob"] #td-dock-toggle {
+  border-color: #5a5a5a;
+  border-radius: 0;
+  background: #0d0d0d;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.8);
+}
+[data-td-skin="pob"] #td-dock-toggle:hover {
+  border-color: #e0a040;
+}
+
+[data-td-skin="pixel"] #td-dock-toggle {
+  border: 2px solid #f4f4f4;
+  border-right: 0;
+  border-radius: 0;
+  background: linear-gradient(#29366f, #1f2a5a);
+  box-shadow: -2px 0 0 #1a1c2c, 0 -2px 0 #1a1c2c, 0 2px 0 #1a1c2c;
+}
+[data-td-skin="pixel"] #td-dock-toggle:hover {
+  border-color: #ffcd75;
+}
+[data-td-skin="pixel"] #td-dock-toggle img {
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+[data-td-skin="decker"] #td-dock-toggle {
+  border: 1px solid #00e5ff;
+  border-right: 0;
+  border-radius: 0;
+  background: rgba(8, 14, 22, 0.95);
+  box-shadow: -3px 0 14px rgba(0, 229, 255, 0.35);
+}
+[data-td-skin="decker"] #td-dock-toggle:hover {
+  border-color: #ff2bd6;
+  box-shadow: -4px 0 18px rgba(255, 43, 214, 0.45);
+}
+[data-td-skin="decker"] #td-dock-toggle img {
+  filter: contrast(1.15) hue-rotate(155deg) saturate(1.4);
+}
+
 /* ---------- skins on the trade page (html[data-td-skin="<id>"]) ---------- */
 
 /* minimal: flat, clean system-ui, soft rounded corners */

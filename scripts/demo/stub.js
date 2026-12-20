@@ -110,6 +110,8 @@
     _url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live",
     _onTabCreate: () => {},
     _onNotify: () => {},
+    _collapsePanel: () => document.body.classList.add("panel-collapsed"),
+    _openPanel: () => document.body.classList.remove("panel-collapsed"),
     _closeDialog: () => document.getElementById("demo-window")?.remove(),
     storage: {
       local: {
@@ -143,6 +145,10 @@
     },
     runtime: {
       sendMessage: async (msg) => {
+        if (msg?.type === "open-side-panel") {
+          document.body.classList.toggle("panel-collapsed");
+          return { ok: true };
+        }
         if (msg?.type === "ninja-snapshot") {
           await new Promise((r) => setTimeout(r, 300)); // feels like a request
           return { ok: true, snapshot: NINJA_SAMPLE[msg.game] };

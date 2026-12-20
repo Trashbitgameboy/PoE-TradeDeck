@@ -459,9 +459,28 @@
     if (msg?.type === "get-search-name") sendResponse({ name: getSearchName() });
   });
 
+  // ---------- floating side-panel logo handle ----------
+  function ensureDockHandle() {
+    if (document.getElementById("td-dock-toggle")) return;
+    const btn = document.createElement("button");
+    btn.id = "td-dock-toggle";
+    btn.type = "button";
+    btn.title = "PoE TradeDeck öffnen";
+    btn.setAttribute("aria-label", "PoE TradeDeck Seitenleiste öffnen");
+    const img = document.createElement("img");
+    img.src = chrome.runtime.getURL("icons/logo.png");
+    img.alt = "TradeDeck";
+    btn.append(img);
+    btn.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ type: "open-side-panel" }).catch?.(() => {});
+    });
+    document.body.appendChild(btn);
+  }
+
   // ---------- boot ----------
   async function init() {
     await loadState();
+    ensureDockHandle();
     scanRows();
     const arm = () => {
       const target = info()?.canonical ?? null;

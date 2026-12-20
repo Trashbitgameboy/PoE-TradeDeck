@@ -44,6 +44,9 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
+body.panel-collapsed main{grid-template-columns:minmax(0,1fr);gap:0}
+body.panel-collapsed aside{display:none}
+body:not(.panel-collapsed) #td-dock-toggle{opacity:0;pointer-events:none;transform:translateY(-50%) translateX(100%)}
 .trade{border:1px solid #2a231b;background:#050403}
 .urlbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#141210;border-bottom:1px solid #2a231b;font-size:13px;color:var(--muted)}
 .urlbar .dot{width:10px;height:10px;border-radius:50%;background:#3a3127}
@@ -340,6 +343,18 @@ body.panel-mode .popup p{display:none}
 
   $("ver").textContent = `v${window.DEMO_VERSION || ""}`;
   setGame("poe2");
+
+  // Keep the collapse button inside the demo iframe at the exact same screen height as #td-dock-toggle (50vh).
+  const syncCollapseY = () => {
+    const iframe = $("popup");
+    const btn = iframe?.contentDocument?.getElementById("panel-collapse");
+    if (!iframe || !btn) return;
+    const rect = iframe.getBoundingClientRect();
+    btn.style.top = `${Math.max(40, window.innerHeight / 2 - rect.top)}px`;
+  };
+  $("popup").addEventListener("load", syncCollapseY);
+  window.addEventListener("scroll", syncCollapseY, { passive: true });
+  window.addEventListener("resize", syncCollapseY);
 }
 </script>
 </body>

@@ -13,6 +13,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type === "open-side-panel") {
+    const tabId = sender.tab?.id;
+    if (tabId !== undefined && chrome.sidePanel?.open) {
+      chrome.sidePanel.open({ tabId }).catch(() => {});
+    } else if (globalThis.browser?.sidebarAction?.open) {
+      globalThis.browser.sidebarAction.open().catch(() => {});
+    }
+    return;
+  }
   if (msg?.type !== "live-hit") return;
   const tabId = sender.tab?.id;
   chrome.notifications.create(`td-live-${tabId ?? "x"}-${Date.now()}`, {
