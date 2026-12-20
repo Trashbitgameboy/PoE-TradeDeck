@@ -556,8 +556,19 @@
     img.src = chrome.runtime.getURL("icons/logo.png");
     img.alt = "TradeDeck";
     btn.append(img);
-    btn.addEventListener("click", () => {
-      chrome.runtime.sendMessage({ type: "open-side-panel" }).catch?.(() => {});
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        chrome.runtime
+          .sendMessage({
+            type: "open-side-panel",
+            panelPosition: state.settings.panelPosition || "right"
+          })
+          ?.catch?.(() => {});
+      } catch {
+        /* extension context invalidated */
+      }
     });
     document.body.appendChild(btn);
   }

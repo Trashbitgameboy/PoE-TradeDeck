@@ -13,6 +13,19 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 });
 
 let detachedWinId = null;
+let cachedPanelPosition = "right";
+
+TDStore.get("settings")
+  .then((s) => {
+    cachedPanelPosition = s?.panelPosition || "right";
+  })
+  .catch(() => {});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.settings?.newValue) {
+    cachedPanelPosition = changes.settings.newValue.panelPosition || "right";
+  }
+});
 
 async function openDetachedWindow() {
   if (detachedWinId !== null) {
@@ -112,20 +125,44 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
   if (msg?.type === "open-side-panel") {
-    TDStore.get("settings")
-      .then((s) => {
-        if (s?.panelPosition === "window") return openDetachedWindow();
-        const tabId = sender.tab?.id;
-        if (tabId !== undefined && chrome.sidePanel?.open) {
-          return chrome.sidePanel.open({ tabId });
-        }
-        if (globalThis.browser?.sidebarAction?.open) {
-          return globalThis.browser.sidebarAction.open();
-        }
-        return openDetachedWindow();
-      })
-      .catch(() => {});
-    return;
+    const pos = msg.panelPosition || cachedPanelPosition;
+    if (pos === "window") {
+      openDetachedWindow()
+        .then(() => sendResponse({ ok: true, mode: "window" }))
+        .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+      return true;
+    }
+    const tabId = sender.tab?.id;
+    if (tabId !== undefined && chrome.sidePanel?.open) {
+      // Must be called synchronously inside onMessage (no await before open) so the click's user gesture stays valid.
+      chrome.sidePanel.setOptions?.({ tabId, path: "popup/popup.html", enabled: true })?.catch?.(() => {});
+      chrome.sidePanel
+        .open({ tabId })
+        .then(() => sendResponse({ ok: true, mode: "sidePanel" }))
+        .catch((err) => {
+          console.warn("TradeDeck: sidePanel.open fehlgeschlagen, Fallback auf Fenster:", err);
+          return openDetachedWindow()
+            .then(() => sendResponse({ ok: true, mode: "window-fallback" }))
+            .catch((e2) => sendResponse({ ok: false, error: String(e2?.message || e2) }));
+        });
+      return true;
+    }
+    if (globalThis.browser?.sidebarAction?.open) {
+      globalThis.browser.sidebarAction
+        .open()
+        .then(() => sendResponse({ ok: true, mode: "sidebar" }))
+        .catch((err) => {
+          console.warn("TradeDeck: sidebarAction.open fehlgeschlagen, Fallback auf Fenster:", err);
+          return openDetachedWindow()
+            .then(() => sendResponse({ ok: true, mode: "window-fallback" }))
+            .catch((e2) => sendResponse({ ok: false, error: String(e2?.message || e2) }));
+        });
+      return true;
+    }
+    openDetachedWindow()
+      .then(() => sendResponse({ ok: true, mode: "window" }))
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+    return true;
   }
   if (msg?.type !== "live-hit") return;
   const tabId = sender.tab?.id;

@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.17] – 2026-12-20
+
+### Behoben
+- **Ausklapp-Button (`#td-dock-toggle`):** Seitenleiste klappt beim Klick auf das TradeDeck-Logo am Bildschirmrand wieder zuverlässig aus (`chrome.sidePanel.open()` / `browser.sidebarAction.open()` wird jetzt synchron innerhalb der User-Gesture statt erst nach asynchronem Storage-Read aufgerufen, inkl. automatischem Fallback auf das losgelöste Fenster)
+
 ## [0.6.16] – 2026-12-20
 
 ### Hinzugefügt
