@@ -498,7 +498,16 @@ async function renderUpdate() {
   $("#update").hidden = !show;
   if (u.available) {
     $("#update-title").textContent = `Update verfügbar: v${u.latest.version} (du hast v${u.current})`;
-    renderNotes(u.latest.notes || "Keine Release-Notes.");
+    renderNotes(u.latest.notes || "Siehe vollständiges Changelog auf GitHub.");
+    $("#update-notes").append(
+      el("a", {
+        href: Update.CHANGELOG,
+        target: "_blank",
+        rel: "noopener",
+        textContent: "Alle Änderungen (Changelog) ↗",
+        style: "display:inline-block;margin-top:4px;font-size:12px"
+      })
+    );
     $("#update-download").textContent = u.latest.zipUrl ? "ZIP herunterladen" : "Release öffnen";
   }
 
@@ -541,28 +550,48 @@ async function pingHelper() {
   $("#set-autoinstall").disabled = !helper;
   if (helper) {
     $("#helper-status").replaceChildren(
-      `Update-Helfer verbunden ✓ · ${helper.method === "git" ? "git pull" : "ZIP entpacken"} in ${helper.dir}`
+      `Update-Helfer v${helper.version || "1"} verbunden ✓ · ${helper.method === "git" ? "git pull" : "ZIP entpacken"} in ${helper.dir} `,
+      el("button", {
+        type: "button",
+        className: "ghost tiny",
+        textContent: "↻ Prüfen",
+        onclick: () => pingHelper()
+      })
     );
   } else {
     // Not set up yet: show the one-time command with this extension's ID.
     const windows = /win/i.test(navigator.userAgentData?.platform || navigator.platform || "");
     const cmd = windows
-      ? `py tools\\updater\\install.py --id ${chrome.runtime.id}`
+      ? `powershell -ExecutionPolicy Bypass -File tools\\updater\\install.ps1 -Id ${chrome.runtime.id}`
       : `python3 tools/updater/install.py --id ${chrome.runtime.id}`;
     $("#helper-status").replaceChildren(
       windows
-        ? "Update-Helfer nicht eingerichtet. Braucht Python 3 (python.org, mit „py launcher“). Einmalig in der Eingabeaufforderung im TradeDeck-Ordner ausführen:"
+        ? "Update-Helfer nicht eingerichtet (kein Python nötig). Einmalig in PowerShell/CMD im TradeDeck-Ordner ausführen:"
         : "Update-Helfer nicht eingerichtet. Einmalig im Terminal im TradeDeck-Ordner ausführen:",
       el("code", { className: "helper-cmd", textContent: cmd }),
-      el("button", {
-        type: "button",
-        className: "ghost tiny",
-        textContent: "Kopieren",
-        onclick: async (e) => {
-          await navigator.clipboard.writeText(cmd);
-          e.target.textContent = "Kopiert ✓";
-        }
-      }),
+      el(
+        "span",
+        { className: "helper-actions", style: "display:inline-flex;gap:6px;flex-wrap:wrap" },
+        el("button", {
+          type: "button",
+          className: "ghost tiny",
+          textContent: "Kopieren",
+          onclick: async (e) => {
+            await navigator.clipboard.writeText(cmd);
+            e.target.textContent = "Kopiert ✓";
+          }
+        }),
+        el("button", {
+          type: "button",
+          className: "ghost tiny",
+          textContent: "↻ Verbindung prüfen",
+          onclick: async (e) => {
+            e.target.disabled = true;
+            e.target.textContent = "Prüfe …";
+            await pingHelper();
+          }
+        })
+      ),
       // What the browser said – helps when it is set up but still does not answer.
       helperError && !/not found/i.test(helperError)
         ? el("span", { className: "helper-error", textContent: `Browser meldet: ${helperError}` })

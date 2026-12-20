@@ -72,12 +72,12 @@
 
   // Made-up GitHub release, newer than the demo's version, so the update notice shows.
   const RELEASE_SAMPLE = {
-    tag_name: "v0.6.0",
-    name: "PoE TradeDeck v0.6.0",
-    html_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/tag/v0.6.0",
+    tag_name: "v0.6.7",
+    name: "PoE TradeDeck v0.6.7",
+    html_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/tag/v0.6.7",
     published_at: new Date(now - 2 * 3600e3).toISOString(),
-    body: "### Hinzugefügt\n- (Beispiel) Update-Hinweis in der Seitenleiste\n- (Beispiel) Button „Neu laden“\n\n### Behoben\n- (Beispiel) Kleinere Fehler auf der Trade-Seite",
-    assets: [{ name: "poe-tradedeck-0.6.0.zip", browser_download_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/download/v0.6.0/poe-tradedeck-0.6.0.zip" }]
+    body: "### Hinzugefügt\n- (Beispiel) Windows-Updater ohne Python (PowerShell)\n- (Beispiel) GitHub-Rate-Limit-Fallback & automatisches Neuladen offener Trade-Tabs\n\n### Behoben\n- (Beispiel) Button „↻ Verbindung prüfen“ für den Update-Helfer",
+    assets: [{ name: "poe-tradedeck-0.6.7.zip", browser_download_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/download/v0.6.7/poe-tradedeck-0.6.7.zip" }]
   };
 
   const listeners = [];

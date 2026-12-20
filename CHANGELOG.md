@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.7] – 2026-12-20
+
+### Hinzugefügt
+- Windows-Update-Helfer auf PowerShell-Basis (`tools/updater/install.ps1` und `tools/updater/tradedeck_updater.ps1`) – funktioniert unter Windows komplett ohne Python-Installation
+- GitHub-Rate-Limit-Fallback in `update.js`: Bei HTTP 403/429 von `api.github.com` wird automatisch der Redirect von `github.com/.../releases/latest` genutzt
+- Offene Trade-Tabs werden nach einem Erweiterungs-Update automatisch neu geladen, damit das neue Content-Script sofort aktiv ist
+- Button „↻ Verbindung prüfen“ direkt in den Update-Einstellungen sowie Link zum vollständigen Changelog in den Release-Notes
+
+### Behoben
+- Python-Update-Helfer (`tradedeck_updater.py` v1.1) setzt einen eigenen User-Agent und erhält Ausführungsrechte (`+x`) beim Entpacken neuer Versionen unter macOS/Linux
+
 ## [0.6.6] – 2026-12-20
 
 ### Hinzugefügt

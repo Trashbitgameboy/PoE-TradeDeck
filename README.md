@@ -53,13 +53,17 @@ Nach Code-Änderungen reicht ein Klick auf ↻ bei der Erweiterung und ein Neula
 
 ### Automatische Updates (Update-Helfer)
 
-Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; der Befehl beginnt dort mit `py` statt `python3`.
+Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Admin-Rechte sind nicht nötig:
+- **Windows:** läuft direkt über das eingebaute PowerShell (`tools\updater\install.ps1`) – **kein Python nötig**.
+- **macOS / Linux:** nutzt das eingebaute Python 3 (`tools/updater/install.py`).
 
 1. In TradeDeck unter **⚙ → Updates** den angezeigten Befehl kopieren. Er enthält die ID deiner Installation.
-2. Im Terminal im TradeDeck-Ordner ausführen, z. B. `python3 tools/updater/install.py --id abcd…`. Bei einer ZIP-Installation ist das der entpackte Ordner (der Helfer liegt seit 0.6.2 in der ZIP), bei einem Git-Klon der Repo-Ordner. Das richtet den Helfer für Chrome, Brave, Edge, Chromium und Vivaldi ein.
-3. In den Einstellungen steht dann „Update-Helfer verbunden ✓“. Ein neues Release installierst du mit **⬇ Jetzt installieren**, oder du setzt das Häkchen **Updates automatisch installieren**.
+2. Im Terminal bzw. PowerShell im TradeDeck-Ordner ausführen:
+   - Windows: `powershell -ExecutionPolicy Bypass -File tools\updater\install.ps1 -Id abcd…`
+   - macOS / Linux: `python3 tools/updater/install.py --id abcd…`
+3. In den Einstellungen auf **↻ Verbindung prüfen** klicken – dort steht dann „Update-Helfer verbunden ✓“. Ein neues Release installierst du mit **⬇ Jetzt installieren**, oder du setzt das Häkchen **Updates automatisch installieren**. Offene Trade-Tabs laden nach dem Update automatisch neu.
 
-Bei einem Git-Klon führt der Helfer `git pull --ff-only` aus, sonst lädt er die Release-ZIP von GitHub und entpackt sie über den Ordner. Hat der Klon eigene Änderungen, bricht er ab. Entfernen: `python3 tools/updater/install.py --uninstall`.
+Bei einem Git-Klon führt der Helfer `git pull --ff-only` aus, sonst lädt er die Release-ZIP von GitHub und entpackt sie über den Ordner. Hat der Klon eigene Änderungen, bricht er ab. Entfernen: `python3 tools/updater/install.py --uninstall` bzw. unter Windows `powershell -ExecutionPolicy Bypass -File tools\updater\install.ps1 -Uninstall`.
 
 ## Entwicklung
 

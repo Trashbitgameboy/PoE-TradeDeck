@@ -83,6 +83,14 @@ chrome.runtime.onInstalled.addListener(panelForAllTabs);
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") {
     await chrome.storage.local.set({ settings: TDStore.DEFAULTS.settings });
+  } else if (reason === "update") {
+    // Reload open trade tabs so they immediately pick up the new content script.
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (tab?.id !== undefined && TRADE_URL.test(tab.url || "")) {
+        chrome.tabs.reload(tab.id).catch(() => {});
+      }
+    }
   }
 });
 

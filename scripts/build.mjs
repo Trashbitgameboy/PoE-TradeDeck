@@ -75,7 +75,9 @@ let offset = 0;
 
 // The extension itself (src/) plus the update helper under tools/updater/, so a
 // ZIP install has it too. `--store` leaves the helper out (Chrome Web Store).
-const HELPER = ["install.py", "tradedeck_updater.py"].map((f) => join(root, "tools", "updater", f));
+const HELPER = ["install.py", "tradedeck_updater.py", "install.ps1", "tradedeck_updater.ps1"].map((f) =>
+  join(root, "tools", "updater", f)
+);
 const entries = [
   ...walk(src)
     .sort()

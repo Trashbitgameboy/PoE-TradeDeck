@@ -18,6 +18,7 @@ import io
 import json
 import os
 import shutil
+import stat
 import struct
 import subprocess
 import sys
@@ -26,7 +27,7 @@ import urllib.request
 import zipfile
 from urllib.parse import urlparse
 
-VERSION = "1.0"
+VERSION = "1.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "config.json")
 # Only release downloads from GitHub are accepted.
@@ -86,7 +87,8 @@ def update_zip(target, url):
     parsed = urlparse(url or "")
     if parsed.scheme != "https" or parsed.hostname not in ZIP_HOSTS or not parsed.path.startswith(ZIP_PATH_PREFIX):
         raise RuntimeError("Unerwartete Download-Adresse, Update abgebrochen.")
-    with urllib.request.urlopen(url, timeout=60) as res:
+    req = urllib.request.Request(url, headers={"User-Agent": f"PoE-TradeDeck-Updater/{VERSION}"})
+    with urllib.request.urlopen(req, timeout=60) as res:
         data = res.read()
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         names = zf.namelist()
@@ -105,6 +107,8 @@ def update_zip(target, url):
                 dest = os.path.join(target, name)
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
                 shutil.copy2(src, dest)
+                if name.endswith(("tradedeck_updater.py", "install.py")):
+                    os.chmod(dest, os.stat(dest).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return [f"{len(names)} Dateien aus {os.path.basename(parsed.path)} entpackt"]
 
 
