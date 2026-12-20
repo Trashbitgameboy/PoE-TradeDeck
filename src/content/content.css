@@ -394,6 +394,21 @@
   white-space: normal;
 }
 
+/* ---------- forced Instant Buyout filter ---------- */
+.td-hide-non-instant {
+  display: none !important;
+}
+
+.td-instant-pill {
+  padding: 3px 8px;
+  border: 1px solid #b8913f;
+  border-radius: 2px;
+  background: rgba(42, 31, 16, 0.85);
+  color: #ffe3a3;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 /* ---------- market-value / price sort bar (Vue-safe via CSS flexbox order) ---------- */
 .td-sorted {
   display: flex !important;

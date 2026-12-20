@@ -366,6 +366,68 @@
     return rawCandidates.filter((el) => !rawCandidates.some((other) => other !== el && el.contains(other)));
   }
 
+  /** True when a result row is In-Person only (Direct Whisper, no Travel to Hideout / Instant Buyout). */
+  function isNonInstantRow(row) {
+    if (!row) return false;
+    const btns = [...row.querySelectorAll("button, a")];
+    if (!btns.length) return false;
+    const hasInstant = btns.some((b) =>
+      /\b(travel to hideout|versteck|secure item|instant buyout)\b/i.test(text(b))
+    );
+    if (hasInstant) return false;
+    return btns.some(
+      (b) =>
+        b.classList.contains("whisper-btn") ||
+        /\b(direct whisper|whisper|flüstern)\b/i.test(text(b))
+    );
+  }
+
+  /** Switch the trade site's status dropdown to "Instant Buyout" (and re-run Search once if results are shown). */
+  function enforceInstantBuyoutDropdown(root = document) {
+    const EXACT_INSTANT = /^(instant buyout|instant buyout only|sofortkauf|nur sofortkauf)$/i;
+    const OTHER_STATUS = /\b(instant buyout and in person|in person|online only|any|sofortkauf und persönlich|persönlich)\b/i;
+
+    const multis = [...root.querySelectorAll(".multiselect")].filter(
+      (ms) => !ms.closest(".row[data-id], .filter-group")
+    );
+    const target = multis.find((ms) => {
+      const cur = text(ms.querySelector(".multiselect__single"));
+      return cur && (EXACT_INSTANT.test(cur) || OTHER_STATUS.test(cur));
+    });
+    if (!target) return "none";
+
+    const current = text(target.querySelector(".multiselect__single"));
+    if (EXACT_INSTANT.test(current)) return "already";
+
+    const trigger = target.querySelector(".multiselect__tags, .multiselect__select") || target;
+    trigger.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    trigger.click();
+
+    let tries = 0;
+    const pick = () => {
+      const opts = [...target.querySelectorAll(".multiselect__option:not(.multiselect__option--disabled)")];
+      const opt = opts.find((o) => EXACT_INSTANT.test(text(o)));
+      if (!opt) {
+        if (++tries < 10) setTimeout(pick, 60);
+        return;
+      }
+      opt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      opt.click();
+
+      // If results are already rendered, re-run the search once so the server returns only Instant Buyout items.
+      if (root.querySelector(SELECTORS.resultRow)) {
+        setTimeout(() => {
+          const searchBtn =
+            root.querySelector("button.search-btn") ||
+            [...root.querySelectorAll("button")].find((b) => /^(search|suchen)$/i.test(text(b)) && b.offsetParent !== null);
+          searchBtn?.click();
+        }, 160);
+      }
+    };
+    setTimeout(pick, 60);
+    return "switching";
+  }
+
   globalThis.TDSite = {
     SELECTORS,
     parseUrl,
@@ -380,6 +442,8 @@
     addStatFilter,
     removeStatFilter,
     getSearchName,
-    getSearchPriceFilter
+    getSearchPriceFilter,
+    isNonInstantRow,
+    enforceInstantBuyoutDropdown
   };
 })();

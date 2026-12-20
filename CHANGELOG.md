@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.29] – 2026-12-20
+
+### Hinzugefügt
+- **Nur Instant Buyout anzeigen (erzwingen):** Neue Einstellung unter **⚙ → Trade-Seite** – stellt das Status-Dropdown auf der Trade-Seite automatisch auf **Instant Buyout** um (inkl. einmaliger Neusuche bei geladenen Ergebnissen) und blendet verbliebene In-Person-/Direct-Whisper-Angebote (samt Live-Alarmen) konsequent aus
+
 ## [0.6.28] – 2026-12-20
 
 ### Behoben

@@ -18,7 +18,9 @@
     addStatFilter,
     removeStatFilter,
     getSearchName,
-    getSearchPriceFilter
+    getSearchPriceFilter,
+    isNonInstantRow,
+    enforceInstantBuyoutDropdown
   } = globalThis.TDSite;
   const Store = globalThis.TDStore;
   const Pricing = globalThis.TDPricing;
@@ -69,6 +71,7 @@
     const page = info();
     // Rows present when a search opens are not "new" – only alert for later arrivals.
     if (!page?.live || page.canonical !== state.liveArmedFor) return;
+    if (state.settings.forceInstantBuyout && isNonInstantRow(row)) return;
 
     row.classList.add("td-live-hit");
     if (state.settings.liveSound) playAlertSound();
@@ -234,9 +237,21 @@
   function priceAll(rows) {
     const snap = state.ninja;
     const on = state.settings.ninjaPrices && snap;
+    const instantOnly = Boolean(state.settings.forceInstantBuyout);
     let cheapest = null;
+    let hiddenNonInstant = 0;
 
     for (const [i, row] of rows.entries()) {
+      const hideRow = instantOnly && isNonInstantRow(row);
+      row.classList.toggle("td-hide-non-instant", hideRow);
+      if (hideRow) {
+        hiddenNonInstant++;
+        row.classList.remove("td-cheapest");
+        row.dataset.tdValue = "";
+        row.dataset.tdDev = "";
+        continue;
+      }
+
       const old = row.querySelector(".td-price");
       if (!on) {
         row.classList.remove("td-cheapest");
@@ -342,8 +357,9 @@
       }
     }
 
+    const visibleRows = rows.filter((r) => !r.classList.contains("td-hide-non-instant"));
     for (const row of rows) {
-      const isCheapest = cheapest?.row === row && rows.length > 1;
+      const isCheapest = cheapest?.row === row && visibleRows.length > 1;
       row.classList.toggle("td-cheapest", isCheapest);
       let tag = row.querySelector(".td-cheapest-tag");
       if (isCheapest && !tag) {
@@ -356,7 +372,7 @@
       }
     }
 
-    applyResultSort(rows, Boolean(on));
+    applyResultSort(visibleRows, Boolean(on), hiddenNonInstant);
   }
 
   // ---------- Vue-safe result sorting via CSS flexbox order ----------
@@ -376,7 +392,10 @@
       const label = document.createElement("span");
       label.className = "td-sort-label";
       label.textContent = "⇅ Sortierung:";
-      bar.append(label);
+      const instantPill = document.createElement("span");
+      instantPill.className = "td-instant-pill";
+      instantPill.hidden = true;
+      bar.append(label, instantPill);
       for (const m of SORT_MODES) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -397,11 +416,16 @@
     return bar;
   }
 
-  function applyResultSort(rows, ninjaActive) {
-    const container = rows[0]?.parentElement || document.querySelector(SELECTORS.resultContainer);
+  function applyResultSort(rows, ninjaActive, hiddenNonInstant = 0) {
+    const container =
+      rows[0]?.parentElement ||
+      document.querySelector(SELECTORS.resultRow)?.parentElement ||
+      document.querySelector(SELECTORS.resultContainer);
     if (!container) return;
 
-    if (!ninjaActive || rows.length < 2) {
+    const showSort = ninjaActive && rows.length >= 2;
+    const showInstant = Boolean(state.settings.forceInstantBuyout) && (hiddenNonInstant > 0 || rows.length > 0);
+    if (!showSort && !showInstant) {
       document.getElementById("td-sort-bar")?.remove();
       container.classList.remove("td-sorted");
       rows.forEach((r) => {
@@ -411,14 +435,25 @@
     }
 
     const bar = ensureSortBar(container);
+    const pill = bar.querySelector(".td-instant-pill");
+    if (pill) {
+      pill.hidden = !showInstant;
+      pill.textContent =
+        hiddenNonInstant > 0
+          ? `⚡ Nur Instant Buyout (${hiddenNonInstant} ausgeblendet)`
+          : "⚡ Nur Instant Buyout";
+    }
+    const label = bar.querySelector(".td-sort-label");
+    if (label) label.hidden = !showSort;
     const mode = state.settings.resultSort || "default";
     bar.querySelectorAll(".td-sort-btn").forEach((btn) => {
+      btn.hidden = !showSort;
       const active = btn.dataset.sort === mode;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
 
-    if (mode === "default") {
+    if (!showSort || mode === "default") {
       container.classList.remove("td-sorted");
       rows.forEach((r) => {
         if (r.style.order) r.style.order = "";
@@ -763,12 +798,29 @@
     }
   }
 
+  // ---------- enforce Instant Buyout status dropdown ----------
+  let instantEnforcedKey = "";
+  function maybeEnforceInstantDropdown(force = false) {
+    if (!state.settings.forceInstantBuyout) {
+      instantEnforcedKey = "";
+      return;
+    }
+    const key = info()?.canonical || location.href;
+    if (!force && instantEnforcedKey === key) return;
+    const res = enforceInstantBuyoutDropdown();
+    if (res === "already" || res === "switching") {
+      instantEnforcedKey = key;
+    }
+  }
+
   // ---------- boot ----------
   async function init() {
     await loadState();
     ensureDockHandle();
     detectTradeBackground();
     setTimeout(detectTradeBackground, 1500);
+    setTimeout(() => maybeEnforceInstantDropdown(), 400);
+    setTimeout(() => maybeEnforceInstantDropdown(), 1600);
     scanRows();
     const arm = () => {
       const target = info()?.canonical ?? null;
@@ -794,13 +846,20 @@
         lastSearch = current;
         arm();
         loadNinja();
+        setTimeout(() => maybeEnforceInstantDropdown(), 300);
       }
     }, 300);
 
     chrome.storage.onChanged.addListener(async (changes, area) => {
       if (area !== "local" || !changes.settings) return;
+      const wasInstant = Boolean(state.settings.forceInstantBuyout);
       await loadState();
       if (!isInPageDock(state.settings.panelPosition)) setDockOpen(false);
+      if (state.settings.forceInstantBuyout && !wasInstant) {
+        maybeEnforceInstantDropdown(true);
+      } else if (!state.settings.forceInstantBuyout) {
+        instantEnforcedKey = "";
+      }
       state.ninjaKey = ""; // re-evaluate after the toggle changes
       loadNinja();
       queueHighlight();

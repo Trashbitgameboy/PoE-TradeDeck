@@ -18,6 +18,7 @@
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       resultSort: "default", // "default" | "deal" (best poe.ninja %) | "price" (lowest converted price)
+      forceInstantBuyout: false, // force status dropdown to "Instant Buyout" & hide In-Person listings
       fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
       skin: "classic",
       panelPosition: "right", // "right" | "left" | "bottom" | "window"
