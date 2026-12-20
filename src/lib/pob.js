@@ -221,8 +221,64 @@
     poe2: (league) => `https://pathofexile2.com/trade/search/poe2/${encodeURIComponent(league)}`
   };
 
-  /** Trade URL that opens the search pre-filled (the site reads ?q=<json>). */
+  /** Fallback link with the query in "?q=<json>", used when the search API does not answer. */
   const tradeUrl = (game, league, q) => `${TRADE_BASE[game](league)}?q=${encodeURIComponent(JSON.stringify(q))}`;
+
+  // ---------- 5. query -> search link of the trade site ----------
+  // The trade site no longer reliably reads stat filters from "?q=". Sending the
+  // query to its search API, as its own "Search" button does, returns an id for
+  // a normal search link: all filters set, and "Live" works too.
+  const SEARCH_API = {
+    poe1: (league) => `https://www.pathofexile.com/api/trade/search/${encodeURIComponent(league)}`,
+    poe2: (league) => `https://www.pathofexile.com/api/trade2/search/poe2/${encodeURIComponent(league)}`
+  };
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Seconds to wait so the next request stays inside every limit the server reported. */
+  function rateLimitWait(headers) {
+    const rules = (headers.get("x-rate-limit-ip") || "").split(",");
+    const state = (headers.get("x-rate-limit-ip-state") || "").split(",");
+    let wait = 0;
+    rules.forEach((rule, i) => {
+      // rule "max:period:penalty", state "hits:period:penaltyLeft"
+      const [max, period] = rule.split(":").map(Number);
+      const [hits, , penalty] = (state[i] || "").split(":").map(Number);
+      if (penalty > 0) wait = Math.max(wait, penalty);
+      else if (max && hits >= max - 1) wait = Math.max(wait, period);
+    });
+    return wait;
+  }
+
+  /**
+   * Search link for a query. onWait(seconds) is called before pausing for the
+   * site's rate limit. Throws if the site refuses; the caller falls back to tradeUrl.
+   */
+  async function searchUrl(game, league, q, onWait = () => {}) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch(SEARCH_API[game](league), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(q)
+      });
+      if (res.status === 429) {
+        const s = Number(res.headers.get("retry-after")) || rateLimitWait(res.headers) || 10;
+        onWait(s);
+        await sleep(s * 1000);
+        continue;
+      }
+      if (!res.ok) throw new Error(`Trade-Suche HTTP ${res.status}`);
+      const { id } = await res.json();
+      if (!id) throw new Error("Trade-Suche ohne Ergebnis-ID");
+      const wait = rateLimitWait(res.headers);
+      if (wait) {
+        onWait(wait);
+        await sleep(wait * 1000);
+      }
+      return `${TRADE_BASE[game](league)}/${id}`;
+    }
+    throw new Error("Trade-Seite bremst zu lange");
+  }
 
   const STATS_URL = {
     poe1: "https://www.pathofexile.com/api/trade/data/stats",
@@ -237,6 +293,8 @@
     indexStats,
     buildQuery,
     tradeUrl,
+    searchUrl,
+    rateLimitWait,
     STATS_URL,
     needsStats: (items) => items.some((i) => i.rarity !== "UNIQUE" && i.rarity !== "RELIC")
   };

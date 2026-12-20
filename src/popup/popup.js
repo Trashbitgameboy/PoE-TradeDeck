@@ -278,23 +278,46 @@ $("#pob-save").addEventListener("click", async () => {
     }
   }
   const folder = $("#pob-folder").value.trim() || pobBuild.title;
-  // Save in reverse so the list shows them in slot order (newest first).
-  for (const it of [...picked].reverse()) {
+  const build = pobBuild;
+  $("#pob-save").disabled = true;
+  // Ask the trade site for real search links first (filters stay set, "Live" works).
+  // If it refuses, the old "?q=" link is kept so nothing is lost.
+  const urls = [];
+  let fallbacks = 0;
+  for (const [i, it] of picked.entries()) {
     const q = Pob.buildQuery(it, statIndex, normalizeStat);
+    pobStatus(`Erstelle Suche ${i + 1}/${picked.length} auf der Trade-Seite …`);
+    try {
+      urls.push(
+        await Pob.searchUrl(build.game, league, q, (s) =>
+          pobStatus(`Suche ${i + 1}/${picked.length}: Die Trade-Seite erlaubt nur wenige Suchen pro Minute, warte ${s} s …`)
+        )
+      );
+    } catch {
+      fallbacks++;
+      urls.push(Pob.tradeUrl(build.game, league, q));
+    }
+  }
+  // Save in reverse so the list shows them in slot order (newest first).
+  for (const [i, it] of [...picked.entries()].reverse()) {
     await Store.addSearch({
       name: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`,
       folder,
-      url: Pob.tradeUrl(pobBuild.game, league, q),
-      game: pobBuild.game,
+      url: urls[i],
+      game: build.game,
       league
     });
   }
   // Folder icon: the build's ascendancy, else its base class.
-  const pick = (n) => n && (Asc.LIST[pobBuild.game] || []).find((a) => a.name === n || a.id === n);
-  const ascEntry = pick(pobBuild.ascendancy) || pick(pobBuild.className);
+  const pick = (n) => n && (Asc.LIST[build.game] || []).find((a) => a.name === n || a.id === n);
+  const ascEntry = pick(build.ascendancy) || pick(build.className);
   const known = (await Store.get("folders")).find((f) => f.name === folder);
-  if (ascEntry && !known?.asc) await Store.setFolder(folder, { game: pobBuild.game, id: ascEntry.id });
-  pobStatus(`${picked.length} Suchen in „${folder}“ gespeichert (Liga ${league}) – sortiert nach Preis (günstigste zuerst).`);
+  if (ascEntry && !known?.asc) await Store.setFolder(folder, { game: build.game, id: ascEntry.id });
+  pobStatus(
+    `${picked.length} Suchen in „${folder}“ gespeichert (Liga ${league}).` +
+      (fallbacks ? ` ${fallbacks} davon ohne Antwort der Trade-Seite gespeichert: Dort fehlen evtl. die Stat-Filter.` : "")
+  );
+  $("#pob-save").disabled = false;
   $("#pob-preview").hidden = true;
   $("#pob-input").value = "";
   renderSearches();

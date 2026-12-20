@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.4] – 2026-12-20
+
+### Behoben
+- PoB-Import: Die Stat-Filter der Items kommen wieder auf der Trade-Seite an. TradeDeck lässt sich jede Suche von der Trade-Seite erstellen und speichert deren normalen Suchlink statt eines „?q=“-Links. Dadurch geht bei PoB-Suchen jetzt auch „Live“
+- Die Trade-Seite erlaubt nur wenige Suchen pro Minute: Der Import wartet dann und zeigt den Fortschritt. Antwortet die Seite nicht, wird die Suche wie bisher gespeichert und die Meldung nennt die Anzahl
+- Bereits importierte PoB-Suchen behalten ihren alten Link: Build einfach neu importieren
+
 ## [0.6.3] – 2026-12-20
 
 ### Hinzugefügt
