@@ -124,11 +124,17 @@
     return JSON.parse(await new Response(stream).text());
   }
 
-  async function loadUrlStatIds() {
-    const page = info();
-    const key = page?.queryId || "";
-    if (state.urlStats.key === key) return;
+  /** Reads the current search (stat ids, upgrade weights). state.upgradeReady settles when done. */
+  function loadUrlStatIds() {
+    const key = info()?.queryId || "";
+    if (state.urlStats.key === key) return Promise.resolve(state.upgradeReady);
     state.urlStats = { key, ids: [] };
+    // Set at once, so a request arriving meanwhile ("get-search-name") waits for this search.
+    state.upgradeReady = readSearch(key).catch((err) => console.info("[TradeDeck] Upgrade-Suche nicht lesbar", err));
+    return state.upgradeReady;
+  }
+
+  async function readSearch(key) {
     let ids = [];
     let packed = null;
     try {
@@ -147,7 +153,7 @@
     if (state.urlStats.key !== key) return; // search changed meanwhile
     state.urlStats = { key, ids: [...new Set(ids)] };
     if (ids.length) queueHighlight();
-    state.upgradeReady = loadUpgrade(key, packed).catch((err) => console.info("[TradeDeck] Upgrade-Suche nicht lesbar", err));
+    await loadUpgrade(key, packed);
   }
 
   // ---------- upgrade search (weighted sum) ----------
@@ -974,7 +980,8 @@
     }
     if (msg?.type === "get-search-name") {
       // Waits for the upgrade check of this search, so "save" also stores its weights.
-      Promise.resolve(state.upgradeReady)
+      // Right after navigating, the URL watcher may not have seen the new search yet.
+      loadUrlStatIds()
         .catch(() => {})
         .then(() => {
           const u = state.upgrade;
@@ -1001,10 +1008,78 @@
         return;
       }
       row.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (msg.autoConfirm) autoConfirmTravel(row, btn);
+      else delete document.documentElement.dataset.tdAutoConfirm; // close an earlier window right away
       btn.click();
       sendResponse({ ok: true });
     }
   });
+
+  // ---------- "In-Demand-Teleport immer bestätigen" ----------
+  // For in-demand items the site asks again before travelling. After a Tracker "Hideout"
+  // click (setting on) TradeDeck answers that question for a few seconds, whichever form
+  // it takes: a confirm() dialog (answered by content/page-confirm.js in the page's own
+  // world), a dialog of the page, or the button itself asking for a second click.
+  const CONFIRM_WINDOW_MS = 6000;
+  const CONFIRM_TEXT = /in demand|are you sure|sure you want|really|anyway|wirklich|sicher|trotzdem|bestätig|confirm/i;
+  const YES_BUTTON = /^(?:yes|ok|okay|confirm|continue|proceed|travel|teleport|go|ja|bestätigen|fortfahren|weiter|trotzdem)\b|travel to hideout|travel anyway|trotzdem/i;
+  const NO_BUTTON = /\b(?:no|cancel|close|nein|abbrechen|schließen)\b/i;
+  const DIALOG_SEL =
+    "[role='dialog'], [role='alertdialog'], .modal, [class*='modal'], [class*='dialog'], [class*='confirm'], [class*='popover'], [class*='tooltip']";
+
+  function autoConfirmTravel(row, firstBtn) {
+    const until = Date.now() + CONFIRM_WINDOW_MS;
+    document.documentElement.dataset.tdAutoConfirm = String(until);
+    const btnText = text(firstBtn);
+    const yesIn = (box) =>
+      [...box.querySelectorAll("button, a, [role='button']")].find((b) => {
+        const t = text(b);
+        return t && t.length < 40 && YES_BUTTON.test(t) && !NO_BUTTON.test(t);
+      });
+    const tryConfirm = () => {
+      // 1. A dialog of the page asking again.
+      for (const d of document.querySelectorAll(DIALOG_SEL)) {
+        if (d.closest(OWN_SEL) || (d.closest(SELECTORS.resultRow) && !d.closest("[role='dialog'], [role='alertdialog']"))) continue;
+        if (!d.getClientRects().length || !CONFIRM_TEXT.test(d.textContent || "")) continue;
+        const yes = yesIn(d);
+        if (yes) {
+          yes.click();
+          return `Dialog: ${text(yes)}`;
+        }
+      }
+      // 2. The row's button now asks for a second click ("Confirm" / "Travel anyway").
+      if (row.isConnected) {
+        const again = [...row.querySelectorAll("button, a")].find((b) => {
+          const t = text(b);
+          return t && t !== btnText && CONFIRM_TEXT.test(t) && !NO_BUTTON.test(t);
+        });
+        if (again) {
+          again.click();
+          return `Button: ${text(again)}`;
+        }
+      }
+      return "";
+    };
+    const done = (how) => {
+      obs.disconnect();
+      console.info(`[TradeDeck] In-Demand-Abfrage automatisch bestätigt (${how})`);
+    };
+    const obs = new MutationObserver(() => {
+      if (Date.now() > until) return obs.disconnect();
+      const how = tryConfirm();
+      if (how) done(how);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
+    setTimeout(() => {
+      obs.disconnect();
+      if (document.documentElement.dataset.tdAutoConfirm === String(until)) delete document.documentElement.dataset.tdAutoConfirm;
+      const asked = document.documentElement.dataset.tdAutoConfirmed;
+      if (asked !== undefined) {
+        console.info(`[TradeDeck] In-Demand-Abfrage automatisch bestätigt (confirm: ${asked})`);
+        delete document.documentElement.dataset.tdAutoConfirmed;
+      }
+    }, CONFIRM_WINDOW_MS);
+  }
 
   // ---------- floating logo handle & in-page overlay dock (right / left) ----------
   let dockOpen = false;

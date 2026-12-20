@@ -948,27 +948,32 @@ button:hover,
 [data-skin="decker"] .live-modes .lbl-short {
   display: inline;
 }
-.live-modes button.is-active {
+.live-modes button.is-active,
+.live-toggle.is-active {
   border-color: #b8913f;
   background: rgba(43, 32, 16, 0.9);
   color: #ffe3a3;
 }
-[data-skin="minimal"] .live-modes button.is-active {
+[data-skin="minimal"] .live-modes button.is-active,
+[data-skin="minimal"] .live-toggle.is-active {
   border-color: #666;
   background: #2f2f2f;
   color: #fff;
 }
-[data-skin="pob"] .live-modes button.is-active {
+[data-skin="pob"] .live-modes button.is-active,
+[data-skin="pob"] .live-toggle.is-active {
   border-color: #e0a040;
   background: #2b2214;
   color: #fff;
 }
-[data-skin="pixel"] .live-modes button.is-active {
+[data-skin="pixel"] .live-modes button.is-active,
+[data-skin="pixel"] .live-toggle.is-active {
   border-color: #ffcd75;
   background: #3b5dc9;
   color: #ffcd75;
 }
-[data-skin="decker"] .live-modes button.is-active {
+[data-skin="decker"] .live-modes button.is-active,
+[data-skin="decker"] .live-toggle.is-active {
   border-color: var(--acid);
   background: rgba(10, 24, 14, 0.95);
   color: var(--acid);
@@ -2949,7 +2954,7 @@ button.danger:hover {
 /* ---------- upgrade searches (weighted sum) ---------- */
 .up-tag {
   display: inline-block;
-  margin-left: 6px;
+  margin-right: 6px;
   padding: 0 5px;
   border: 1px solid rgba(224, 181, 82, 0.55);
   border-radius: 2px;
@@ -3045,4 +3050,9 @@ button.danger:hover {
   border-color: rgba(98, 196, 98, 0.7);
   background: rgba(20, 52, 20, 0.7);
   color: #7fdc7f;
+}
+
+/* "✈ Sofort-TP" next to the sound button: same active look as the pin buttons (per skin above) */
+.live-toggle {
+  white-space: nowrap;
 }

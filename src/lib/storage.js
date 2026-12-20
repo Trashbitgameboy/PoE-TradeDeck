@@ -17,6 +17,7 @@
       soundVolume: 0.5,
       trackerExpireSec: 0, // 0 = never auto-remove Tracker hits; else seconds
       trackerPinMode: "price", // pinned Tracker hit: "price" (cheapest) | "stats" (best values) | "value" (values per price)
+      autoConfirmDemand: false, // Tracker "Hideout": confirm the site's "item is in demand" question automatically
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       forceInstantBuyout: false, // force status dropdown to "Instant Buyout" & hide In-Person listings

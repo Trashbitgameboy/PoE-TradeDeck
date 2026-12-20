@@ -303,15 +303,11 @@ async function renderSearches() {
         el(
           "div",
           { className: "main" },
-          el(
-            "div",
-            { className: "title", title: s.url },
-            s.name,
-            s.upgrade ? el("span", { className: "up-tag", textContent: "⬆ Upgrade", title: "Gewichtete Suche (Weighted Sum)" }) : null
-          ),
+          el("div", { className: "title", textContent: s.name, title: s.url }),
           el(
             "div",
             { className: "sub" },
+            s.upgrade ? el("span", { className: "up-tag", textContent: "⬆ Upgrade", title: "Gewichtete Suche (Weighted Sum)" }) : null,
             [GAME_LABEL[s.game], s.league].filter(Boolean).join(" · "),
             s.priceLimit ? el("span", { className: "price-cap", textContent: s.priceLimit, title: "Gesetzter Preisfilter" }) : null,
             s.upgrade?.current?.score > 0
@@ -957,6 +953,13 @@ async function renderLive() {
       : "Noch keine Live-Treffer – öffne eine Suche als „Live“.";
   }
   $("#live-clear").disabled = hits.length === 0;
+  const tpBtn = $("#live-auto-confirm");
+  const tpOn = Boolean(settings.autoConfirmDemand);
+  tpBtn.classList.toggle("is-active", tpOn);
+  tpBtn.setAttribute("aria-pressed", String(tpOn));
+  tpBtn.title = tpOn
+    ? "In-Demand-Teleport: an. „Hideout“ im Tracker bestätigt die Rückfrage der Trade-Seite („Item is in demand“) automatisch. Klicken zum Ausschalten."
+    : "In-Demand-Teleport: aus. Bei Items mit „Item is in demand“ fragt die Trade-Seite vor dem Teleport nach. Klicken, damit „Hideout“ im Tracker die Rückfrage automatisch bestätigt.";
   const soundBtn = $("#live-sound-toggle");
   if (soundBtn) {
     const on = Boolean(settings.liveSound);
@@ -998,7 +1001,11 @@ async function renderLive() {
       const btn = e.currentTarget;
       if (Number.isInteger(h.tabId) && h.rowId) {
         try {
-          const res = await chrome.tabs.sendMessage(h.tabId, { type: "trigger-hideout", rowId: h.rowId });
+          const res = await chrome.tabs.sendMessage(h.tabId, {
+            type: "trigger-hideout",
+            rowId: h.rowId,
+            autoConfirm: Boolean(settings.autoConfirmDemand)
+          });
           if (res?.ok) {
             btn.textContent = "Hideout ✓";
             setTimeout(() => (btn.textContent = "Hideout"), 1600);
@@ -1052,6 +1059,11 @@ async function renderLive() {
   });
 }
 
+$("#live-auto-confirm").addEventListener("click", async () => {
+  const s = await Store.get("settings");
+  await saveSetting("autoConfirmDemand", !s.autoConfirmDemand);
+  renderLive();
+});
 $("#live-clear").addEventListener("click", async () => {
   await Store.clearLiveHits();
   renderLive();

@@ -1,6 +1,6 @@
 {
   "name": "poe-tradedeck",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "Chromium-Erweiterung für die Path of Exile 1 & 2 Trade-Seite.",
   "license": "MIT",

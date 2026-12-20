@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.2] – 2026-12-20
+
+### Behoben
+- **Upgrade-Suche beim Speichern sofort erkannt:** Speicherte man eine gewichtete Suche direkt nach dem Öffnen, konnte das Content-Script noch die vorige Suche melden – die Suche bekam dann keinen ⬆-Tag. Es wartet jetzt auf die gerade geöffnete Suche
+- Der Tag **⬆ Upgrade** steht in der Unterzeile der gespeicherten Suche und wird bei langen Namen nicht mehr abgeschnitten
+
+### Hinzugefügt
+- **Live-Tracker: `✈ Sofort-TP` (In-Demand-Teleport immer bestätigen):** Bei Items mit „Item is in demand“ fragt die Trade-Seite vor dem Teleport noch einmal nach. Mit dem neuen Knopf `✈ Sofort-TP` oben im Tracker neben `🔊 Ton` (eingeschaltet im Look des jeweiligen Skins hervorgehoben) bestätigt TradeDeck diese Rückfrage automatisch, wenn du im Tracker auf **Hideout** klickst – egal ob sie als Browser-Dialog, als Fenster der Seite oder als zweiter Klick auf denselben Button kommt. Die Bestätigung gilt nur für wenige Sekunden nach dem Klick im Tracker; Klicks direkt auf der Trade-Seite fragen weiter wie gewohnt nach. Standardmäßig aus. Den Browser-Dialog beantwortet ein kleines Skript im Seitenkontext (`content/page-confirm.js`, nur Chromium); in Firefox greifen die beiden anderen Wege
+
 ## [0.7.1] – 2026-12-20
 
 ### Behoben

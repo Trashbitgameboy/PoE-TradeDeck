@@ -127,6 +127,8 @@ function firefoxManifest(base) {
   const ff = structuredClone(base);
   delete ff.minimum_chrome_version;
   delete ff.side_panel;
+  // Firefox before 128 does not know "world": "MAIN"; there the in-page dialog path covers it.
+  ff.content_scripts = (ff.content_scripts || []).filter((c) => c.world !== "MAIN");
   ff.permissions = (ff.permissions || []).filter((p) => p !== "sidePanel" && p !== "offscreen");
   ff.background = {
     scripts: ["lib/storage.js", "lib/update.js", "background/ninja.js", "background/service-worker.js"]
