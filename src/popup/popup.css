@@ -398,6 +398,496 @@ select option:disabled {
  * }
  */
 
+/* ---------- skin: minimal ---------- */
+body[data-skin="minimal"] {
+  --bg: #121212;
+  --panel: #1a1a1a;
+  --panel-2: #202020;
+  --line: #2b2b2b;
+  --line-hi: #3a3a3a;
+  --text: #cfcfcf;
+  --bright: #f2f2f2;
+  --muted: #7d7d7d;
+  --accent: #d9a441;
+  --sc: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  font-size: 14px;
+}
+
+[data-skin="minimal"] .top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  text-align: left;
+}
+
+[data-skin="minimal"] .item-head {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bright);
+  font: 600 16px/1 var(--sc);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+[data-skin="minimal"] .item-head::before,
+[data-skin="minimal"] .item-head::after {
+  display: none;
+}
+
+[data-skin="minimal"] .badge {
+  margin: 0;
+  font: 12px/1 var(--body);
+}
+
+[data-skin="minimal"] .badge b,
+[data-skin="minimal"] .badge.poe2 b {
+  color: var(--text);
+}
+
+[data-skin="minimal"] .tabs {
+  margin: 0 16px;
+  gap: 18px;
+}
+
+[data-skin="minimal"] .tabs button {
+  flex: none;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font: 500 13px/1 var(--sc);
+}
+
+[data-skin="minimal"] .tabs button[data-tab="settings"] {
+  margin-left: auto;
+}
+
+[data-skin="minimal"] .tabs button[aria-selected="true"] {
+  margin-bottom: -1px;
+  border-bottom-color: var(--accent);
+  background: none;
+  color: var(--bright);
+}
+
+[data-skin="minimal"] .panel {
+  padding: 14px 16px;
+}
+
+[data-skin="minimal"] input,
+[data-skin="minimal"] select,
+[data-skin="minimal"] textarea {
+  border-color: var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bright);
+  font: 13px var(--body);
+}
+
+[data-skin="minimal"] input:focus,
+[data-skin="minimal"] select:focus,
+[data-skin="minimal"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+[data-skin="minimal"] button,
+[data-skin="minimal"] .file {
+  border: 1px solid var(--line-hi);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: 500 12px/1 var(--sc);
+  text-shadow: none;
+}
+
+[data-skin="minimal"] button:hover,
+[data-skin="minimal"] .file:hover {
+  background: var(--panel-2);
+  color: var(--bright);
+}
+
+[data-skin="minimal"] .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #161208;
+}
+
+[data-skin="minimal"] .primary:hover {
+  background: #e6b457;
+  color: #161208;
+}
+
+[data-skin="minimal"] .ghost {
+  border-color: var(--line);
+}
+
+[data-skin="minimal"] .folder {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font: 600 11px/1 var(--sc);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-skin="minimal"] .folder::before {
+  display: none;
+}
+
+[data-skin="minimal"] .folder::after {
+  background: var(--line);
+}
+
+[data-skin="minimal"] .list {
+  gap: 2px;
+  scrollbar-color: var(--line-hi) transparent;
+}
+
+[data-skin="minimal"] .item,
+[data-skin="minimal"] #block-list .item {
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+[data-skin="minimal"] .item:hover {
+  background: var(--panel);
+}
+
+[data-skin="minimal"] .item .title,
+[data-skin="minimal"] #whisper-list .item .title {
+  color: var(--bright);
+  font: 500 13px/1.3 var(--body);
+}
+
+[data-skin="minimal"] .item .sub {
+  font-size: 12px;
+}
+
+[data-skin="minimal"] .item button {
+  padding: 5px 8px;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+[data-skin="minimal"] .item button:hover {
+  border-color: var(--line-hi);
+  color: var(--bright);
+}
+
+[data-skin="minimal"] .item .primary {
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+}
+
+[data-skin="minimal"] .item .del:hover {
+  border-color: #5a2a24;
+  background: none;
+  color: #ff8e7c;
+}
+
+[data-skin="minimal"] .tag,
+[data-skin="minimal"] .tag.poe2 {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: 600 10px/1 var(--body);
+}
+
+[data-skin="minimal"] .tag.poe2 {
+  color: #9fc4de;
+}
+
+[data-skin="minimal"] hr {
+  background: var(--line);
+}
+
+[data-skin="minimal"] .check input,
+[data-skin="minimal"] .range input {
+  accent-color: var(--accent);
+}
+
+[data-skin="minimal"] .empty {
+  font-style: normal;
+}
+
+/* ---------- skin: pob (inspired by Path of Building's UI) ---------- */
+body[data-skin="pob"] {
+  --bg: #000;
+  --panel: #0d0d0d;
+  --panel-2: #262626;
+  --line: #5a5a5a;
+  --line-hi: #a0a0a0;
+  --text: #e0e0e0;
+  --bright: #ffffff;
+  --muted: #9a9a9a;
+  --pob-gold: #e0a040; /* PoB ^xE0A040-ish */
+  --pob-blue: #70a0ff;
+  --pob-green: #33ff77;
+  --pob-red: #ff5555;
+  --sc: "Liberation Sans", Arial, Helvetica, sans-serif;
+  --body: "Liberation Sans", Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  font-size: 13px;
+}
+
+[data-skin="pob"] .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 6px;
+  text-align: left;
+}
+
+[data-skin="pob"] .item-head {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bright);
+  font: 700 15px/1 var(--sc);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+[data-skin="pob"] .item-head::before,
+[data-skin="pob"] .item-head::after {
+  display: none;
+}
+
+[data-skin="pob"] .badge {
+  margin: 0;
+  color: var(--muted);
+  font: 12px/1 var(--body);
+}
+
+[data-skin="pob"] .badge b {
+  color: var(--pob-gold);
+}
+
+[data-skin="pob"] .badge.poe2 b {
+  color: var(--pob-blue);
+}
+
+/* tabs: the row of boxed buttons (Tree | Skills | Items | Calcs | Config) */
+[data-skin="pob"] .tabs {
+  gap: 3px;
+  margin: 0 10px;
+  border: 0;
+}
+
+[data-skin="pob"] .tabs button {
+  margin: 0;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #000;
+  color: var(--text);
+  font: 13px/1 var(--sc);
+}
+
+[data-skin="pob"] .tabs button:hover {
+  border-color: var(--bright);
+}
+
+[data-skin="pob"] .tabs button[aria-selected="true"] {
+  margin: 0;
+  border-color: var(--line-hi);
+  background: #3c3c3c;
+  color: var(--bright);
+}
+
+/* each panel becomes a PoB group box with its title in the border */
+[data-skin="pob"] .panel {
+  position: relative;
+  margin: 14px 10px 10px;
+  padding: 14px 8px 8px;
+  border: 1px solid var(--line);
+}
+
+[data-skin="pob"] .panel::before {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  padding: 0 4px;
+  background: var(--bg);
+  color: var(--bright);
+  font: 700 12px/1.2 var(--sc);
+}
+
+[data-skin="pob"] #tab-searches::before {
+  content: "Gespeicherte Suchen";
+}
+
+[data-skin="pob"] #tab-whispers::before {
+  content: "Whisper-Verlauf";
+}
+
+[data-skin="pob"] #tab-blacklist::before {
+  content: "Blacklist";
+}
+
+[data-skin="pob"] #tab-settings::before {
+  content: "Konfiguration";
+}
+
+[data-skin="pob"] input,
+[data-skin="pob"] select,
+[data-skin="pob"] textarea {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #000;
+  color: var(--bright);
+  font: 13px var(--body);
+}
+
+[data-skin="pob"] input:focus,
+[data-skin="pob"] select:focus,
+[data-skin="pob"] textarea:focus {
+  border-color: var(--bright);
+  box-shadow: none;
+}
+
+[data-skin="pob"] button,
+[data-skin="pob"] .file {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #000;
+  color: var(--text);
+  font: 13px/1 var(--sc);
+  text-shadow: none;
+}
+
+[data-skin="pob"] button:hover,
+[data-skin="pob"] .file:hover {
+  border-color: var(--bright);
+  background: #000;
+  color: var(--bright);
+}
+
+[data-skin="pob"] .primary,
+[data-skin="pob"] .primary:hover {
+  border-color: var(--line-hi);
+  background: #1e1e1e;
+  color: var(--bright);
+}
+
+[data-skin="pob"] .primary:hover {
+  border-color: var(--bright);
+}
+
+[data-skin="pob"] .ghost {
+  color: var(--muted);
+}
+
+[data-skin="pob"] .folder {
+  margin: 8px 0 2px;
+  color: var(--pob-gold);
+  font: 700 12px/1 var(--sc);
+}
+
+[data-skin="pob"] .folder::before {
+  display: none;
+}
+
+[data-skin="pob"] .folder::after {
+  background: #2e2e2e;
+}
+
+[data-skin="pob"] .list {
+  gap: 0;
+  max-height: 300px;
+  border: 1px solid #2e2e2e;
+  background: #050505;
+  scrollbar-color: #5a5a5a #000;
+}
+
+[data-skin="pob"] .folder {
+  padding: 0 4px;
+}
+
+/* list rows like PoB's item/skill lists: flat, highlight on hover */
+[data-skin="pob"] .item,
+[data-skin="pob"] #block-list .item {
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid #1a1a1a;
+  background: none;
+}
+
+[data-skin="pob"] .item:hover {
+  background: #1c2a40;
+}
+
+[data-skin="pob"] .item .title {
+  color: var(--bright);
+  font: 13px/1.3 var(--body);
+}
+
+[data-skin="pob"] #whisper-list .item .title {
+  color: #af6025;
+}
+
+[data-skin="pob"] .item .sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+[data-skin="pob"] .item button {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+[data-skin="pob"] .item .primary {
+  color: var(--pob-green);
+}
+
+[data-skin="pob"] .item .del {
+  border-color: var(--line);
+  color: var(--pob-red);
+}
+
+[data-skin="pob"] .item .del:hover {
+  border-color: var(--pob-red);
+  color: var(--pob-red);
+}
+
+[data-skin="pob"] .tag {
+  padding: 0;
+  border: 0;
+  color: var(--pob-gold);
+  font: 700 11px/1 var(--body);
+}
+
+[data-skin="pob"] .tag.poe2 {
+  color: var(--pob-blue);
+}
+
+[data-skin="pob"] hr {
+  background: #2e2e2e;
+}
+
+[data-skin="pob"] .check input,
+[data-skin="pob"] .range input {
+  accent-color: #8a8a8a;
+}
+
+[data-skin="pob"] .hint,
+[data-skin="pob"] .empty {
+  color: var(--muted);
+  font-style: normal;
+}
+
 .backup {
   display: flex;
   gap: 6px;
