@@ -121,6 +121,9 @@
   }
 
   // ---------- searched-mod highlighting ----------
+  // 1-click +/− mod filter buttons: temporarily disabled. Set to true to bring them back.
+  const MOD_ACTIONS_ENABLED = false;
+
   function ensureModActions(line, rawText, isHit) {
     line.classList.add("td-mod-line");
     let acts = line.querySelector(":scope > .td-mod-acts");
@@ -168,7 +171,7 @@
       const norm = normalizeStat(raw);
       const isHit = searched.some((f) => matchesStat(norm, f));
       line.classList.toggle("td-mod-hit", Boolean(on && isHit));
-      ensureModActions(line, raw, Boolean(isHit));
+      if (MOD_ACTIONS_ENABLED) ensureModActions(line, raw, Boolean(isHit));
     }
   }
 
@@ -383,43 +386,18 @@
       }
     }
 
-    applyResultSort(visibleRows, Boolean(on), hiddenNonInstant);
+    updateResultBar(visibleRows, hiddenNonInstant);
   }
 
-  // ---------- Vue-safe result sorting via CSS flexbox order ----------
-  const SORT_MODES = [
-    { id: "default", label: "Standard" },
-    { id: "deal", label: "★ Bester Marktwert (%)" },
-    { id: "price", label: "◆ Günstigster Preis" }
-  ];
-
-  function ensureSortBar(container) {
+  // ---------- result info bar above the results ("⚡ Nur Instant Buyout") ----------
+  function ensureResultBar(container) {
     let bar = document.getElementById("td-sort-bar");
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "td-sort-bar";
-      bar.setAttribute("role", "group");
-      bar.setAttribute("aria-label", "Ergebnisse nach Marktwert sortieren");
-      const label = document.createElement("span");
-      label.className = "td-sort-label";
-      label.textContent = "⇅ Sortierung:";
       const instantPill = document.createElement("span");
       instantPill.className = "td-instant-pill";
-      instantPill.hidden = true;
-      bar.append(label, instantPill);
-      for (const m of SORT_MODES) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "td-sort-btn";
-        btn.dataset.sort = m.id;
-        btn.textContent = m.label;
-        btn.addEventListener("click", () => {
-          state.settings.resultSort = m.id;
-          Store.update("settings", (s) => ({ ...s, resultSort: m.id })).catch?.(() => {});
-          queueHighlight();
-        });
-        bar.append(btn);
-      }
+      bar.append(instantPill);
     }
     if (bar.nextElementSibling !== container) {
       container.before(bar);
@@ -427,72 +405,22 @@
     return bar;
   }
 
-  function applyResultSort(rows, ninjaActive, hiddenNonInstant = 0) {
+  function updateResultBar(rows, hiddenNonInstant = 0) {
     const container =
       rows[0]?.parentElement ||
       document.querySelector(SELECTORS.resultRow)?.parentElement ||
       document.querySelector(SELECTORS.resultContainer);
     if (!container) return;
 
-    const showSort = ninjaActive && rows.length >= 2;
     const showInstant = Boolean(state.settings.forceInstantBuyout) && (hiddenNonInstant > 0 || rows.length > 0);
-    if (!showSort && !showInstant) {
+    if (!showInstant) {
       document.getElementById("td-sort-bar")?.remove();
-      container.classList.remove("td-sorted");
-      rows.forEach((r) => {
-        if (r.style.order) r.style.order = "";
-      });
       return;
     }
 
-    const bar = ensureSortBar(container);
-    const pill = bar.querySelector(".td-instant-pill");
-    if (pill) {
-      pill.hidden = !showInstant;
-      pill.textContent =
-        hiddenNonInstant > 0
-          ? `⚡ Nur Instant Buyout (${hiddenNonInstant} ausgeblendet)`
-          : "⚡ Nur Instant Buyout";
-    }
-    const label = bar.querySelector(".td-sort-label");
-    if (label) label.hidden = !showSort;
-    const mode = state.settings.resultSort || "default";
-    bar.querySelectorAll(".td-sort-btn").forEach((btn) => {
-      btn.hidden = !showSort;
-      const active = btn.dataset.sort === mode;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-
-    if (!showSort || mode === "default") {
-      container.classList.remove("td-sorted");
-      rows.forEach((r) => {
-        if (r.style.order) r.style.order = "";
-      });
-      return;
-    }
-
-    container.classList.add("td-sorted");
-    const ranked = rows.map((row, idx) => ({
-      row,
-      idx,
-      dev: row.dataset.tdDev !== "" && row.dataset.tdDev !== undefined ? Number(row.dataset.tdDev) : Infinity,
-      val: row.dataset.tdValue !== "" && row.dataset.tdValue !== undefined ? Number(row.dataset.tdValue) : Infinity
-    }));
-    ranked.sort((a, b) => {
-      if (mode === "deal") {
-        if (a.dev !== b.dev) return a.dev - b.dev;
-        if (a.val !== b.val) return a.val - b.val;
-        return a.idx - b.idx;
-      }
-      if (a.val !== b.val) return a.val - b.val;
-      if (a.dev !== b.dev) return a.dev - b.dev;
-      return a.idx - b.idx;
-    });
-    ranked.forEach(({ row }, rank) => {
-      const next = String(rank);
-      if (row.style.order !== next) row.style.order = next;
-    });
+    const pill = ensureResultBar(container).querySelector(".td-instant-pill");
+    pill.textContent =
+      hiddenNonInstant > 0 ? `⚡ Nur Instant Buyout (${hiddenNonInstant} ausgeblendet)` : "⚡ Nur Instant Buyout";
   }
 
   const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");

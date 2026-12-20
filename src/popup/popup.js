@@ -875,7 +875,6 @@ async function renderSettings() {
   $("#set-highlight").checked = s.highlightMods;
   $("#set-ninja").checked = s.ninjaPrices;
   $("#set-instant-only").checked = Boolean(s.forceInstantBuyout);
-  $("#set-sort").value = s.resultSort || "default";
   $("#set-fuzzy").checked = s.fuzzySearch;
   $("#set-update").checked = s.updateCheck;
   $("#set-notify").checked = s.liveNotifications;
@@ -923,7 +922,6 @@ $("#detach-panel").addEventListener("click", async () => {
 $("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
 $("#set-ninja").addEventListener("change", (e) => saveSetting("ninjaPrices", e.target.checked));
 $("#set-instant-only").addEventListener("change", (e) => saveSetting("forceInstantBuyout", e.target.checked));
-$("#set-sort").addEventListener("change", (e) => saveSetting("resultSort", e.target.value));
 $("#set-fuzzy").addEventListener("change", (e) => saveSetting("fuzzySearch", e.target.checked));
 $("#set-update").addEventListener("change", async (e) => {
   await saveSetting("updateCheck", e.target.checked);

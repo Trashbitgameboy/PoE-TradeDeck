@@ -96,6 +96,10 @@ body:not(.panel-collapsed) #td-dock-toggle{opacity:0;pointer-events:none;transfo
 .fuzzy-hint{margin:6px 0 0;color:var(--muted);font-size:14px}
 .resultset{display:flex;flex-direction:column}
 .mods .explicitMod{padding:1px 14px}
+/* tier/affix column like the real trade site (P = prefix, S = suffix) */
+.mods .lc.l{display:inline-block;min-width:2.6em;margin-right:6px;font-size:.9em}
+.mods .lc.l.pre{color:#e06c5c}
+.mods .lc.l.suf{color:#7f93ff}
 .row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid #1d1914}
 .row:nth-child(even){background:#0a0907}
 .row .art{width:64px;height:64px;display:grid;place-items:center;border:1px solid #2a231b;background:radial-gradient(#1a140d,#050403);font:700 26px var(--sc)}
@@ -234,7 +238,7 @@ body.panel-mode .popup p{display:none}
     const whisper = `@${ign} Hi, I would like to buy your ${name} ${type} listed for ${price.replace(" × ", " ")} in ${g === "poe2" ? "Standard" : "Settlers"}`;
     return `<div class="row ${rarity === "r" ? "rare" : ""}" data-id="demo-${n}">
       <div class="art" style="color:${rarity === "r" ? "var(--rare)" : "var(--unique)"}">${esc(name[0])}</div>
-      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${mod.map((m) => `<div class="explicitMod">${esc(m)}</div>`).join("")}</div></div>
+      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${mod.map((m, i) => `<div class="explicitMod"><span class="lc l ${i % 2 ? "suf" : "pre"}">${i % 2 ? "S" : "P"}${(n + i) % 6 + 1}</span><span class="lc s">${esc(m)}</span></div>`).join("")}</div></div>
       <div class="right">
         ${kind === "asking"
           ? `<span class="price" data-field="price"><small>Asking Price:</small><br>${esc(price.split(" × ")[0])}× <img alt="Chaos Orb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1"> Chaos Orb<br><small>Fee: 20,136</small><br><small style="color:#d6a33a">Item is in demand</small></span>`

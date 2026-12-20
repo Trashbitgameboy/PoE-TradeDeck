@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.33] – 2026-12-20
+
+### Geändert
+- **1-Klick-Mod-Filter (`+`/`−`) vorübergehend deaktiviert:** Die Buttons neben den Mod-Zeilen werden vorerst nicht mehr angezeigt
+
+### Entfernt
+- **Ergebnis-Sortierung:** Die Sortier-Leiste über den Trade-Ergebnissen (`Standard` / `★ Bester Marktwert (%)` / `◆ Günstigster Preis`) und die Einstellung „Ergebnisse sortieren“ sind entfernt – die Ergebnisse stehen wieder in der Reihenfolge der Trade-Seite. Der Hinweis „⚡ Nur Instant Buyout“ bleibt
+
+### Behoben
+- **Prefix-/Suffix-Farben bei hervorgehobenen Mods:** Die Tier-Labels (z. B. `P8`, `S3`) behalten bei goldenen ◆-Treffern jetzt ihre eigene Prefix-/Suffix-Farbe statt ebenfalls gold zu werden
+
 ## [0.6.32] – 2026-12-20
 
 ### Hinzugefügt
