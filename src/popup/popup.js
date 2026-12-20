@@ -253,7 +253,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
     const badge = $("#page-badge");
     badge.hidden = false;
     badge.className = `badge ${activePage.game}`;
-    badge.textContent = `${GAME_LABEL[activePage.game]} · ${activePage.league}`;
+    badge.replaceChildren(
+      "Aktuell: ",
+      el("b", { textContent: `${GAME_LABEL[activePage.game]} · ${activePage.league}` })
+    );
   }
   if (activePage?.queryId) {
     $("#save-form").hidden = false;

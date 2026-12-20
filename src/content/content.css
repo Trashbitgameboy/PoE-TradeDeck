@@ -1,4 +1,7 @@
-/* PoE TradeDeck – styles injected into the trade site. All classes are prefixed td-. */
+/*
+ * PoE TradeDeck – styles injected into the trade site. All classes are prefixed td-.
+ * Uses the site's own FontinSmallCaps where available, so our buttons blend in.
+ */
 
 .td-blocked {
   display: none !important;
@@ -6,35 +9,46 @@
 
 .td-blocked.td-blocked--dim {
   display: revert !important;
-  opacity: 0.25;
+  opacity: 0.22;
   filter: grayscale(1);
 }
 
 .td-live-hit {
-  animation: td-flash 2.4s ease-out 1;
+  animation: td-flash 2.6s ease-out 1;
 }
 
 @keyframes td-flash {
-  0% { box-shadow: inset 0 0 0 2px #e2b65c, 0 0 18px rgba(226, 182, 92, 0.6); }
-  100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent; }
+  0% {
+    box-shadow: inset 0 0 0 1px #af6025, inset 0 0 24px rgba(175, 96, 37, 0.55);
+    background-color: rgba(175, 96, 37, 0.12);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+    background-color: transparent;
+  }
 }
 
 .td-block-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
   margin-left: 6px;
-  padding: 0 4px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.35);
-  font-size: 11px;
-  line-height: 16px;
-  cursor: pointer;
-  opacity: 0.55;
+  padding: 0;
+  border: 1px solid #4a2a22;
+  border-radius: 2px;
+  background: linear-gradient(#2a1410, #140a08);
+  color: #9a5a4c;
+  font: 700 11px/1 system-ui, sans-serif;
   vertical-align: middle;
+  cursor: pointer;
+  opacity: 0.7;
 }
 
 .td-block-btn:hover {
+  border-color: #d2442f;
+  color: #ff8e7c;
   opacity: 1;
-  border-color: #c0392b;
 }
 
 #td-save-btn {
@@ -42,20 +56,19 @@
   right: 18px;
   bottom: 18px;
   z-index: 99999;
-  padding: 9px 14px;
-  border: 1px solid #8a6a2f;
-  border-radius: 4px;
-  background: linear-gradient(#2a2117, #17120c);
-  color: #e2b65c;
-  font: 600 13px/1 system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  padding: 9px 16px 8px;
+  border: 1px solid #b06a2c;
+  border-radius: 2px;
+  background: linear-gradient(#a2612a, #5a3013);
+  color: #fff1d6;
+  font: 15px/1 "FontinSmallCaps", "Fontin SmallCaps", Georgia, serif;
+  text-shadow: 0 1px 1px #000;
+  box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0, 0, 0, 0.7);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
 #td-save-btn:hover {
-  color: #fff3d6;
-  border-color: #e2b65c;
+  background: linear-gradient(#b8702f, #6a3a17);
 }
 
 .td-toast {
@@ -64,12 +77,13 @@
   bottom: 28px;
   transform: translateX(-50%);
   z-index: 100000;
-  padding: 8px 14px;
-  border: 1px solid #8a6a2f;
-  border-radius: 4px;
-  background: #17120c;
-  color: #e2b65c;
-  font: 500 13px system-ui, sans-serif;
+  padding: 9px 18px 8px;
+  border-block: 1px solid #7a4419;
+  background: linear-gradient(#2a1407, #4a250c 50%, #2a1407);
+  color: #e0a46a;
+  font: 15px/1 "FontinSmallCaps", "Fontin SmallCaps", Georgia, serif;
+  text-shadow: 0 0 6px #000;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
   transition: opacity 0.4s;
 }
 

@@ -15,8 +15,10 @@
     whisperButton: "button.whisper-btn, button[class*='whisper'], .btn.direct-btn"
   };
 
-  // https://www.pathofexile.com/trade/search/Standard/AbC123/live
-  // https://www.pathofexile.com/trade2/search/poe2/Standard/AbC123
+  // PoE 1: https://www.pathofexile.com/trade/search/Settlers/AbC123/live
+  // PoE 2: https://pathofexile2.com/trade/search/poe2/Standard/AbC123
+  //        (legacy: https://www.pathofexile.com/trade2/search/poe2/Standard/AbC123)
+  // The "poe2/" realm segment is optional so either layout is recognised.
   const URL_RE = /\/(trade2?)\/(search|exchange)\/(?:(poe2)\/)?([^/]+)(?:\/([^/?#]+))?(\/live)?/;
 
   function parseUrl(href) {
@@ -26,11 +28,13 @@
     } catch {
       return null;
     }
-    if (!/(^|\.)pathofexile\.com$/.test(url.hostname)) return null;
+    const isPoe2Site = /(^|\.)pathofexile2\.com$/.test(url.hostname);
+    const isPoe1Site = /(^|\.)pathofexile\.com$/.test(url.hostname);
+    if (!isPoe1Site && !isPoe2Site) return null;
     const m = url.pathname.match(URL_RE);
     if (!m) return null;
     return {
-      game: m[1] === "trade2" ? "poe2" : "poe1",
+      game: isPoe2Site || m[1] === "trade2" || m[3] ? "poe2" : "poe1",
       type: m[2], // search | exchange
       league: decodeURIComponent(m[4]),
       queryId: m[5] || null,
@@ -58,7 +62,7 @@
     return [name, type].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" ");
   }
 
-  const getPrice = (row) => text(row.querySelector(SELECTORS.price)).replace(/^(Price|Preis):?\s*/i, "");
+  const getPrice = (row) => text(row.querySelector(SELECTORS.price)).replace(/^(?:exact|asking|fixed|genauer)?\s*(?:price|preis):?\s*/i, "");
 
   globalThis.TDSite = { SELECTORS, parseUrl, getSeller, getItem, getPrice };
 })();

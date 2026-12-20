@@ -23,16 +23,16 @@
     "service_worker": "background/service-worker.js"
   },
   "permissions": ["storage", "notifications"],
-  "host_permissions": ["https://*.pathofexile.com/trade*"],
+  "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
   "content_scripts": [
     {
-      "matches": ["https://*.pathofexile.com/trade*"],
+      "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
       "js": ["content/main-world.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://*.pathofexile.com/trade*"],
+      "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
       "js": ["lib/storage.js", "lib/trade-site.js", "content/content.js"],
       "css": ["content/content.css"],
       "run_at": "document_idle"

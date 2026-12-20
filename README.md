@@ -28,7 +28,7 @@
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
 
-Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile.com/trade2` (PoE 2), inklusive der Länder-Subdomains wie `de.pathofexile.com`.
+Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile2.com/trade` (PoE 2), inklusive Subdomains wie `de.pathofexile.com`. Die alte PoE-2-Adresse `pathofexile.com/trade2` wird weiterhin erkannt.
 
 ## Installation
 

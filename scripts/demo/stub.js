@@ -9,7 +9,7 @@
     searches: [
       { id: "s1", name: "Mageblood 4 Flask", folder: "Chase", url: "https://www.pathofexile.com/trade/search/Settlers/Mb4F", game: "poe1", league: "Settlers", createdAt: now - 864e5 },
       { id: "s2", name: "Cheap 6-Link Body", folder: "Leveling", url: "https://www.pathofexile.com/trade/search/Settlers/6Lnk", game: "poe1", league: "Settlers", createdAt: now - 3e6 },
-      { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://www.pathofexile.com/trade2/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
+      { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
     whispers: [
       { id: "w1", text: "@ExileGuy Hi, I would like to buy your Headhunter Leather Belt listed for 210 divine in Settlers", seller: "ExileGuy", item: "Headhunter Leather Belt", price: "210 × divine", game: "poe1", createdAt: now - 72e5 }

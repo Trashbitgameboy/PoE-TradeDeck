@@ -62,7 +62,7 @@
       btn.type = "button";
       btn.className = "td-block-btn";
       btn.title = `${seller} auf die TradeDeck-Blacklist setzen`;
-      btn.textContent = "⛔";
+      btn.textContent = "✕";
       btn.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();

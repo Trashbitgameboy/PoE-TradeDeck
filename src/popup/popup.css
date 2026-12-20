@@ -1,13 +1,46 @@
+/*
+ * PoE TradeDeck – popup styles, modelled on the look of pathofexile.com/trade:
+ * small-caps lettering, beige-on-black text, rarity-coloured item headers,
+ * brown gradient buttons. Everything is plain CSS; no GGG assets are used.
+ * Fonts: Alegreya SC / Alegreya Sans (SIL OFL, see fonts/OFL.txt).
+ */
+@font-face {
+  font-family: "TD SC";
+  src: url("../fonts/alegreya-sc-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+}
+@font-face {
+  font-family: "TD SC";
+  src: url("../fonts/alegreya-sc-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+}
+@font-face {
+  font-family: "TD Sans";
+  src: url("../fonts/alegreya-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "TD Sans";
+  src: url("../fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+}
+
 :root {
-  --bg: #0f0d0a;
-  --panel: #18140f;
-  --line: #2e261b;
-  --text: #d9d0c1;
-  --muted: #8c8172;
-  --gold: #e2b65c;
-  --gold-dim: #8a6a2f;
-  --red: #c0392b;
-  --poe2: #7fb3d5;
+  --bg: #0a0908;
+  --panel: #14110e;
+  --panel-2: #1b1712;
+  --line: #3a2e22;
+  --line-hi: #6b4a26;
+  --text: #a38d6d; /* the trade site's signature beige */
+  --bright: #e7d9bf;
+  --muted: #6c5e4c;
+  --unique: #af6025;
+  --rare: #ffff77;
+  --magic: #8888ff;
+  --gem: #1ba29b;
+  --red: #d2442f;
+  --sc: "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+  --body: "Fontin", "TD Sans", system-ui, sans-serif;
 }
 
 * {
@@ -16,70 +49,103 @@
 
 body {
   width: 380px;
-  min-height: 420px;
+  min-height: 440px;
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(120% 60% at 50% 0%, #1d1710 0%, transparent 60%),
+    var(--bg);
   color: var(--text);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 15px/1.35 var(--body);
 }
 
+/* ---------- header: a unique item's name plate ---------- */
 .top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(#1e1912, var(--bg));
+  padding: 10px 12px 8px;
+  text-align: center;
 }
 
-.top h1 {
-  margin: 0;
-  color: var(--gold);
-  font: 600 15px/1 Georgia, "Times New Roman", serif;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.item-head {
+  position: relative;
+  margin: 0 10px;
+  padding: 6px 0 5px;
+  border-block: 1px solid #7a4419;
+  background: linear-gradient(#2a1407, #4a250c 50%, #2a1407);
+  color: var(--unique);
+  font: 700 20px/1 var(--sc);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 6px #000;
+}
+
+.item-head::before,
+.item-head::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #a8642b;
+  background: #2a1407;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.item-head::before {
+  left: -7px;
+}
+
+.item-head::after {
+  right: -7px;
 }
 
 .badge {
-  margin-left: auto;
-  padding: 2px 7px;
-  border: 1px solid var(--gold-dim);
-  border-radius: 10px;
-  color: var(--gold);
-  font-size: 11px;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font: 500 13px/1 var(--sc);
 }
 
-.badge.poe2,
-.tag.poe2 {
-  border-color: var(--poe2);
-  color: var(--poe2);
+.badge b {
+  color: var(--bright);
+  font-weight: 500;
 }
 
+.badge.poe2 b {
+  color: #9fc4de;
+}
+
+/* ---------- tabs ---------- */
 .tabs {
   display: flex;
+  margin: 0 12px;
   border-bottom: 1px solid var(--line);
 }
 
 .tabs button {
   flex: 1;
-  padding: 9px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  padding: 8px 0 7px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
   background: none;
   color: var(--muted);
-  font: inherit;
+  font: 500 15px/1 var(--sc);
   cursor: pointer;
 }
 
+.tabs button:hover {
+  color: var(--text);
+}
+
 .tabs button[aria-selected="true"] {
-  border-bottom-color: var(--gold);
-  color: var(--gold);
+  margin-bottom: -1px;
+  border-color: var(--line);
+  background: var(--panel-2);
+  color: var(--bright);
 }
 
 .panel {
-  padding: 10px 12px 14px;
+  padding: 12px 12px 14px;
 }
 
+/* ---------- form controls ---------- */
 .row-form,
 .filter {
   display: flex;
@@ -88,82 +154,110 @@ body {
 }
 
 input,
-select,
-button,
-.file {
+select {
   padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
+  border: 1px solid #3c3c3c;
+  border-radius: 2px;
+  background: #050505;
+  color: #c8c8c8;
+  font: 14px var(--body);
+}
+
+input::placeholder {
+  color: #5b5b5b;
 }
 
 input:focus,
 select:focus {
-  border-color: var(--gold-dim);
+  border-color: var(--line-hi);
   outline: none;
+  box-shadow: 0 0 0 1px #3b2711;
 }
 
-.row-form input {
+.row-form input,
+.filter input {
   flex: 1;
   min-width: 0;
 }
 
-.filter input {
-  flex: 1;
-}
-
-button {
+button,
+.file {
+  padding: 6px 10px;
+  border: 1px solid var(--line-hi);
+  border-radius: 2px;
+  background: linear-gradient(#3a2a19, #1f150c);
+  color: #d9c19a;
+  font: 500 14px/1 var(--sc);
+  white-space: nowrap;
   cursor: pointer;
 }
 
+button:hover,
+.file:hover {
+  background: linear-gradient(#4b3520, #2a1c10);
+  color: var(--bright);
+}
+
+/* the site's orange "Search" button */
 .primary {
-  border-color: var(--gold-dim);
-  color: var(--gold);
-  white-space: nowrap;
+  border-color: #b06a2c;
+  background: linear-gradient(#a2612a, #5a3013);
+  color: #fff1d6;
+  text-shadow: 0 1px 1px #000;
 }
 
 .primary:hover {
-  background: #241d13;
+  background: linear-gradient(#b8702f, #6a3a17);
 }
 
 .ghost {
+  border-color: var(--line);
+  background: none;
   color: var(--muted);
 }
 
-.ghost:hover {
-  color: var(--text);
-}
-
+/* ---------- lists ---------- */
 .list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 340px;
+  gap: 5px;
+  max-height: 330px;
   overflow-y: auto;
+  scrollbar-color: var(--line-hi) transparent;
 }
 
+/* folder title styled like an item mod separator */
 .folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 8px 0 2px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--text);
+  font: 500 13px/1 var(--sc);
+}
+
+.folder::before,
+.folder::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #6b4a26, transparent);
 }
 
 .item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  padding: 7px 8px;
+  border: 1px solid #262019;
+  border-left: 2px solid var(--line-hi);
   background: var(--panel);
 }
 
 .item:hover {
-  border-color: var(--gold-dim);
+  border-color: #3d3124;
+  border-left-color: var(--unique);
+  background: var(--panel-2);
 }
 
 .item .main {
@@ -173,7 +267,8 @@ button {
 
 .item .title {
   overflow: hidden;
-  color: var(--text);
+  color: var(--bright);
+  font: 500 15px/1.2 var(--sc);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -181,44 +276,65 @@ button {
 .item .sub {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+#whisper-list .item .title {
+  color: var(--unique);
+}
+
+#block-list .item {
+  border-left-color: var(--red);
+}
+
 .item button {
-  padding: 3px 7px;
-  font-size: 12px;
+  padding: 5px 7px;
+  font-size: 13px;
+}
+
+.item .del {
+  border-color: #4a2a22;
+  background: none;
+  color: #8a5a4e;
 }
 
 .item .del:hover {
   border-color: var(--red);
-  color: var(--red);
+  color: #ff8e7c;
 }
 
 .tag {
-  padding: 0 5px;
-  border: 1px solid var(--gold-dim);
-  border-radius: 3px;
-  color: var(--gold);
-  font-size: 10px;
+  padding: 2px 4px 1px;
+  border: 1px solid var(--line-hi);
+  color: var(--text);
+  font: 500 11px/1 var(--sc);
+}
+
+.tag.poe2 {
+  border-color: #3f5d72;
+  color: #9fc4de;
 }
 
 .hint {
   margin: 0 0 10px;
   color: var(--muted);
+  font-size: 14px;
 }
 
 .small {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .empty {
-  margin: 30px 0;
+  margin: 32px 0;
   color: var(--muted);
+  font-style: italic;
   text-align: center;
 }
 
+/* ---------- settings ---------- */
 .check,
 .range,
 .select {
@@ -226,25 +342,31 @@ button {
   align-items: center;
   gap: 8px;
   margin: 10px 0;
+  color: var(--text);
 }
 
-.range input,
+.check input {
+  accent-color: var(--unique);
+}
+
+.range input {
+  margin-left: auto;
+  accent-color: var(--unique);
+}
+
 .select select {
   margin-left: auto;
 }
 
 hr {
-  border: 0;
-  border-top: 1px solid var(--line);
+  height: 1px;
   margin: 14px 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, #6b4a26, transparent);
 }
 
 .backup {
   display: flex;
   gap: 6px;
   margin-bottom: 12px;
-}
-
-.file {
-  cursor: pointer;
 }
