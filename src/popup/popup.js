@@ -689,14 +689,47 @@ const PIN_MODES = {
   price: "Günstigstes Angebot"
 };
 
-// "# to maximum life": 98 -> "98 to maximum life"; shown under the hit when stat values were captured.
-function statsLine(stats) {
+// Best value per searched stat within each search: key -> Map(stat -> { max, count }).
+function liveStatBest(hits) {
+  const groups = new Map();
+  for (const h of hits) {
+    if (!h?.stats || typeof h.stats !== "object") continue;
+    const key = Store.hitSearchKey(h);
+    const g = groups.get(key) || new Map();
+    for (const [stat, v] of Object.entries(h.stats)) {
+      if (typeof v !== "number" || !Number.isFinite(v)) continue;
+      const cur = g.get(stat) || { max: -Infinity, count: 0 };
+      g.set(stat, { max: Math.max(cur.max, v), count: cur.count + 1 });
+    }
+    groups.set(key, g);
+  }
+  return groups;
+}
+
+// Searched stat values of a hit as chips ("98 to maximum life"); the best value of its search is marked ▲.
+function statsLine(h, best) {
+  const stats = h?.stats;
   if (!stats || typeof stats !== "object") return null;
-  const parts = Object.entries(stats)
+  const g = best.get(Store.hitSearchKey(h));
+  const chips = Object.entries(stats)
     .filter(([, v]) => typeof v === "number" && Number.isFinite(v))
-    .map(([k, v]) => (k.includes("#") ? k.replace("#", String(v)) : `${k}: ${v}`));
-  if (!parts.length) return null;
-  return el("div", { className: "live-stats", textContent: parts.join(" · "), title: parts.join("\n") });
+    .map(([k, v]) => {
+      const label = k.includes("#") ? k.replace("#", String(v)) : `${k}: ${v}`;
+      const info = g?.get(k);
+      const isBest = Boolean(info && info.count > 1 && v >= info.max);
+      const pct = info && info.max > 0 ? Math.round((v / info.max) * 100) : null;
+      return el("span", {
+        className: `live-stat${isBest ? " is-best" : ""}`,
+        textContent: isBest ? `▲ ${label}` : label,
+        title: isBest
+          ? "Bester Wert dieser Suche"
+          : pct !== null && info.count > 1
+            ? `${pct} % vom besten Wert dieser Suche (${info.max})`
+            : label
+      });
+    });
+  if (!chips.length) return null;
+  return el("div", { className: "live-stats" }, ...chips);
 }
 
 $("#live-pin-modes")?.addEventListener("click", async (e) => {
@@ -749,6 +782,7 @@ async function renderLive() {
   }
   // Pin the strictly cheapest hit to the very top until a cheaper one arrives.
   const ordered = cheapest ? [cheapest, ...hits.filter((h) => h.id !== cheapest.id)] : hits;
+  const statBest = liveStatBest(hits);
 
   ordered.forEach((h) => {
     const isPinned = Boolean(cheapest && h.id === cheapest.id);
@@ -805,7 +839,7 @@ async function renderLive() {
             className: "sub",
             textContent: [cleanPrice, h.seller, fmtAgo(h.time)].filter(Boolean).join(" · ")
           }),
-          statsLine(h.stats),
+          statsLine(h, statBest),
           ninjaPill
         ),
         el("button", {

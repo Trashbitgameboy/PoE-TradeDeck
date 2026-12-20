@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.36] – 2026-12-20
+
+### Hinzugefügt
+- **Live-Tracker: Bessere Werte sichtbar:** Die gesuchten Stat-Werte stehen jetzt als Chips an jedem Treffer; der jeweils **beste Wert einer Suche** ist grün mit `▲` markiert, beim Drüberfahren zeigt jeder andere Wert, wie viel Prozent vom besten Wert er erreicht
+
 ## [0.6.35] – 2026-12-20
 
 ### Hinzugefügt

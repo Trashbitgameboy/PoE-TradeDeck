@@ -210,6 +210,7 @@
     hitPriceValue,
     cheapestLiveHit,
     pinnedLiveHit,
+    hitSearchKey,
     async addLiveHit(hit) {
       const mode = await pinModeOf();
       return update("liveHits", (list) => {

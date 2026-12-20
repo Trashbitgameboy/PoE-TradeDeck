@@ -13,8 +13,10 @@
     ],
     folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
     liveHits: [
-      { id: "lh1", rowId: "demo-2", tabId: 1, item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", ninja: { price: "5 c", pct: -21, cls: "good" }, time: now - 120e3 },
-      { id: "lh2", rowId: "demo-1", tabId: 1, item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", ninja: { price: "170 div", pct: -9, cls: "fair" }, time: now - 420e3 }
+      { id: "lh1", rowId: "demo-2", tabId: 1, item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", stats: { "#% increased armour": 95, "# to maximum life": 210 }, ninja: { price: "5 c", pct: -21, cls: "good" }, time: now - 120e3 },
+      { id: "lh3", rowId: "demo-3", tabId: 1, item: "Blood Price Runemastered Fierce Greathelm", price: "20 × chaos", seller: "RuneTrader", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", stats: { "#% increased armour": 99, "# to maximum life": 205 }, time: now - 240e3 },
+      { id: "lh4", rowId: "demo-4", tabId: 1, item: "Blood Price Fierce Greathelm", price: "80 × exalted", seller: "Jackk#7916", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", stats: { "#% increased armour": 88, "# to maximum life": 190 }, time: now - 300e3 },
+      { id: "lh2", rowId: "demo-1", tabId: 1, item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", stats: { "# to dexterity": 30 }, ninja: { price: "170 div", pct: -9, cls: "fair" }, time: now - 420e3 }
     ],
     settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
