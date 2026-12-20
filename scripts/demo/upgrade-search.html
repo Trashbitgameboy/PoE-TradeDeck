@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>TradeDeck – Demo Upgrade-Suche</title>
+<style>
+@font-face{font-family:"TD SC";src:url("../../src/fonts/alegreya-sc-latin-500-normal.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"TD SC";src:url("../../src/fonts/alegreya-sc-latin-700-normal.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"TD Sans";src:url("../../src/fonts/alegreya-sans-latin-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"TD Sans";src:url("../../src/fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");font-weight:500}
+:root{
+  --bg:#0a0908;--panel:#14110e;--panel-2:#1b1712;--line:#3a2e22;--line-hi:#6b4a26;
+  --text:#a38d6d;--bright:#e7d9bf;--muted:#6c5e4c;--unique:#af6025;--rare:#ffff77;--magic:#8888ff;
+  --good:#7fdc7f;--good-bg:rgba(20,52,20,.7);--bad:#d98a7a;--gold:#e0b552;
+  --sc:"TD SC",Georgia,serif;--body:"TD Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--text);font:15px/1.4 var(--body)}
+button{font:inherit;cursor:pointer}
+.demo-head{display:flex;align-items:baseline;gap:14px;padding:14px 20px 10px;border-bottom:1px solid #1d1914}
+.demo-head h1{margin:0;color:var(--bright);font:700 21px var(--sc);letter-spacing:.02em}
+.demo-head p{margin:0;color:var(--muted);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:16px 20px 30px;align-items:start}
+
+/* ---------- mocked trade page ---------- */
+.trade{border:1px solid #2a231b;background:#050403}
+.urlbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#141210;border-bottom:1px solid #2a231b;font-size:13px;color:var(--muted)}
+.urlbar i{width:10px;height:10px;border-radius:50%;background:#3a3127}
+.urlbar code{flex:1;padding:5px 10px;border-radius:14px;background:#0a0908;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line);background:#0d0b09}
+.search .bar{flex:1;min-height:38px;display:flex;align-items:center;padding:0 10px;border:1px solid #3c3c3c;background:#050505;color:#c8c8c8}
+.btn-search{min-height:38px;padding:0 16px;border:1px solid #b06a2c;background:linear-gradient(#a2612a,#5a3013);color:#fff1d6;font:500 16px var(--sc)}
+.fg{padding:10px 12px 12px;border-bottom:1px solid var(--line);background:#0b0907}
+.fg-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #2a231b;color:var(--bright);font:500 16px var(--sc)}
+.fg-head .min{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--text);font:14px var(--body)}
+.fg-head input{width:70px;min-height:30px;padding:0 6px;border:1px solid #3c3c3c;background:#050505;color:#e2e2e2;font:15px var(--body);text-align:right}
+.wfilter{display:grid;grid-template-columns:1fr 86px;align-items:center;min-height:34px;border:1px solid #2c2c2c;background:#050505;margin-top:3px}
+.wfilter span{padding:0 10px;color:#c8c8c8}
+.wfilter span small{color:var(--muted);margin-left:4px}
+.wfilter label{display:flex;align-items:center;gap:4px;height:100%;padding:0 6px;border-left:1px solid #2c2c2c;color:var(--muted);font-size:12px}
+.wfilter input{width:48px;border:0;background:none;color:#e2e2e2;font:15px var(--body);text-align:right}
+.wfilter input:focus{outline:1px solid var(--line-hi)}
+
+.td-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 12px;border-bottom:1px solid #4a3a1c;background:linear-gradient(90deg,rgba(80,60,20,.35),rgba(20,16,10,.2));color:var(--bright);font-size:14px}
+.td-banner b{color:var(--gold);font:700 15px var(--sc)}
+.td-banner .cur{color:var(--text)}
+.td-banner .cur strong{color:var(--rare);font-weight:500}
+.td-banner label{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--text)}
+.td-banner .hidden-info{width:100%;color:var(--muted);font-size:13px}
+
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) 200px;gap:14px;align-items:center;padding:12px;border-bottom:1px solid #1d1914;position:relative}
+.row:nth-child(even){background:#0a0907}
+.row.dim{opacity:.55}
+.row.best{box-shadow:inset 3px 0 0 var(--good)}
+.art{width:56px;height:56px;display:grid;place-items:center;border:1px solid #2a231b;background:radial-gradient(#1a140d,#050403);color:var(--rare);font:700 22px var(--sc)}
+.item{text-align:center}
+.ih{display:flex;flex-direction:column;padding:4px 8px;border-block:1px solid #6e6a2a;background:linear-gradient(#26240c,#3d3a12 50%,#26240c);line-height:1.15}
+.ih span{color:var(--rare);font:500 16px var(--sc)}
+.mods{padding:4px 0}
+.mod{padding:1px 10px;color:var(--magic);font-size:14px}
+.mod.hit{color:#c9b06a;text-shadow:0 0 6px rgba(224,181,82,.25)}
+.mod.hit::before{content:"◆ ";font-size:10px;vertical-align:1px}
+.right{display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:14px}
+.price{color:#c8c8c8}
+.price small{color:var(--muted)}
+.seller{color:var(--muted);font-size:12px}
+.td-wscore{display:flex;flex-direction:column;gap:1px;padding:5px 8px;border:1px solid rgba(224,181,82,.45);background:rgba(40,30,10,.55);text-align:left;color:var(--bright)}
+.td-wscore .s{font:700 17px var(--sc);color:var(--gold)}
+.td-wscore .d{font-size:13px}
+.td-wscore .d.up{color:var(--good)}
+.td-wscore .d.down{color:var(--bad)}
+.td-wscore:hover{border-color:var(--gold)}
+.best-tag{position:absolute;top:6px;right:12px;padding:1px 7px;border:1px solid rgba(98,196,98,.7);background:var(--good-bg);color:var(--good);font:500 12px var(--sc)}
+.breakdown{grid-column:2/4;margin:0;padding:6px 10px;border:1px solid #2a231b;background:#0d0b09;font-size:13px}
+.breakdown table{width:100%;border-collapse:collapse}
+.breakdown td{padding:1px 4px;color:var(--text)}
+.breakdown td.n{text-align:right;color:var(--bright);white-space:nowrap}
+.breakdown tr.sum td{border-top:1px solid #2a231b;color:var(--gold)}
+
+/* ---------- side panel ---------- */
+.panel{position:sticky;top:12px;border:1px solid var(--line);background:var(--bg)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(#1a140d,#0a0908)}
+.top b{color:var(--bright);font:700 18px var(--sc)}
+.top .ver{color:var(--muted);font-size:12px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:36px;border:0;border-right:1px solid var(--line);background:var(--panel);color:var(--muted);font:500 15px var(--sc)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{background:var(--panel-2);color:var(--bright)}
+.tabs .n{display:inline-block;min-width:18px;margin-left:4px;padding:0 4px;border-radius:9px;background:#7a2a1e;color:#fff;font:12px var(--body)}
+.body{padding:10px;max-height:calc(100vh - 140px);overflow:auto}
+.folder{display:flex;align-items:center;gap:8px;margin:8px 0 4px;color:var(--bright);font:500 15px var(--sc)}
+.folder .asc{width:22px;height:22px;border:1px solid var(--line-hi);border-radius:50%;background:radial-gradient(#4a3a1c,#14110e);display:grid;place-items:center;font-size:11px}
+.s-item{border:1px solid var(--line);background:var(--panel);margin-bottom:4px}
+.s-row{display:flex;align-items:center;gap:6px;padding:6px 8px}
+.s-main{flex:1;min-width:0}
+.s-title{color:var(--bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-sub{color:var(--muted);font-size:12px}
+.btn{min-height:28px;padding:0 9px;border:1px solid var(--line-hi);background:linear-gradient(#2a2016,#120e0a);color:var(--bright);font:500 13px var(--sc)}
+.btn:hover{filter:brightness(1.25)}
+.btn.primary{border-color:#b06a2c;background:linear-gradient(#a2612a,#5a3013);color:#fff1d6}
+.btn.on{border-color:var(--gold);color:var(--gold)}
+.up-tag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid rgba(224,181,82,.55);background:rgba(40,30,10,.6);color:var(--gold);font:500 11px var(--sc);vertical-align:1px}
+.up-panel{padding:8px 10px 10px;border-top:1px solid var(--line);background:var(--panel-2);font-size:13px}
+.up-panel h4{margin:8px 0 4px;color:var(--bright);font:500 14px var(--sc)}
+.up-panel h4:first-child{margin-top:0}
+.wl{display:grid;grid-template-columns:1fr 70px 34px;gap:2px 6px;align-items:center}
+.wl .bar{height:6px;background:#2a231b}
+.wl .bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a24,var(--gold))}
+.wl .w{text-align:right;color:var(--bright)}
+.cmp{display:flex;gap:6px;align-items:center}
+.cmp select{flex:1;min-height:28px;border:1px solid var(--line-hi);background:#050505;color:var(--bright);font:13px var(--body)}
+.cur-score{margin-top:6px;padding:6px 8px;border:1px solid var(--line);background:#0d0b09}
+.cur-score b{color:var(--gold);font:700 16px var(--sc)}
+.cur-score .mods-mini{margin-top:3px;color:var(--magic);font-size:12px;line-height:1.35}
+.minrow{display:flex;align-items:center;gap:8px}
+.minrow input[type=range]{flex:1;accent-color:#b06a2c}
+.minrow output{min-width:44px;color:var(--bright);text-align:right}
+.min-info{margin:4px 0 8px;color:var(--text)}
+.min-info b{color:var(--gold)}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+
+.modes{display:flex;gap:4px;margin-bottom:8px}
+.modes button{flex:1;min-height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:500 13px var(--sc)}
+.modes button.is-active{border-color:var(--line-hi);background:var(--panel-2);color:var(--bright)}
+.live-bar{display:flex;gap:6px;align-items:center;margin-bottom:8px;color:var(--muted);font-size:13px}
+.live-bar .btn{margin-left:auto}
+.hit{display:flex;gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--line);background:var(--panel);margin-bottom:4px}
+.hit.pinned{border-color:var(--line-hi);background:linear-gradient(#211a10,#14110e)}
+.hit.fresh{animation:flash 1.2s}
+@keyframes flash{0%{background:#4a3a1c}100%{background:var(--panel)}}
+.hit .pin{display:block;color:var(--gold);font:500 12px var(--sc)}
+.hit .t{color:var(--rare);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit .sub{color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.chip{padding:1px 5px;border:1px solid rgba(136,136,255,.35);border-radius:2px;background:rgba(20,20,48,.55);color:#8888ff;font-size:11px}
+.chip.ws{border-color:rgba(224,181,82,.55);background:rgba(40,30,10,.6);color:var(--gold)}
+.chip.ws.is-best{border-color:rgba(98,196,98,.7);background:var(--good-bg);color:var(--good)}
+.chip.ws.no{border-color:#4a2a22;background:rgba(40,16,12,.6);color:var(--bad)}
+.hit .main{flex:1;min-width:0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 16px;border:1px solid var(--gold);background:#1a140d;color:var(--bright);box-shadow:0 6px 30px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.note{margin:0 20px 30px;padding:10px 14px;border:1px dashed var(--line-hi);color:var(--muted);font-size:13px;max-width:1100px}
+.note b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="demo-head">
+  <h1>⬆ Upgrade-Suche · Demo</h1>
+  <p>Beispieldaten: PoB-Build „Deadeye Lv 94“, gewichtete Suche für Ring 2. Gewichte, Mindestwert und Vergleichs-Item lassen sich ändern.</p>
+</div>
+
+<div class="stage">
+  <!-- ===== mocked trade page ===== -->
+  <section class="trade" aria-label="Trade-Seite (nachgestellt)">
+    <div class="urlbar"><i></i><i></i><i></i><code id="url">pathofexile.com/trade/search/Settlers/Wq8mPob</code></div>
+    <div class="search"><div class="bar">Vermillion Ring</div><button class="btn-search" type="button">Search</button></div>
+
+    <div class="fg">
+      <div class="fg-head">Weighted Sum
+        <span class="min">Min <input id="min" type="number" step="1" value="0"></span>
+      </div>
+      <div id="wfilters"></div>
+    </div>
+
+    <div class="td-banner" id="banner"></div>
+    <div id="results"></div>
+  </section>
+
+  <!-- ===== TradeDeck side panel ===== -->
+  <aside class="panel" aria-label="TradeDeck-Seitenleiste">
+    <div class="top"><b>TradeDeck</b><span class="ver">v0.7.0 · Demo</span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="searches">Suchen</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="live">Live-Tracker <span class="n" id="live-n">0</span></button>
+    </div>
+    <div class="body" id="tab-searches"></div>
+    <div class="body" id="tab-live" hidden></div>
+  </aside>
+</div>
+
+<p class="note"><b>Was die Demo zeigt:</b> TradeDeck erkennt die „Weighted Sum“-Gruppe einer gespeicherten Suche (z. B. aus PoB „Trade for these items“) und markiert sie mit <b>⬆ Upgrade</b>. Jedes Angebot bekommt einen Score (Σ Wert × Gewicht) und den Vergleich mit deinem Item aus dem PoB-Code. In der Seitenleiste wählst du, wie viel besser ein Item mindestens sein muss: TradeDeck erstellt die Suche dann mit diesem Mindestwert neu, sortiert nach Score. Im Live-Tracker steht der Score an jedem Treffer, „Beste Werte“ pinnt das höchste Upgrade und „Preis-Leistung“ das meiste Upgrade pro Chaos.</p>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const h = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+    return n;
+  };
+  const fmt = (v) => (Math.round(v * 10) / 10).toLocaleString("de-DE");
+
+  // ---------- weights from PoB ----------
+  const WEIGHTS = [
+    { id: "phys", text: "Adds # to # Physical Damage to Attacks", w: 3.2 },
+    { id: "eleatk", text: "#% increased Elemental Damage with Attack Skills", w: 1.4 },
+    { id: "life", text: "+# to maximum Life", w: 1.0 },
+    { id: "fire", text: "+#% to Fire Resistance", w: 0.7, note: "fehlt noch" },
+    { id: "cold", text: "+#% to Cold Resistance", w: 0.7, note: "fehlt noch" },
+    { id: "dex", text: "+# to Dexterity", w: 0.45 },
+    { id: "acc", text: "+# to Accuracy Rating", w: 0.06 }
+  ];
+  const wById = () => new Map(WEIGHTS.map((x) => [x.id, x]));
+
+  // ---------- items ----------
+  const m = (id, text, v) => ({ id, text, v });
+  const PHYS = (a, b) => m("phys", `Adds ${a} to ${b} Physical Damage to Attacks`, (a + b) / 2);
+  const POB_ITEMS = [
+    { slot: "Ring 2", label: "Ring 2: Doom Loop (Vermillion Ring)", mods: [PHYS(4, 9), m("eleatk", "18% increased Elemental Damage with Attack Skills", 18), m("life", "+52 to maximum Life", 52), m("dex", "+31 to Dexterity", 31), m("fire", "+28% to Fire Resistance", 28), m("acc", "+180 to Accuracy Rating", 180)] },
+    { slot: "Ring 1", label: "Ring 1: Rapture Band (Amethyst Ring)", mods: [PHYS(3, 7), m("life", "+68 to maximum Life", 68), m("cold", "+38% to Cold Resistance", 38), m("dex", "+22 to Dexterity", 22)] },
+    { slot: "Amulet", label: "Amulett: Corruption Choker (Onyx Amulet)", mods: [m("dex", "+41 to Dexterity", 41), m("life", "+71 to maximum Life", 71), m("acc", "+310 to Accuracy Rating", 310)] }
+  ];
+
+  const RESULTS = [
+    { name: "Glyph Loop", base: "Vermillion Ring", price: "3 × divine", c: 600, seller: "MirrorMike", mods: [PHYS(8, 14), m("eleatk", "33% increased Elemental Damage with Attack Skills", 33), m("life", "+71 to maximum Life", 71), m("fire", "+41% to Fire Resistance", 41), m("dex", "+38 to Dexterity", 38)] },
+    { name: "Gale Turn", base: "Vermillion Ring", price: "65 × chaos", c: 65, seller: "BargainBetty", mods: [PHYS(6, 11), m("life", "+64 to maximum Life", 64), m("cold", "+36% to Cold Resistance", 36), m("fire", "+30% to Fire Resistance", 30), m("acc", "+260 to Accuracy Rating", 260)] },
+    { name: "Viper Spiral", base: "Vermillion Ring", price: "1 × divine", c: 200, seller: "RingLord", mods: [PHYS(7, 13), m("eleatk", "26% increased Elemental Damage with Attack Skills", 26), m("life", "+58 to maximum Life", 58), m("dex", "+44 to Dexterity", 44), m("cold", "+33% to Cold Resistance", 33)] },
+    { name: "Torment Coil", base: "Vermillion Ring", price: "25 × chaos", c: 25, seller: "Jackk#7916", mods: [PHYS(5, 10), m("eleatk", "21% increased Elemental Damage with Attack Skills", 21), m("life", "+49 to maximum Life", 49), m("fire", "+35% to Fire Resistance", 35), m("acc", "+150 to Accuracy Rating", 150)] },
+    { name: "Corpse Band", base: "Vermillion Ring", price: "8 × chaos", c: 8, seller: "ExileGuy", mods: [m("life", "+77 to maximum Life", 77), m("fire", "+44% to Fire Resistance", 44), m("cold", "+40% to Cold Resistance", 40), m("dex", "+28 to Dexterity", 28)] },
+    { name: "Behemoth Hold", base: "Vermillion Ring", price: "40 × chaos", c: 40, seller: "RuneTrader", mods: [PHYS(3, 8), m("eleatk", "15% increased Elemental Damage with Attack Skills", 15), m("life", "+44 to maximum Life", 44), m("dex", "+25 to Dexterity", 25), m("acc", "+120 to Accuracy Rating", 120)] }
+  ];
+
+  function score(item) {
+    const map = wById();
+    const parts = [];
+    let sum = 0;
+    for (const md of item.mods) {
+      const w = map.get(md.id);
+      if (!w) continue;
+      sum += md.v * w.w;
+      parts.push({ text: md.text, v: md.v, w: w.w, p: md.v * w.w });
+    }
+    return { sum, parts };
+  }
+
+  const state = {
+    cmp: 0, // index in POB_ITEMS, -1 = none
+    pct: 10,
+    onlyUp: false,
+    open: new Set(),
+    upOpen: true,
+    tab: "searches",
+    pinMode: "stats",
+    hits: [],
+    searchId: "Wq8mPob"
+  };
+
+  const current = () => (state.cmp >= 0 ? score(POB_ITEMS[state.cmp]).sum : null);
+  const delta = (s) => {
+    const c = current();
+    if (!(c > 0)) return null;
+    return Math.round(((s - c) / c) * 100);
+  };
+  const deltaText = (d) => (d === null ? "" : `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} % vs. dein Item`);
+
+  // ---------- trade page ----------
+  function renderWeights() {
+    $("#wfilters").replaceChildren(
+      ...WEIGHTS.map((w) => {
+        const inp = h("input", { type: "number", step: "0.05", value: String(w.w), ariaLabel: `Gewicht ${w.text}` });
+        inp.addEventListener("input", () => {
+          const v = Number(inp.value);
+          if (Number.isFinite(v)) {
+            w.w = v;
+            renderAll(false);
+          }
+        });
+        return h("div", { className: "wfilter" }, h("span", {}, w.text, w.note ? h("small", { textContent: `(${w.note})` }) : null), h("label", {}, "weight", inp));
+      })
+    );
+  }
+
+  function renderBanner(shown, hidden) {
+    const c = current();
+    const cmpItem = state.cmp >= 0 ? POB_ITEMS[state.cmp] : null;
+    const only = h("input", { type: "checkbox", checked: state.onlyUp });
+    only.addEventListener("change", () => {
+      state.onlyUp = only.checked;
+      renderResults();
+    });
+    $("#banner").replaceChildren(
+      h("b", { textContent: "⬆ Upgrade-Suche erkannt" }),
+      h("span", { textContent: `${WEIGHTS.length} Gewichte aus PoB` }),
+      cmpItem
+        ? h("span", { className: "cur" }, "Dein Item: ", h("strong", { textContent: cmpItem.label.split(": ")[1] }), ` · Σ ${fmt(c)}`)
+        : h("span", { className: "cur", textContent: "Kein Vergleichs-Item gewählt" }),
+      h("label", {}, only, "Nur Upgrades zeigen"),
+      hidden ? h("span", { className: "hidden-info", textContent: `${hidden} Angebot${hidden === 1 ? "" : "e"} unter dem Mindestwert bzw. kein Upgrade (ausgeblendet). ${shown} sichtbar.` }) : null
+    );
+  }
+
+  function renderResults() {
+    const min = Number($("#min").value) || 0;
+    const c = current();
+    const scored = RESULTS.map((r, i) => ({ r, i, ...score(r) })).sort((a, b) => b.sum - a.sum);
+    const visible = scored.filter((x) => x.sum >= min && (!state.onlyUp || c === null || x.sum > c));
+    const bestIdx = visible[0]?.i;
+    renderBanner(visible.length, scored.length - visible.length);
+    const box = $("#results");
+    box.replaceChildren();
+    for (const x of visible) {
+      const d = delta(x.sum);
+      const isUp = d === null || d > 0;
+      const wsBtn = h(
+        "button",
+        { type: "button", className: "td-wscore", title: "Klicken: Aufschlüsselung des Scores" },
+        h("span", { className: "s", textContent: `Σ ${fmt(x.sum)}` }),
+        d !== null ? h("span", { className: `d ${d > 0 ? "up" : "down"}`, textContent: d > 0 ? `▲ ${deltaText(d)}` : `▼ ${deltaText(d)} · kein Upgrade` }) : null
+      );
+      wsBtn.addEventListener("click", () => {
+        state.open.has(x.i) ? state.open.delete(x.i) : state.open.add(x.i);
+        renderResults();
+      });
+      const row = h(
+        "div",
+        { className: `row${x.i === bestIdx && isUp ? " best" : ""}${!isUp ? " dim" : ""}` },
+        h("div", { className: "art", textContent: "◯" }),
+        h(
+          "div",
+          { className: "item" },
+          h("div", { className: "ih" }, h("span", { textContent: x.r.name }), h("span", { textContent: x.r.base })),
+          h("div", { className: "mods" }, ...x.r.mods.map((md) => h("div", { className: `mod${wById().has(md.id) ? " hit" : ""}`, textContent: md.text })))
+        ),
+        h(
+          "div",
+          { className: "right" },
+          h("span", { className: "price" }, h("small", { textContent: "Exact Price: " }), x.r.price),
+          h("span", { className: "seller", textContent: `IGN: ${x.r.seller}` }),
+          wsBtn
+        ),
+        x.i === bestIdx && isUp ? h("span", { className: "best-tag", textContent: "▲ Bestes Upgrade" }) : null
+      );
+      if (state.open.has(x.i)) {
+        row.append(
+          h(
+            "div",
+            { className: "breakdown" },
+            h(
+              "table",
+              {},
+              ...x.parts.map((p) => h("tr", {}, h("td", { textContent: p.text }), h("td", { className: "n", textContent: `${fmt(p.v)} × ${p.w}` }), h("td", { className: "n", textContent: `= ${fmt(p.p)}` }))),
+              h("tr", { className: "sum" }, h("td", { textContent: "Score" }), h("td"), h("td", { className: "n", textContent: `Σ ${fmt(x.sum)}` })),
+              c !== null ? h("tr", {}, h("td", { textContent: "Dein Item" }), h("td"), h("td", { className: "n", textContent: `Σ ${fmt(c)}` })) : null
+            )
+          )
+        );
+      }
+      box.append(row);
+    }
+  }
+
+  // ---------- side panel: searches ----------
+  function renderSearches() {
+    const box = $("#tab-searches");
+    const c = current();
+    const minFor = c !== null ? Math.ceil(c * (1 + state.pct / 100)) : null;
+
+    const search = (title, sub, upgrade) => {
+      const item = h("div", { className: "s-item" });
+      const row = h(
+        "div",
+        { className: "s-row" },
+        h("div", { className: "s-main" }, h("div", { className: "s-title" }, title, upgrade ? h("span", { className: "up-tag", textContent: "⬆ Upgrade" }) : null), h("div", { className: "s-sub", textContent: sub })),
+        upgrade
+          ? (() => {
+              const b = h("button", { type: "button", className: `btn${state.upOpen ? " on" : ""}`, textContent: "⬆", title: "Upgrade-Einstellungen" });
+              b.addEventListener("click", () => {
+                state.upOpen = !state.upOpen;
+                renderSearches();
+              });
+              return b;
+            })()
+          : null,
+        h("button", { type: "button", className: "btn", textContent: "Öffnen" }),
+        h("button", { type: "button", className: "btn", textContent: "Live" })
+      );
+      item.append(row);
+      return item;
+    };
+
+    const ring = search("Ring 2: Vermillion Ring", `PoE 1 · Settlers${minFor ? ` · Σ ≥ ${minFor}` : ""}`, true);
+    if (state.upOpen) {
+      const maxW = Math.max(...WEIGHTS.map((w) => Math.abs(w.w)), 0.01);
+      const sel = h(
+        "select",
+        { ariaLabel: "Vergleichs-Item" },
+        ...POB_ITEMS.map((it, i) => h("option", { value: String(i), textContent: it.label, selected: i === state.cmp })),
+        h("option", { value: "-1", textContent: "– kein Vergleich –", selected: state.cmp === -1 })
+      );
+      sel.addEventListener("change", () => {
+        state.cmp = Number(sel.value);
+        renderAll(false);
+      });
+      const range = h("input", { type: "range", min: "0", max: "60", step: "5", value: String(state.pct), ariaLabel: "Mindest-Verbesserung in Prozent" });
+      const out = h("output", { textContent: `+${state.pct} %` });
+      range.addEventListener("input", () => {
+        state.pct = Number(range.value);
+        renderSearches();
+      });
+      const rebuild = h("button", { type: "button", className: "btn primary", textContent: "Suche mit Mindestwert neu erstellen", disabled: minFor === null });
+      rebuild.addEventListener("click", () => {
+        $("#min").value = String(minFor);
+        state.searchId = Math.random().toString(36).slice(2, 9);
+        $("#url").textContent = `pathofexile.com/trade/search/Settlers/${state.searchId}`;
+        renderAll(false);
+        toast(`Neue Suche erstellt: Σ ≥ ${minFor}, sortiert nach Score. Gespeicherte Suche aktualisiert.`);
+      });
+      const cmpItem = state.cmp >= 0 ? POB_ITEMS[state.cmp] : null;
+      ring.append(
+        h(
+          "div",
+          { className: "up-panel" },
+          h("h4", { textContent: "Gewichte aus PoB" }),
+          h(
+            "div",
+            { className: "wl" },
+            ...WEIGHTS.flatMap((w) => [
+              h("span", { textContent: w.text }),
+              h("span", { className: "bar" }, h("i", { style: `width:${Math.round((Math.abs(w.w) / maxW) * 100)}%` })),
+              h("span", { className: "w", textContent: String(w.w) })
+            ])
+          ),
+          h("h4", { textContent: "Vergleichen mit (aus deinem PoB-Import)" }),
+          h("div", { className: "cmp" }, sel),
+          cmpItem
+            ? h(
+                "div",
+                { className: "cur-score" },
+                "Score deines Items: ",
+                h("b", { textContent: `Σ ${fmt(c)}` }),
+                h("div", { className: "mods-mini", textContent: cmpItem.mods.map((x) => x.text).join(" · ") })
+              )
+            : null,
+          h("h4", { textContent: "Mindestens besser um" }),
+          h("div", { className: "minrow" }, range, out),
+          h("p", { className: "min-info" }, minFor !== null ? ["Mindestwert der Suche: ", h("b", { textContent: `Σ ${minFor}` })] : "Ohne Vergleichs-Item bleibt der Mindestwert der Suche unverändert."),
+          rebuild,
+          h("p", { className: "hint", textContent: "Die Gewichte kommen aus der Suche selbst (PoB → „Trade for these items“). TradeDeck rechnet sie nicht neu aus." })
+        )
+      );
+    }
+
+    box.replaceChildren(
+      h("div", { className: "folder" }, h("span", { className: "asc", textContent: "DE" }), "PoB: Deadeye Lv 94 (3)"),
+      ring,
+      search("Helm: Lion Pelt", "PoE 1 · Settlers"),
+      search("Amulett: Onyx Amulet", "PoE 1 · Settlers"),
+      h("div", { className: "folder" }, h("span", { className: "asc", textContent: "—" }), "Ohne Ordner (1)"),
+      search("Mageblood 4 Flask", "PoE 1 · Settlers · ≤ 160 div")
+    );
+  }
+
+  // ---------- side panel: live tracker ----------
+  const POOL = () => [
+    () => { const a = 3 + rnd(6), b = a + 4 + rnd(7); return PHYS(a, b); },
+    () => { const v = 12 + rnd(26); return m("eleatk", `${v}% increased Elemental Damage with Attack Skills`, v); },
+    () => { const v = 40 + rnd(40); return m("life", `+${v} to maximum Life`, v); },
+    () => { const v = 20 + rnd(26); return m("fire", `+${v}% to Fire Resistance`, v); },
+    () => { const v = 20 + rnd(26); return m("cold", `+${v}% to Cold Resistance`, v); },
+    () => { const v = 15 + rnd(36); return m("dex", `+${v} to Dexterity`, v); },
+    () => { const v = 100 + rnd(250); return m("acc", `+${v} to Accuracy Rating`, v); }
+  ];
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const NAMES = ["Sol Grip", "Woe Circle", "Dusk Knot", "Rune Turn", "Pain Loop", "Golem Band", "Brood Coil"];
+  const SELLERS = ["xXBowGodXx", "CheapRings", "TabulaTom", "Lyra", "HideoutHank", "Div4Days"];
+
+  function simulateHit(fresh = true) {
+    const pool = POOL().sort(() => Math.random() - 0.5).slice(0, 3 + rnd(3));
+    const mods = pool.map((f) => f());
+    const c = [6, 12, 20, 35, 50, 90, 140, 220, 400][rnd(9)];
+    state.hits.unshift({
+      id: Math.random().toString(36).slice(2),
+      name: `${NAMES[rnd(NAMES.length)]} Vermillion Ring`,
+      price: c >= 200 ? `${Math.round(c / 200 * 10) / 10} × divine` : `${c} × chaos`,
+      c,
+      seller: SELLERS[rnd(SELLERS.length)],
+      mods,
+      time: Date.now(),
+      fresh
+    });
+    state.hits = state.hits.slice(0, 20);
+  }
+
+  const PIN = { value: "Meistes Upgrade pro Chaos", stats: "Höchster Score", price: "Günstigstes Angebot" };
+
+  function pinned() {
+    const c = current() ?? 0;
+    let best = null;
+    let bestV = -Infinity;
+    for (const x of [...state.hits].reverse()) {
+      const s = score(x).sum;
+      const v = state.pinMode === "price" ? -x.c : state.pinMode === "stats" ? s : (s - c) / x.c;
+      if (state.pinMode === "value" && !(s > c)) continue;
+      if (v > bestV) {
+        bestV = v;
+        best = x;
+      }
+    }
+    return best;
+  }
+
+  function renderLive() {
+    $("#live-n").textContent = String(state.hits.length);
+    const box = $("#tab-live");
+    const modes = h(
+      "div",
+      { className: "modes" },
+      ...[["value", "💰 Preis-Leistung"], ["stats", "★ Beste Werte"], ["price", "◆ Günstigstes"]].map(([k, label]) => {
+        const b = h("button", { type: "button", className: state.pinMode === k ? "is-active" : "", textContent: label, title: PIN[k] });
+        b.addEventListener("click", () => {
+          state.pinMode = k;
+          renderLive();
+        });
+        return b;
+      })
+    );
+    const sim = h("button", { type: "button", className: "btn primary", textContent: "＋ Treffer simulieren" });
+    sim.addEventListener("click", () => {
+      simulateHit(true);
+      renderLive();
+    });
+    const c = current();
+    const scores = state.hits.map((x) => score(x).sum);
+    const maxS = Math.max(...scores, -Infinity);
+    const pin = pinned();
+    const ordered = pin ? [pin, ...state.hits.filter((x) => x !== pin)] : state.hits;
+    box.replaceChildren(
+      modes,
+      h("div", { className: "live-bar" }, `${state.hits.length} Live-Treffer · Ring 2`, sim),
+      ...ordered.map((x) => {
+        const s = score(x).sum;
+        const d = delta(s);
+        const isBest = s >= maxS && state.hits.length > 1;
+        const ws = h("span", {
+          className: `chip ws${d !== null && d <= 0 ? " no" : isBest ? " is-best" : ""}`,
+          textContent: `${isBest ? "▲ " : ""}Σ ${fmt(s)}${d !== null ? ` · ${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} %` : ""}`,
+          title: c !== null ? `Dein Item: Σ ${fmt(c)}` : "Score dieser Suche"
+        });
+        const node = h(
+          "div",
+          { className: `hit${x === pin ? " pinned" : ""}${x.fresh ? " fresh" : ""}` },
+          h(
+            "div",
+            { className: "main" },
+            x === pin ? h("span", { className: "pin", textContent: `📌 ${PIN[state.pinMode]}` }) : null,
+            h("div", { className: "t", textContent: x.name }),
+            h("div", { className: "sub", textContent: `${x.price} · ${x.seller} · ${ago(x.time)}` }),
+            h("div", { className: "chips" }, ws, ...x.mods.slice(0, 3).map((md) => h("span", { className: "chip", textContent: md.text })))
+          ),
+          h("button", { type: "button", className: "btn primary", textContent: "Hideout" })
+        );
+        x.fresh = false;
+        return node;
+      })
+    );
+  }
+
+  const ago = (t) => {
+    const s = Math.round((Date.now() - t) / 1000);
+    return s < 5 ? "gerade eben" : s < 60 ? `vor ${s} Sek.` : `vor ${Math.round(s / 60)} Min.`;
+  };
+
+  // ---------- misc ----------
+  let toastT;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("show"), 2800);
+  }
+
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.tab = b.dataset.tab;
+      document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      $("#tab-searches").hidden = state.tab !== "searches";
+      $("#tab-live").hidden = state.tab !== "live";
+    })
+  );
+  $("#min").addEventListener("input", renderResults);
+
+  function renderAll(weights = true) {
+    if (weights) renderWeights();
+    renderResults();
+    renderSearches();
+    renderLive();
+  }
+
+  for (let i = 0; i < 5; i++) simulateHit(false);
+  state.hits.forEach((x, i) => (x.time = Date.now() - (i + 1) * 47e3));
+  renderAll();
+  setInterval(renderLive, 15e3);
+})();
+</script>
+</body>
+</html>
