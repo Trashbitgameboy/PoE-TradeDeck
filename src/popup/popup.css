@@ -1975,3 +1975,32 @@ body[data-skin="decker"] {
   border-color: var(--magenta);
   color: var(--bright);
 }
+
+/* ---------- update helper ---------- */
+.update-progress {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--bright);
+  font-size: 12px;
+}
+.update-progress li::marker {
+  color: var(--unique);
+}
+.helper-status {
+  margin-top: 0;
+}
+.helper-cmd {
+  display: block;
+  margin: 4px 0;
+  padding: 4px 6px;
+  background: #000;
+  color: var(--rare);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.update-actions[hidden],
+.update-progress[hidden],
+#update-howto[hidden] {
+  display: none;
+}

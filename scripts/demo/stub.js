@@ -65,12 +65,12 @@
 
   // Made-up GitHub release, newer than the demo's version, so the update notice shows.
   const RELEASE_SAMPLE = {
-    tag_name: "v0.4.0",
-    name: "PoE TradeDeck v0.4.0",
-    html_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/tag/v0.4.0",
+    tag_name: "v0.6.0",
+    name: "PoE TradeDeck v0.6.0",
+    html_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/tag/v0.6.0",
     published_at: new Date(now - 2 * 3600e3).toISOString(),
     body: "### Hinzugefügt\n- (Beispiel) Update-Hinweis in der Seitenleiste\n- (Beispiel) Button „Neu laden“\n\n### Behoben\n- (Beispiel) Kleinere Fehler auf der Trade-Seite",
-    assets: [{ name: "poe-tradedeck-0.4.0.zip", browser_download_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/download/v0.4.0/poe-tradedeck-0.4.0.zip" }]
+    assets: [{ name: "poe-tradedeck-0.6.0.zip", browser_download_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/download/v0.6.0/poe-tradedeck-0.6.0.zip" }]
   };
 
   const listeners = [];
@@ -127,8 +127,17 @@
         }
         return demo._onNotify(msg);
       },
+      id: "abcdefghijklmnopabcdefghijklmnop",
       getURL: (p) => p,
       getManifest: () => ({ version: window.DEMO_VERSION || "0.3.0" }),
+      // Demo: the update helper answers like the real script would.
+      sendNativeMessage: async (_host, msg) => {
+        await new Promise((r) => setTimeout(r, msg?.cmd === "update" ? 1600 : 150));
+        if (msg?.cmd === "ping") return { ok: true, version: "1.0", method: "git", dir: "~/PoE-TradeDeck" };
+        if (msg?.cmd === "update")
+          return { ok: true, log: ["3 Dateien geändert (Beispiel)", "Fast-forward 6e40c02..9f3a1b2 (Beispiel)"] };
+        return { ok: false, error: "unbekannter Befehl" };
+      },
       // Demo: "reload the extension" = reload the side panel frame.
       reload: () => {
         const t = Object.assign(document.createElement("div"), { className: "td-toast", textContent: "↻ Erweiterung neu geladen" });

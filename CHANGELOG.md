@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Update-Helfer (`tools/updater/`): installiert neue Releases mit einem Klick auf „⬇ Jetzt installieren“ oder ganz automatisch. Bei einem Git-Klon per `git pull`, sonst durch Entpacken der Release-ZIP. Danach lädt sich TradeDeck selbst neu. Einrichtung einmalig mit dem Befehl aus den Einstellungen, ohne Admin-Rechte
+
 ## [0.5.0] – 2026-12-20
 
 ### Hinzugefügt

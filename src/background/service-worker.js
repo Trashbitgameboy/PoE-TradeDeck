@@ -98,9 +98,29 @@ async function showUpdateBadge() {
 }
 
 async function checkForUpdate(force = false) {
-  const { updateCheck } = await TDStore.get("settings");
+  const { updateCheck, autoInstall } = await TDStore.get("settings");
   if (updateCheck) await TDUpdate.check({ force });
   await showUpdateBadge();
+  if (updateCheck && autoInstall) await autoInstallUpdate();
+}
+
+// With the update helper (tools/updater) and "Updates automatisch installieren":
+// install a new release right away, then reload the extension.
+async function autoInstallUpdate() {
+  const { available, latest } = await TDUpdate.state();
+  if (!available) return;
+  try {
+    const res = await chrome.runtime.sendNativeMessage("de.tradedeck.updater", {
+      cmd: "update",
+      version: latest.version,
+      zipUrl: latest.zipUrl
+    });
+    if (!res?.ok) throw new Error(res?.error || "unbekannter Fehler");
+    chrome.runtime.reload();
+  } catch (err) {
+    // Helper missing or update failed: the notice in the side panel stays.
+    console.warn("TradeDeck: automatisches Update fehlgeschlagen:", err);
+  }
 }
 
 chrome.alarms.create("td-update", { periodInMinutes: 360 });

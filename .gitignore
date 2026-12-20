@@ -7,3 +7,7 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+tools/updater/config.json
+tools/updater/tradedeck_updater.bat
+tools/updater/de.tradedeck.updater.json
+__pycache__/

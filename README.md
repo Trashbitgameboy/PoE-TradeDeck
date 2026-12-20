@@ -54,6 +54,16 @@ git clone https://github.com/Trashbitgameboy/PoE-TradeDeck.git
 Danach wie oben **Entpackte Erweiterung laden** wählen und den Ordner `src/` angeben.
 Nach Code-Änderungen reicht ein Klick auf ↻ bei der Erweiterung und ein Neuladen der Trade-Seite.
 
+### Automatische Updates (Update-Helfer)
+
+Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig.
+
+1. In TradeDeck unter **⚙ → Updates** den angezeigten Befehl kopieren. Er enthält die ID deiner Installation.
+2. Im Terminal im TradeDeck-Ordner ausführen, z. B. `python3 tools/updater/install.py --id abcd…`. Das richtet den Helfer für Chrome, Brave, Edge, Chromium und Vivaldi ein.
+3. In den Einstellungen steht dann „Update-Helfer verbunden ✓“. Ein neues Release installierst du mit **⬇ Jetzt installieren**, oder du setzt das Häkchen **Updates automatisch installieren**.
+
+Bei einem Git-Klon führt der Helfer `git pull --ff-only` aus, sonst lädt er die Release-ZIP von GitHub und entpackt sie über den Ordner. Hat der Klon eigene Änderungen, bricht er ab. Entfernen: `python3 tools/updater/install.py --uninstall`.
+
 ## Entwicklung
 
 Du brauchst nur [Node.js](https://nodejs.org/) ab Version 18. Es gibt keine weiteren Abhängigkeiten und kein `npm install`.

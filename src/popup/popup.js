@@ -539,6 +539,74 @@ $("#update-dismiss").addEventListener("click", async () => {
   await chrome.storage.local.set({ updateDismissed: latest?.version });
   renderUpdate();
 });
+// ---------- update helper (native messaging host "de.tradedeck.updater") ----------
+// A small script on this computer that runs `git pull` in the extension folder
+// (or downloads and unpacks the release ZIP over it). Without it everything
+// stays manual.
+const HELPER = "de.tradedeck.updater";
+let helper = null; // { version, method: "git" | "zip", dir } once it answers
+
+async function pingHelper() {
+  try {
+    const res = await chrome.runtime.sendNativeMessage(HELPER, { cmd: "ping" });
+    helper = res?.ok ? res : null;
+  } catch {
+    helper = null; // not installed
+  }
+  const s = await Store.get("settings");
+  $("#set-autoinstall").checked = Boolean(s.autoInstall);
+  $("#set-autoinstall").disabled = !helper;
+  if (helper) {
+    $("#helper-status").replaceChildren(
+      `Update-Helfer verbunden ✓ · ${helper.method === "git" ? "git pull" : "ZIP entpacken"} in ${helper.dir}`
+    );
+  } else {
+    // Not set up yet: show the one-time command with this extension's ID.
+    const cmd = `python3 tools/updater/install.py --id ${chrome.runtime.id}`;
+    $("#helper-status").replaceChildren(
+      "Update-Helfer nicht eingerichtet. Einmalig im Terminal im TradeDeck-Ordner ausführen:",
+      el("code", { className: "helper-cmd", textContent: cmd }),
+      el("button", {
+        type: "button",
+        className: "ghost tiny",
+        textContent: "Kopieren",
+        onclick: async (e) => {
+          await navigator.clipboard.writeText(cmd);
+          e.target.textContent = "Kopiert ✓";
+        }
+      })
+    );
+  }
+  $("#update-auto").hidden = !helper;
+  $("#update-manual").hidden = Boolean(helper);
+  $("#update-howto").hidden = Boolean(helper);
+}
+
+async function installUpdate() {
+  const { latest } = await Update.state();
+  if (!helper || !latest) return;
+  const steps = $("#update-progress");
+  steps.hidden = false;
+  steps.replaceChildren();
+  const step = (text) => steps.append(el("li", { textContent: text }));
+  $("#update-install").disabled = true;
+  step(helper.method === "git" ? "git pull im Erweiterungsordner …" : `Lade ${latest.zipUrl?.split("/").pop() || "ZIP"} …`);
+  try {
+    const res = await chrome.runtime.sendNativeMessage(HELPER, { cmd: "update", version: latest.version, zipUrl: latest.zipUrl });
+    if (!res?.ok) throw new Error(res?.error || "unbekannter Fehler");
+    (res.log || []).forEach(step);
+    step(`v${latest.version} installiert · lade TradeDeck neu …`);
+    setTimeout(() => chrome.runtime.reload(), 1200);
+  } catch (err) {
+    step(`Fehlgeschlagen: ${err.message}. Update bitte von Hand installieren.`);
+    $("#update-install").disabled = false;
+    $("#update-manual").hidden = false;
+  }
+}
+
+$("#update-install").addEventListener("click", installUpdate);
+$("#set-autoinstall").addEventListener("change", (e) => saveSetting("autoInstall", e.target.checked));
+
 const reloadExtension = () => chrome.runtime.reload();
 $("#update-reload").addEventListener("click", reloadExtension);
 $("#update-reload-2").addEventListener("click", reloadExtension);
@@ -561,5 +629,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");
   if (updateCheck) await Update.check(); // cached: asks GitHub at most every 6 hours
+  await pingHelper();
   renderUpdate();
 })();

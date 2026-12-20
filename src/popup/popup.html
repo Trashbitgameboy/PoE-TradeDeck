@@ -29,7 +29,13 @@
           <li>Danach auf <b>Neu laden</b> klicken. Deine Suchen und Einstellungen bleiben erhalten.</li>
         </ol>
       </details>
-      <div class="update-actions">
+      <!-- with the update helper: one click (or none) -->
+      <div id="update-auto" class="update-actions" hidden>
+        <button type="button" id="update-install" class="primary">⬇ Jetzt installieren</button>
+      </div>
+      <ol id="update-progress" class="update-progress" hidden></ol>
+      <!-- without the helper: manual -->
+      <div id="update-manual" class="update-actions">
         <button type="button" id="update-download" class="primary">ZIP herunterladen</button>
         <button type="button" id="update-reload">↻ Neu laden</button>
       </div>
@@ -108,6 +114,8 @@
         <div class="update-settings">
           <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen (GitHub-Releases)</label>
           <p id="update-status" class="hint small" role="status"></p>
+          <label class="check"><input type="checkbox" id="set-autoinstall" /> Updates automatisch installieren (braucht den Update-Helfer)</label>
+          <p id="helper-status" class="hint small helper-status"></p>
           <div class="backup">
             <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
             <button type="button" id="update-reload-2" class="ghost">↻ Erweiterung neu laden</button>

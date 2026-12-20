@@ -24,7 +24,7 @@
   "side_panel": {
     "default_path": "popup/popup.html"
   },
-  "permissions": ["storage", "notifications", "sidePanel", "alarms"],
+  "permissions": ["storage", "notifications", "sidePanel", "alarms", "nativeMessaging"],
   "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*", "https://pobb.in/*", "https://pastebin.com/*", "https://www.pathofexile.com/api/trade*", "https://api.github.com/repos/Trashbitgameboy/PoE-TradeDeck/*"],
   "content_scripts": [
     {
