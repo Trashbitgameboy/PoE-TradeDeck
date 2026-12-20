@@ -11,6 +11,7 @@
     getItem,
     getPrice,
     normalizeStat,
+    matchesStat,
     getSearchedStats,
     getModLines,
     getModText,
@@ -147,10 +148,10 @@
     for (const line of getModLines(row)) {
       const raw = getModText(line);
       const norm = normalizeStat(raw);
-      const hit = searched.find((f) => norm === f || norm.includes(f));
-      if (on && hit) matched.add(hit);
-      line.classList.toggle("td-mod-hit", Boolean(on && hit));
-      ensureModActions(line, raw, Boolean(hit));
+      const hits = searched.filter((f) => matchesStat(norm, f));
+      if (on && hits.length) hits.forEach((f) => matched.add(f));
+      line.classList.toggle("td-mod-hit", Boolean(on && hits.length));
+      ensureModActions(line, raw, Boolean(hits.length));
     }
 
     let badge = row.querySelector(":scope .td-mod-count");

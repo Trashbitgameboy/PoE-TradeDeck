@@ -15,14 +15,15 @@
     price: "[data-field='price'], .price",
     // Mod lines inside a result item.
     modLine:
-      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod, .item-popup__mod",
+      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod, .scourgeMod, .crucibleMod, .veiledMod, .mutatedMod, .sanctumMod, .skillMod, .item-popup__mod, [class*='item-popup__'][class*='mod']",
     // Item name chosen in the search bar ("Search Items...").
     searchSelected: ".search-bar .multiselect__single, .search-select .multiselect__single",
     searchInput: ".search-bar input, input.multiselect__input, input[placeholder*='Search Items' i]",
     // Dropdown search inputs (item search, stat filters, …) that understand a leading "~".
     fuzzyInput: "input.multiselect__input, .search-bar input, .filter-group input[type='text'], .filter-group input:not([type])",
     // Titles of the stat filters in the search form ("+# to maximum Life").
-    statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title",
+    statFilterTitle:
+      ".filter-group-body .filter .filter-title, .filter-group .filter .filter-title, .stat-filter .filter-title",
     statFilterAddInput:
       ".filter-group input.multiselect__input, .filter-group input[placeholder*='Add Stat' i], .filter-group input[type='text']",
     statFilterOption:
@@ -97,14 +98,21 @@
   }
 
   // ---------- searched mods ----------
-  const MOD_TYPES = /^(explicit|implicit|pseudo|crafted|fractured|enchant|rune|desecrated|sanctum|veiled|scourge)\s+/i;
+  const MOD_TYPES =
+    /^(explicit|implicit|pseudo|crafted|fractured|enchant|rune|desecrated|sanctum|veiled|scourge|crucible|mutated)(?:\s+|(?=[+#%0-9(]))/i;
+  const MOD_BADGE_SEL =
+    "i, .badge, [class*='badge'], .stat-type, .explicit, .implicit, .pseudo, .crafted, .fractured, .enchant, .rune, .desecrated, .sanctum, .veiled, .scourge, .crucible, .mutated, .skill";
 
-  /** "+87 to maximum Life (Local)" -> "# to maximum life" so filters and mods compare equal. */
+  /** "+87 (80–99) to maximum Life (Local)" -> "# to maximum life" so filters and mods compare equal. */
   function normalizeStat(raw) {
     return (raw || "")
       .replace(MOD_TYPES, "")
-      .replace(/\((local|global|crafted|fractured|implicit|enchant|rune)\)/gi, "")
-      .replace(/\(\s*[-+]?[\d.]+\s*[-–]\s*[-+]?[\d.]+\s*\)/g, "#") // value ranges "(10–15)"
+      // Roll ranges directly after a rolled number ("91(80-99)", "35%(30-35)") belong to that number.
+      .replace(/(\d%?)\s*\(\s*[-+]?[\d.,]+\s*[-–—]\s*[-+]?[\d.,]+\s*\)/g, "$1")
+      // Standalone value ranges ("(10–15)%") -> "#%".
+      .replace(/\(\s*[-+]?[\d.,]+\s*[-–—]\s*[-+]?[\d.,]+\s*\)/g, "#")
+      // Non-numeric parenthetical qualifiers ("(Local)", "(Desecrated)", "(Shields)", ...).
+      .replace(/\s*\([^()\d]+\)/g, "")
       .replace(/[-+]?\d+(?:[.,]\d+)?/g, "#")
       .replace(/[+]/g, "")
       .replace(/#\s*%/g, "#%")
@@ -113,15 +121,64 @@
       .toLowerCase();
   }
 
-  /** Stat templates of the current search, normalised. Only titles with a "#" are stats. */
+  /** Compare a normalized item mod line against a normalized stat filter (incl. pseudo/total stats). */
+  function matchesStat(modNorm, filterNorm) {
+    if (!modNorm || !filterNorm) return false;
+    if (modNorm === filterNorm || modNorm.includes(filterNorm)) return true;
+    const stripped = filterNorm.replace(/\btotal\s+/g, "").replace(/\s+/g, " ").trim();
+    if (stripped !== filterNorm) {
+      if (modNorm === stripped || modNorm.includes(stripped)) return true;
+      if (/\belemental resistances?\b/.test(stripped)) {
+        return /\b(?:fire|cold|lightning|all elemental)(?:\s+and\s+(?:fire|cold|lightning))?\s+resistances?\b/.test(
+          modNorm
+        );
+      }
+      for (const elem of ["fire", "cold", "lightning"]) {
+        if (new RegExp(`\\b${elem} resistances?\\b`).test(stripped)) {
+          return new RegExp(`\\b(?:${elem}\\b.*\\bresistances?|all elemental resistances?)\\b`).test(modNorm);
+        }
+      }
+      for (const attr of ["strength", "dexterity", "intelligence"]) {
+        if (new RegExp(`\\bto ${attr}\\b`).test(stripped)) {
+          return new RegExp(`\\bto (?:.*\\b${attr}\\b|all attributes)\\b`).test(modNorm);
+        }
+      }
+      if (/\battack speed\b/.test(stripped) && /\battack(?: and cast)? speed\b/.test(modNorm)) return true;
+      if (/\bcast speed\b/.test(stripped) && /\b(?:attack and )?cast speed\b/.test(modNorm)) return true;
+    }
+    return false;
+  }
+
+  function getFilterTitleText(el) {
+    if (!el) return "";
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll(MOD_BADGE_SEL).forEach((n) => n.remove());
+    return text(copy) || text(el);
+  }
+
+  function isStatFilterTitle(el) {
+    if (el.closest(".row[data-id], .filter-group-header, .search-advanced-pane.blue")) return false;
+    const filterRow = el.closest(".filter, .stat-filter");
+    const group = el.closest(".filter-group");
+    if (filterRow?.classList.contains("disabled") || group?.classList.contains("disabled")) return false;
+    const toggle = filterRow?.querySelector("input[type='checkbox']");
+    if (toggle && !toggle.checked) return false;
+
+    if (el.closest(".search-advanced-pane.brown, .stat-filter")) return true;
+    if (group?.querySelector("input[placeholder*='Add Stat' i], #stat-input")) return true;
+    if (el.querySelector(MOD_BADGE_SEL)) return true;
+    return text(el).includes("#");
+  }
+
+  /** All active stat filters in the Stat Filters pane, normalised (numeric & non-numeric). */
   function getSearchedStats(root = document) {
     const out = new Set();
     root.querySelectorAll(SELECTORS.statFilterTitle).forEach((el) => {
-      if (el.closest(".row[data-id]")) return;
-      const t = text(el);
-      if (t.includes("#")) out.add(normalizeStat(t));
+      if (!isStatFilterTitle(el)) return;
+      const norm = normalizeStat(getFilterTitleText(el));
+      if (norm) out.add(norm);
     });
-    return [...out].filter(Boolean);
+    return [...out];
   }
 
   /** Name typed or picked in the trade site's search bar, or "" if empty. */
@@ -136,11 +193,16 @@
     return "";
   }
 
-  /** Raw mod text without TradeDeck's own +/− buttons. */
+  /** Raw mod text without TradeDeck's +/− buttons, tier/tag columns (.lc.l/.lc.r), or roll ranges (.d). */
   function getModText(line) {
     if (!line) return "";
-    const copy = line.cloneNode(true);
-    copy.querySelectorAll("[class^='td-'], [class*=' td-']").forEach((n) => n.remove());
+    const target = line.querySelector(".lc.s, .s") || line;
+    const copy = target.cloneNode(true);
+    copy
+      .querySelectorAll(
+        "[class^='td-'], [class*=' td-'], .lc.l, .lc.r, .d, .tier, .mod-tier, .mod-tags, " + MOD_BADGE_SEL
+      )
+      .forEach((n) => n.remove());
     return text(copy);
   }
 
@@ -149,9 +211,9 @@
     const want = normalizeStat(modText);
     if (!want) return false;
     for (const titleEl of root.querySelectorAll(SELECTORS.statFilterTitle)) {
-      if (titleEl.closest(".row[data-id]")) continue;
-      const norm = normalizeStat(text(titleEl));
-      if (norm === want || want.includes(norm) || norm.includes(want)) {
+      if (!isStatFilterTitle(titleEl)) continue;
+      const norm = normalizeStat(getFilterTitleText(titleEl));
+      if (matchesStat(want, norm) || matchesStat(norm, want)) {
         const filterRow = titleEl.closest(".filter, .stat-filter") || titleEl.parentElement;
         const rm = filterRow?.querySelector(SELECTORS.statFilterRemove);
         if (rm) {
@@ -222,7 +284,10 @@
     return "";
   }
 
-  const getModLines = (row) => [...row.querySelectorAll(SELECTORS.modLine)];
+  const getModLines = (row) => {
+    const all = [...row.querySelectorAll(SELECTORS.modLine)];
+    return all.filter((el) => !all.some((other) => other !== el && el.contains(other)));
+  };
 
   globalThis.TDSite = {
     SELECTORS,
@@ -231,6 +296,7 @@
     getItem,
     getPrice,
     normalizeStat,
+    matchesStat,
     getSearchedStats,
     getModLines,
     getModText,

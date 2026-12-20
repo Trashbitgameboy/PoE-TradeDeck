@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.24] – 2026-12-20
+
+### Behoben
+- **Mod-Highlighting aller Stat-Filter:** Alle aktiven Filter aus **Stat Filters** werden jetzt zuverlässig auf passenden Item-Mods hervorgehoben (inkl. Mod-Typ-Badges ohne Leerzeichen wie `explicit+...`, Roll-Ranges `(80–99)` & Tier-Spalten `.lc.l`/`.lc.r`, nicht-numerische Stats wie `Cannot be Frozen`/`Blood Magic`, Klammer-Zusätze wie `(Local)`/`(Desecrated)`, Pseudo-/Total-Stats wie `total Elemental Resistance`, sowie Ignorieren deaktivierter Filter)
+
 ## [0.6.23] – 2026-12-20
 
 ### Entfernt
