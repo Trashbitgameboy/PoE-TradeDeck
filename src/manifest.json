@@ -23,7 +23,7 @@
     "service_worker": "background/service-worker.js"
   },
   "permissions": ["storage", "notifications"],
-  "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*"],
+  "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*", "https://pobb.in/*", "https://pastebin.com/*", "https://www.pathofexile.com/api/trade*"],
   "content_scripts": [
     {
       "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],

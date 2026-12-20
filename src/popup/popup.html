@@ -28,6 +28,25 @@
           <button type="submit" class="primary">★ Speichern</button>
         </form>
         <p id="save-hint" class="hint">Öffne eine Suche auf der Trade-Seite, um sie hier zu speichern.</p>
+        <details id="pob">
+          <summary>PoB importieren</summary>
+          <textarea id="pob-input" rows="2" spellcheck="false" placeholder="pobb.in-, pastebin- oder poe.ninja-Link oder PoB-Code"></textarea>
+          <div class="row-form">
+            <select id="pob-game" aria-label="Spiel">
+              <option value="auto">Spiel: automatisch</option>
+              <option value="poe1">PoE 1</option>
+              <option value="poe2">PoE 2</option>
+            </select>
+            <input id="pob-league" placeholder="Liga" maxlength="40" aria-label="Liga" />
+            <button type="button" id="pob-load" class="primary">Laden</button>
+          </div>
+          <p id="pob-status" class="hint small" role="status"></p>
+          <div id="pob-preview" hidden>
+            <input id="pob-folder" maxlength="40" aria-label="Ordner für die Suchen" />
+            <div id="pob-items" class="pob-items"></div>
+            <button type="button" id="pob-save" class="primary">Suchen speichern</button>
+          </div>
+        </details>
         <div class="filter">
           <select id="search-game">
             <option value="">Alle Spiele</option>
@@ -104,6 +123,7 @@
 
     <script src="../lib/storage.js"></script>
     <script src="../lib/skins.js"></script>
+    <script src="../lib/pob.js"></script>
     <script src="../lib/trade-site.js"></script>
     <script src="popup.js"></script>
   </body>

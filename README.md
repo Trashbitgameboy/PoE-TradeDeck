@@ -23,6 +23,7 @@
 | | Funktion | Beschreibung |
 |---|---|---|
 | ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder im Popup speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. Die Suchen lassen sich in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
+| 🧩 | **PoB-Import** | Einen Path-of-Building-Link (pobb.in, pastebin, poe.ninja) oder Code einfügen. Für jedes ausgerüstete Item wird eine Suche gespeichert, die nach Preis aufsteigend sortiert ist. Uniques werden nach Name gesucht. Rares nach Basistyp und ihren Mods mit etwa 80 % der Werte, wobei mindestens die Hälfte der Mods passen muss. |
 | 💬 | **Whisper-Verlauf** | Jede kopierte Whisper-Nachricht wird mit Item, Preis und Seller gespeichert. Später durchsuchbar und mit einem Klick erneut kopierbar. |
 | ◆ | **Gesuchte Mods hervorheben** | Mods, die zu den Stat-Filtern deiner Suche passen, leuchten in den Ergebnissen. Jedes Angebot zeigt dazu an, wie viele der gesuchten Mods es hat, z. B. „✓ 2/3“. Eigene Begriffe aus den Einstellungen werden immer in Blau markiert. |
 | 💰 | **poe.ninja-Preise** | Jedes Angebot zeigt seinen Wert in der Basiswährung: Chaos in PoE 1, Exalted in PoE 2, z. B. „≈ 38 ex“. So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis in derselben Währung daneben, gekennzeichnet mit einem kleinen Ninja-Symbol. Ein Klick darauf zeigt, woher der Preis stammt, wie aktuell er ist und wie die Abweichung zustande kommt, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. |
@@ -104,7 +105,7 @@ In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch**, *
 TradeDeck speichert deine Daten wie Suchen, Whisper, Blacklist und Einstellungen ausschließlich lokal in deinem Browser (`chrome.storage.local`).
 Auf der Trade-Seite liest die Erweiterung nur, was ohnehin angezeigt wird. Sie stellt keine zusätzlichen Anfragen an die Trade-API und belastet daher keine Rate-Limits.
 
-Die einzige externe Anfrage geht an die [öffentliche Economy-API von poe.ninja](https://poe.ninja/docs/api), um Preise abzurufen. Dabei werden nur Spiel und Liga übertragen. Die Antworten werden zwischengespeichert: bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde. Das entspricht dem Aktualisierungstakt von poe.ninja. Die Preisfunktion lässt sich in den Einstellungen abschalten.
+Externe Anfragen gibt es nur in zwei Fällen. Erstens beim **PoB-Import**: Dann lädt die Erweiterung den eingefügten Link (pobb.in, pastebin oder poe.ninja). Enthält der Build Rares, holt sie außerdem einmal die öffentliche Mod-Liste der Trade-Seite (`/api/trade/data/stats`) und speichert sie für 24 Stunden zwischen. Zweitens bei den Preisen: Dafür fragt sie die [öffentliche Economy-API von poe.ninja](https://poe.ninja/docs/api) ab. Dabei werden nur Spiel und Liga übertragen. Die Antworten werden zwischengespeichert: bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde. Das entspricht dem Aktualisierungstakt von poe.ninja. Die Preisfunktion lässt sich in den Einstellungen abschalten.
 
 ## Rechtliches
 

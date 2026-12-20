@@ -39,11 +39,45 @@
     }
   };
 
+  // Sample Path of Building export (Deadeye) and a slice of the trade stat list.
+  const POB_SAMPLE = "eNqFVNtu4jAQfa6_YhSp2gfUBUKgFEErLi1F6hXa7uPKmwxgkdg0dmjRav99x053CRe1yosvZ2bOORlP--I9iWGFqRZKdrzq94oHKEMVCTnreM9PVydN7-KctR-4md9Pe5mI7c05O2q7NcS4wrjjnQUeGJ7O0Lz8S1X7SanCmGt9xxPseGMuZ5h6wHWIMupvLgbII1yjBwkXcqLCBZphqrIlsfFsobKrZFcjg4kGHhqxQrueoPkA5Xcgonw_5qkw6xY8340eny_ZNVWYZ9Jgym6QhGAKPYwNe5biNUMYDVpQ5f4v5nLcWEUtaAbMrcb42oKgwkbJMhahMJqwrFTzwSgi_C6SjELEFFkpaNqziUlRzsyc9oHdD_Cd6hIbVqo39oP8xrE97CvycoxaaMNliFZQ2bLZluYXpI2740s2UCqBF6EVCSPT4WFHVS0Mom1VDfaY8dhl8Cssd5skDU_s1ytIPt2SXGGls0OSq479lUixyL5Uax5U9TtM-dRg9KfknznAjZjNjaSG-lp7bVf7kMdo3RYRsqc3dfKkJEbQU8robcn1nX9X9TekuYx2WWpWqxyDkGGKXFPGW7XCBKWByRIxYqXT5r4PtXqud86V_lpKsN-hA9uW3zTcLzOdb0jJ2zbxoFmk1ad4EfLYWbBAW9tW7EaRhrw7m3V4mK-1Aw14wmfIKCd0jeHhQsM01w88iiiTkoTqpikVPUy6XiB92x2O-myCaOb23w3ESkh0VsAVvesFqCnR4pkM7f12HzWo4VOMspA0dBNFr5IMC8ljOmQjaY37f7Le50JP_uOVQ6ZxQjgZ_UC-VNINgymPNbqBcNSexMqAdCPGvnYPBMWPXGx5D3GNcYIFjH8A43prA6kdgORUoLpBBZ-gYPLGl5_XzP0s5KsfAA1jcqvArJJjcuvIFzdF3fCkSV7eHeV_Ad6b3Vs=";
+  const STATS_SAMPLE = {
+    result: [
+      {
+        id: "explicit",
+        entries: [
+          ["+# to maximum Life", "stat_3299347043"], ["+#% to Fire Resistance", "stat_3372524247"],
+          ["+#% to Cold Resistance", "stat_4220027924"], ["+#% to Lightning Resistance", "stat_1671376347"],
+          ["+#% to Chaos Resistance", "stat_2923486259"], ["#% increased Movement Speed", "stat_2250533757"],
+          ["+# to Strength", "stat_4080418644"], ["+# to Dexterity", "stat_3261801346"]
+        ].map(([text, id]) => ({ id: `explicit.${id}`, text, type: "explicit" }))
+      },
+      {
+        id: "implicit",
+        entries: [
+          ["+# to maximum Life", "stat_3299347043"], ["+#% to Fire and Cold Resistances", "stat_2915988346"]
+        ].map(([text, id]) => ({ id: `implicit.${id}`, text, type: "implicit" }))
+      },
+      {
+        id: "crafted",
+        entries: [["+#% to Lightning Resistance", "stat_1671376347"]].map(([text, id]) => ({ id: `crafted.${id}`, text, type: "crafted" }))
+      }
+    ]
+  };
+
   const listeners = [];
   const messageListeners = [];
   const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
   const demo = (window.demoChrome = {
+    // fetch() for the popup: pobb.in links return the sample build, the trade stat list a small slice.
+    _fetch: async (url) => {
+      const u = String(url);
+      await new Promise((r) => setTimeout(r, 250));
+      if (/pobb\.in|pastebin|poe\.ninja\/pob/.test(u)) return new Response(POB_SAMPLE);
+      if (/api\/trade2?\/data\/stats/.test(u)) return new Response(JSON.stringify(STATS_SAMPLE));
+      return new Response("not found", { status: 404 });
+    },
     _data: data,
     _url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live",
     _onTabCreate: () => {},

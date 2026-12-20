@@ -67,7 +67,9 @@ async function renderSearches() {
               el("div", { className: "sub", textContent: s.league || "" })
             ),
             el("button", { textContent: "Öffnen", onclick: () => open(false) }),
-            el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
+            s.url.includes("?q=")
+              ? null
+              : el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
             el("button", {
               className: "del",
               textContent: "✕",
@@ -96,6 +98,103 @@ $("#save-form").addEventListener("submit", async (e) => {
     league: activePage.league
   });
   $("#save-name").value = "";
+  renderSearches();
+});
+
+// ---------- Path of Building import ----------
+const Pob = globalThis.TDPob;
+const { normalizeStat } = globalThis.TDSite;
+let pobBuild = null;
+
+const pobStatus = (msg) => ($("#pob-status").textContent = msg);
+
+async function tradeStats(game) {
+  const key = `tradeStats:${game}`;
+  const cached = (await chrome.storage.local.get(key))[key];
+  if (cached && Date.now() - cached.fetchedAt < 24 * 3600e3) return cached.data;
+  const res = await fetch(Pob.STATS_URL[game], { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`Trade-Stats HTTP ${res.status}`);
+  const data = await res.json();
+  await chrome.storage.local.set({ [key]: { fetchedAt: Date.now(), data } });
+  return data;
+}
+
+function renderPobPreview() {
+  const box = $("#pob-items");
+  box.replaceChildren(
+    ...pobBuild.items.map((it, i) =>
+      el(
+        "label",
+        { className: "pob-item" },
+        // Magic/normal items (flasks etc.) are rarely worth a search: unticked by default.
+        Object.assign(el("input", { type: "checkbox", checked: it.rarity !== "MAGIC" && it.rarity !== "NORMAL" }), {
+          value: String(i)
+        }),
+        el("span", { className: "pob-slot", textContent: it.slotLabel }),
+        el("span", {
+          className: `pob-name ${it.rarity === "UNIQUE" || it.rarity === "RELIC" ? "u" : it.rarity === "RARE" ? "r" : ""}`,
+          textContent: it.rarity === "RARE" ? `${it.base} (Rare)` : it.rarity === "MAGIC" ? `${it.name} (Magic)` : it.name
+        })
+      )
+    )
+  );
+  $("#pob-folder").value = pobBuild.title;
+  $("#pob-preview").hidden = false;
+  $("#pob-items").dispatchEvent(new Event("change"));
+}
+
+$("#pob-items").addEventListener("change", () => {
+  const n = $("#pob-items").querySelectorAll("input:checked").length;
+  $("#pob-save").textContent = `${n} Suche${n === 1 ? "" : "n"} speichern`;
+  $("#pob-save").disabled = n === 0;
+});
+
+$("#pob-load").addEventListener("click", async () => {
+  $("#pob-preview").hidden = true;
+  pobBuild = null;
+  try {
+    pobStatus("Lade Build …");
+    const code = await Pob.resolveCode($("#pob-input").value);
+    const build = Pob.parseBuild(await Pob.decodeCode(code));
+    if (!build.items.length) throw new Error("Im Build sind keine ausgerüsteten Items.");
+    const chosen = $("#pob-game").value;
+    build.game = chosen === "auto" ? build.game : chosen;
+    pobBuild = build;
+    pobStatus(`${build.items.length} Items gefunden · ${build.game === "poe2" ? "PoE 2" : "PoE 1"}`);
+    renderPobPreview();
+  } catch (err) {
+    pobStatus(err.message);
+  }
+});
+
+$("#pob-save").addEventListener("click", async () => {
+  if (!pobBuild) return;
+  const league = $("#pob-league").value.trim() || "Standard";
+  const picked = [...$("#pob-items").querySelectorAll("input:checked")].map((c) => pobBuild.items[Number(c.value)]);
+  let statIndex = null;
+  if (Pob.needsStats(picked)) {
+    try {
+      pobStatus("Lade Mod-Liste der Trade-Seite …");
+      statIndex = Pob.indexStats(await tradeStats(pobBuild.game), normalizeStat);
+    } catch {
+      pobStatus("Mod-Liste nicht erreichbar – Rares werden nur nach Basistyp gesucht.");
+    }
+  }
+  const folder = $("#pob-folder").value.trim() || pobBuild.title;
+  // Save in reverse so the list shows them in slot order (newest first).
+  for (const it of [...picked].reverse()) {
+    const q = Pob.buildQuery(it, statIndex, normalizeStat);
+    await Store.addSearch({
+      name: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`,
+      folder,
+      url: Pob.tradeUrl(pobBuild.game, league, q),
+      game: pobBuild.game,
+      league
+    });
+  }
+  pobStatus(`${picked.length} Suchen in „${folder}“ gespeichert – sortiert nach Preis (günstigste zuerst).`);
+  $("#pob-preview").hidden = true;
+  $("#pob-input").value = "";
   renderSearches();
 });
 
@@ -294,6 +393,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
       "Aktuell: ",
       el("b", { textContent: `${GAME_LABEL[activePage.game]} · ${activePage.league}` })
     );
+  }
+  if (activePage) {
+    $("#pob-league").value = activePage.league;
+    $("#pob-game").value = activePage.game;
   }
   if (activePage?.queryId) {
     $("#save-form").hidden = false;

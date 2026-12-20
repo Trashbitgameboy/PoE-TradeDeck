@@ -227,6 +227,103 @@ button:hover,
 }
 
 /* ---------- lists ---------- */
+/* ---------- PoB import ---------- */
+#pob {
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+#pob summary {
+  padding: 7px 9px;
+  color: var(--text);
+  font: 500 14px/1 var(--sc);
+  cursor: pointer;
+}
+
+#pob[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+#pob > textarea,
+#pob > .row-form,
+#pob > p,
+#pob-preview {
+  margin: 8px 8px 0;
+}
+
+#pob > textarea {
+  width: calc(100% - 16px);
+}
+
+#pob-league {
+  width: 90px;
+  flex: none !important;
+}
+
+#pob-status:empty {
+  display: none;
+}
+
+#pob-preview {
+  margin-bottom: 8px;
+}
+
+#pob-folder {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.pob-items {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  margin-bottom: 8px;
+  overflow-y: auto;
+}
+
+.pob-item {
+  display: grid;
+  grid-template-columns: auto 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+
+.pob-item input {
+  accent-color: var(--unique, #af6025);
+}
+
+.pob-slot {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pob-name {
+  overflow: hidden;
+  color: var(--bright);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pob-name.u {
+  color: #c87a3c;
+}
+
+.pob-name.r {
+  color: #e5e58a;
+}
+
+#pob-save {
+  width: 100%;
+}
+
+#pob-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .list {
   display: flex;
   flex-direction: column;

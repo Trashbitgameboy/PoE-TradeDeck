@@ -37,10 +37,15 @@ writeFileSync(join(out, "index.html"), index);
 
 // The popup runs in an iframe and shares the parent's fake chrome object.
 const popupPath = join(out, "popup", "popup.html");
-const popup = readFileSync(popupPath, "utf8").replace(
-  "<script",
-  `<script>window.chrome=parent.demoChrome;window.confirm=()=>true;window.alert=()=>{};</script>\n    <style>body{width:auto}</style>\n    <script`
-);
+const popup = readFileSync(popupPath, "utf8")
+  .replace(
+    "<script",
+    `<script>window.chrome=parent.demoChrome;window.fetch=(u,o)=>parent.demoChrome._fetch(u,o);window.confirm=()=>true;window.alert=()=>{};</script>\n    <style>body{width:auto}</style>\n    <script`
+  )
+  .replace(
+    "</body>",
+    `<script>document.getElementById("pob-input").value="https://pobb.in/Beispiel-Deadeye";</script>\n  </body>`
+  );
 writeFileSync(popupPath, popup);
 
 console.log(`✓ Demo gebaut: dist/demo/index.html (v${version})`);

@@ -5,6 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- PoB-Import im Popup: Link (pobb.in, pastebin, poe.ninja) oder Code einfügen, Items auswählen. Pro Item wird eine gespeicherte Suche angelegt, sortiert nach Preis. Uniques nach Name, Rares nach Basistyp und Mods mit etwa 80 % der Werte, wobei mindestens die Hälfte passen muss. Magische Items sind standardmäßig abgewählt
 - Jedes Angebot zeigt seinen Wert in der Basiswährung (PoE 1 Chaos, PoE 2 Exalted), z. B. „≈ 38 ex“. Der Ninja-Preis steht in derselben Währung und ist mit einem eigenen Ninja-Symbol gekennzeichnet
 - Ein Klick auf das Ninja-Symbol öffnet ein Info-Fenster: Herkunft des Preises (poe.ninja), Item, Ninja-Preis und Angebot in Basiswährung und Divine, Abweichung, Liga und Alter der Daten
 - poe.ninja-Preise: Angebote werden in eine Währung umgerechnet und das günstigste markiert. Uniques zeigen den Ninja-Preis mit Abweichung in Prozent. Die Daten werden zwischengespeichert, bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde
