@@ -413,10 +413,6 @@ button:hover,
 }
 
 
-#block-list .item {
-  border-left-color: var(--red);
-}
-
 .item button {
   padding: 5px 7px;
   font-size: 13px;
@@ -677,8 +673,7 @@ body[data-skin="minimal"] {
   scrollbar-color: var(--line-hi) transparent;
 }
 
-[data-skin="minimal"] .item,
-[data-skin="minimal"] #block-list .item {
+[data-skin="minimal"] .item {
   padding: 8px 6px;
   border: 0;
   border-radius: 6px;
@@ -938,8 +933,7 @@ body[data-skin="pob"] {
 }
 
 /* list rows like PoB's item/skill lists: flat, highlight on hover */
-[data-skin="pob"] .item,
-[data-skin="pob"] #block-list .item {
+[data-skin="pob"] .item {
   padding: 4px 6px;
   border: 0;
   border-bottom: 1px solid #1a1a1a;
@@ -1216,8 +1210,7 @@ body[data-skin="pixel"] {
   scrollbar-color: #94b0c2 #1a1c2c;
 }
 
-[data-skin="pixel"] .item,
-[data-skin="pixel"] #block-list .item {
+[data-skin="pixel"] .item {
   position: relative;
   padding: 4px 4px 4px 16px;
   border: 0;
@@ -1370,30 +1363,6 @@ body[data-skin="pixel"] {
 }
 .update-actions button {
   flex: 1;
-}
-
-/* ---------- blocked players (settings, opens on click) ---------- */
-#blocked {
-  margin: 0 0 10px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-#blocked summary {
-  padding: 7px 9px;
-  color: var(--text);
-  font: 500 14px/1 var(--sc);
-  cursor: pointer;
-}
-#blocked summary .count {
-  color: var(--muted);
-}
-#blocked[open] summary {
-  border-bottom: 1px solid var(--line);
-}
-#blocked > label,
-#blocked > form,
-#blocked > .list {
-  margin: 8px;
 }
 
 /* ---------- folders with ascendancy icons ---------- */
@@ -1861,8 +1830,7 @@ body[data-skin="decker"] {
   background: linear-gradient(90deg, transparent, var(--magenta), transparent);
   box-shadow: 0 0 6px var(--magenta);
 }
-[data-skin="decker"] .item,
-[data-skin="decker"] #block-list .item {
+[data-skin="decker"] .item {
   border: 1px solid var(--line);
   border-left: 2px solid var(--neon);
   background: linear-gradient(90deg, rgba(0, 229, 255, 0.07), rgba(10, 17, 25, 0.9) 40%);
@@ -1914,9 +1882,8 @@ body[data-skin="decker"] {
   color: var(--acid);
 }
 
-/* boxes: PoB import, blocked players, update, dialogs */
+/* boxes: PoB import, update, dialogs */
 [data-skin="decker"] #pob,
-[data-skin="decker"] #blocked,
 [data-skin="decker"] .update,
 [data-skin="decker"] .modal-card,
 [data-skin="decker"] .asc-grid.big,
@@ -1930,7 +1897,6 @@ body[data-skin="decker"] {
   border-color: var(--neon);
   box-shadow: 0 0 24px rgba(0, 229, 255, 0.3);
 }
-[data-skin="decker"] #blocked summary,
 [data-skin="decker"] .update summary {
   color: var(--neon);
   font: 400 18px/1 var(--sc);
@@ -2156,8 +2122,7 @@ body[data-skin="classic"] {
 }
 
 /* saved searches: filter rows – near black with a brown edge */
-[data-skin="classic"] .item,
-[data-skin="classic"] #block-list .item {
+[data-skin="classic"] .item {
   margin-bottom: 4px;
   border: 0;
   border-left: 2px solid var(--line-hi);
@@ -2176,24 +2141,16 @@ body[data-skin="classic"] {
   color: #b8695a;
 }
 
-/* boxes (PoB import, blocked players, dialogs) */
+/* boxes (PoB import, dialogs) */
 [data-skin="classic"] #pob,
-[data-skin="classic"] #blocked,
 [data-skin="classic"] .save-folder,
 [data-skin="classic"] .asc-grid.big {
   border: 0;
   border-left: 2px solid var(--line-hi);
   background: var(--panel);
 }
-[data-skin="classic"] #blocked summary,
 [data-skin="classic"] .update summary {
   color: var(--bright);
-}
-[data-skin="classic"] #blocked summary::marker {
-  color: var(--line-hi);
-}
-[data-skin="classic"] #blocked[open] summary {
-  border-bottom: 2px solid var(--divider);
 }
 [data-skin="classic"] .modal-card {
   border: 1px solid var(--divider);

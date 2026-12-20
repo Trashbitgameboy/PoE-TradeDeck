@@ -25,8 +25,7 @@
 | 🧩 | **PoB-Import** | Einen Path-of-Building-Link (pobb.in, pastebin, poe.ninja) oder Code einfügen. Für jedes ausgerüstete Item wird eine Suche gespeichert, in einem Ordner mit dem Bild der Ascendancy des Builds. Die Liga kommt automatisch vom offenen Trade-Tab oder der zuletzt gespeicherten Suche. Die Suchen sind nach Preis aufsteigend sortiert. Uniques werden nach Name gesucht. Rares nach Basistyp und ihren Mods mit etwa 80 % der Werte, wobei mindestens die Hälfte der Mods passen muss. Jede Suche wird von der Trade-Seite selbst erstellt, deshalb klappt auch „Live“. Die Seite erlaubt nur wenige Suchen pro Minute, ein ganzer Build braucht daher 1–2 Minuten. |
 | 🔎 | **Volltextsuche (Fuzzy)** | Setzt in den Suchfeldern der Trade-Seite automatisch ein `~` voran. So findet z. B. „cold fire res“ den Mod „+#% to Fire and Cold Resistances“. Beginnt die Eingabe mit einem Leerzeichen, wird für diese Suche exakt gesucht. Lässt sich in den Einstellungen abschalten. |
 | ◆ | **Gesuchte Mods hervorheben** | Mods, die zu den Stat-Filtern deiner Suche passen, leuchten in den Ergebnissen. Jedes Angebot zeigt dazu an, wie viele der gesuchten Mods es hat, z. B. „✓ 2/3“. Eigene Begriffe aus den Einstellungen werden immer in Blau markiert. |
-| 💰 | **poe.ninja-Preise** | Jedes Angebot zeigt seinen Wert in der Basiswährung: Chaos in PoE 1, Exalted in PoE 2, z. B. „≈ 38 ex“. Steht der Preis schon in der Basiswährung, wird er in Divine umgerechnet, z. B. „11925× Chaos Orb“ → „≈ 15.3 div“. So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis in derselben Währung daneben, gekennzeichnet mit einem kleinen Ninja-Symbol. Ein Klick darauf zeigt, woher der Preis stammt, wie aktuell er ist und wie die Abweichung zustande kommt, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. |
-| ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. Die Liste steht in den Einstellungen unter „Geblockte Spieler“. |
+| 💰 | **poe.ninja-Preise** | Jedes Angebot wird in eine vergleichbare Währung umgerechnet (z. B. `≈ 5.8 c` oder ab 1 Divine `≈ 1.5 div`; bei Divine-Angeboten in Chaos). So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis (inkl. Basis-Varianten in PoE 2) mit Ninja-Symbol und Abweichung in Prozent daneben: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. Ein Klick auf das Symbol zeigt Quelle, Stand und Berechnung. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 📌 | **Seitenleiste** | TradeDeck läuft in der Seitenleiste des Browsers. Ein Klick auf das Icon öffnet sie. Sie erscheint nur auf Tabs mit der Trade-Seite und wird auf anderen Seiten ausgeblendet. Dort öffnet ein Klick auf das Icon TradeDeck als Popup. Das braucht die Side-Panel-API (Chrome ab 114). Browser ohne diese API zeigen dieselbe Oberfläche ersatzweise als Popup. |
 | ⬆ | **Update-Hinweis** | TradeDeck prüft regelmäßig, ob es ein neues [Release](../../releases) gibt. Dann zeigt das Icon ein „↑“, und die Seitenleiste zeigt die Neuerungen, einen Download-Link und den Button **Neu laden**. Installieren musst du das Update selbst: ZIP über den alten Ordner entpacken oder `git pull`. Abschaltbar in den Einstellungen. |
@@ -54,7 +53,7 @@ Nach Code-Änderungen reicht ein Klick auf ↻ bei der Erweiterung und ein Neula
 
 ### Automatische Updates (Update-Helfer)
 
-Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; dort beginnt der Befehl mit `py` statt `python3`. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; der Befehl beginnt dort mit `py` statt `python3`.
+Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür gibt es einen kleinen Helfer in `tools/updater/`. Er braucht Python 3 und, bei einem Git-Klon, git. Admin-Rechte sind nicht nötig. Unter Windows Python von [python.org](https://www.python.org/downloads/) mit dem „py launcher“ installieren; der Befehl beginnt dort mit `py` statt `python3`.
 
 1. In TradeDeck unter **⚙ → Updates** den angezeigten Befehl kopieren. Er enthält die ID deiner Installation.
 2. Im Terminal im TradeDeck-Ordner ausführen, z. B. `python3 tools/updater/install.py --id abcd…`. Bei einer ZIP-Installation ist das der entpackte Ordner (der Helfer liegt seit 0.6.2 in der ZIP), bei einem Git-Klon der Repo-Ordner. Das richtet den Helfer für Chrome, Brave, Edge, Chromium und Vivaldi ein.
@@ -81,7 +80,7 @@ src/
 ├── manifest.json
 ├── background/service-worker.js   # Desktop-Benachrichtigungen
 ├── content/
-│   ├── content.js                 # Blacklist, Live-Alarme, Preise, Mod-Highlighting
+│   ├── content.js                 # Live-Alarme, Preise, Mod-Highlighting
 │   └── content.css
 ├── lib/
 │   ├── storage.js                 # gemeinsame Datenschicht (chrome.storage.local)
@@ -115,7 +114,7 @@ Für ein neues Release:
 
 ## Datenschutz
 
-TradeDeck speichert deine Daten wie Suchen, Blacklist und Einstellungen ausschließlich lokal in deinem Browser (`chrome.storage.local`).
+TradeDeck speichert deine Daten wie Suchen und Einstellungen ausschließlich lokal in deinem Browser (`chrome.storage.local`).
 Auf der Trade-Seite liest die Erweiterung nur, was ohnehin angezeigt wird. Sie stellt keine zusätzlichen Anfragen an die Trade-API und belastet daher keine Rate-Limits.
 
 Externe Anfragen gibt es nur in diesen Fällen. Erstens beim **PoB-Import**: Dann lädt die Erweiterung den eingefügten Link (pobb.in, pastebin oder poe.ninja). Enthält der Build Rares, holt sie außerdem einmal die öffentliche Mod-Liste der Trade-Seite (`/api/trade/data/stats`) und speichert sie für 24 Stunden zwischen. Für jedes gewählte Item schickt sie die Suche an die Such-API der Trade-Seite (`/api/trade/search`), so wie der „Search“-Knopf der Seite. Zweitens bei den Preisen: Dafür fragt sie die [öffentliche Economy-API von poe.ninja](https://poe.ninja/docs/api) ab. Dabei werden nur Spiel und Liga übertragen. Die Antworten werden zwischengespeichert: bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde. Das entspricht dem Aktualisierungstakt von poe.ninja. Die Preisfunktion lässt sich in den Einstellungen abschalten.

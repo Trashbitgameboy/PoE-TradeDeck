@@ -3,16 +3,6 @@
  * Uses the site's own FontinSmallCaps where available, so our buttons blend in.
  */
 
-.td-blocked {
-  display: none !important;
-}
-
-.td-blocked.td-blocked--dim {
-  display: revert !important;
-  opacity: 0.22;
-  filter: grayscale(1);
-}
-
 .td-live-hit {
   animation: td-flash 2.6s ease-out 1;
 }
@@ -26,49 +16,6 @@
     box-shadow: inset 0 0 0 0 transparent;
     background-color: transparent;
   }
-}
-
-.td-block-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 6px;
-  padding: 0;
-  border: 1px solid #4a2a22;
-  border-radius: 2px;
-  background: linear-gradient(#2a1410, #140a08);
-  color: #9a5a4c;
-  font: 700 11px/1 system-ui, sans-serif;
-  vertical-align: middle;
-  cursor: pointer;
-  opacity: 0.7;
-}
-
-.td-block-btn:hover {
-  border-color: #d2442f;
-  color: #ff8e7c;
-  opacity: 1;
-}
-
-.td-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
-  z-index: 100000;
-  padding: 9px 18px 8px;
-  border-block: 1px solid #7a4419;
-  background: linear-gradient(#2a1407, #4a250c 50%, #2a1407);
-  color: #e0a46a;
-  font: 15px/1 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
-  text-shadow: 0 0 6px #000;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
-  transition: opacity 0.4s;
-}
-
-.td-toast--out {
-  opacity: 0;
 }
 
 /* ---------- searched-mod highlighting ---------- */

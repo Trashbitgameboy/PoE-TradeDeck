@@ -323,46 +323,6 @@ $("#pob-save").addEventListener("click", async () => {
   renderSearches();
 });
 
-// ---------- blacklist ----------
-async function renderBlacklist() {
-  const list = await Store.get("blacklist");
-  const box = $("#block-list");
-  box.replaceChildren();
-  $("#blocked-count").textContent = `(${list.length})`;
-  if (!list.length) return box.append(empty("Niemand geblockt. Tipp: ⛔ neben dem Seller auf der Trade-Seite."));
-
-  list.forEach((b) =>
-    box.append(
-      el(
-        "div",
-        { className: "item" },
-        el(
-          "div",
-          { className: "main" },
-          el("div", { className: "title", textContent: b.account }),
-          el("div", { className: "sub", textContent: [b.note, fmtDate(b.createdAt)].filter(Boolean).join(" · ") })
-        ),
-        el("button", {
-          className: "del",
-          textContent: "Entblocken",
-          onclick: async () => {
-            await Store.removeFromBlacklist(b.account);
-            renderBlacklist();
-          }
-        })
-      )
-    )
-  );
-}
-
-$("#block-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  await Store.addToBlacklist($("#block-name").value, $("#block-note").value.trim());
-  $("#block-name").value = "";
-  $("#block-note").value = "";
-  renderBlacklist();
-});
-
 // ---------- skins ----------
 const { SKINS, resolve: resolveSkin } = globalThis.TDSkins;
 
@@ -405,7 +365,6 @@ async function renderSettings() {
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
   $("#set-volume").value = s.soundVolume;
-  $("#set-mode").value = s.blacklistMode;
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
@@ -429,7 +388,6 @@ $("#set-terms").addEventListener("change", (e) =>
 $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
-$("#set-mode").addEventListener("change", (e) => saveSetting("blacklistMode", e.target.value));
 
 $("#export").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(await Store.exportAll(), null, 2)], { type: "application/json" });
@@ -446,7 +404,7 @@ $("#import").addEventListener("change", async (e) => {
   if (!file) return;
   try {
     await Store.importAll(JSON.parse(await file.text()));
-    await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
+    await Promise.all([renderSearches(), renderSettings()]);
     alert("Sicherung importiert.");
   } catch (err) {
     alert(`Import fehlgeschlagen: ${err.message}`);
@@ -458,7 +416,6 @@ $("#import").addEventListener("change", async (e) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.searches || changes.folders) renderSearches();
-  if (changes.blacklist) renderBlacklist();
 });
 
 // ---------- active tab (side panel follows the tab; popup fallback reads it once) ----------
@@ -661,7 +618,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // ---------- boot ----------
 (async () => {
   await refreshActivePage();
-  await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
+  await Promise.all([renderSearches(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");
   if (updateCheck) await Update.check(); // cached: asks GitHub at most every 6 hours
   await pingHelper();

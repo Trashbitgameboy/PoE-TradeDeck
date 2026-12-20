@@ -1,7 +1,7 @@
 /*
  * PoE TradeDeck – content script for pathofexile.com/trade and /trade2.
- * Features: seller blacklist, live-search alerts, mod highlighting,
- * poe.ninja prices, fuzzy search and a "save search" button on the page.
+ * Features: live-search alerts, mod highlighting, poe.ninja prices,
+ * fuzzy search and saved searches via the side panel.
  */
 (() => {
   const {
@@ -19,7 +19,6 @@
   const Pricing = globalThis.TDPricing;
 
   const state = {
-    blacklist: new Set(),
     settings: Store.DEFAULTS.settings,
     seenRows: new Set(),
     ninja: null, // poe.ninja snapshot for the current game + league
@@ -32,18 +31,7 @@
   const info = () => parseUrl(location.href);
 
   async function loadState() {
-    const [blacklist, settings] = await Promise.all([Store.get("blacklist"), Store.get("settings")]);
-    state.blacklist = new Set(blacklist.map((b) => Store.normalize(b.account)));
-    state.settings = settings;
-  }
-
-  function toast(msg) {
-    const el = document.createElement("div");
-    el.className = "td-toast";
-    el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(() => el.classList.add("td-toast--out"), 1800);
-    setTimeout(() => el.remove(), 2300);
+    state.settings = await Store.get("settings");
   }
 
   let audioCtx;
@@ -66,44 +54,14 @@
   }
 
   // ---------- result rows ----------
-  function decorateRow(row) {
-    const seller = getSeller(row);
-    row.dataset.tdSeller = seller;
-
-    if (seller && !row.querySelector(".td-block-btn")) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "td-block-btn";
-      btn.title = `${seller} auf die TradeDeck-Blacklist setzen`;
-      btn.textContent = "✕";
-      btn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        await Store.addToBlacklist(seller);
-        toast(`${seller} geblockt`);
-      });
-      const anchor = row.querySelector(SELECTORS.sellerLink) || row.querySelector(SELECTORS.sellerFallback);
-      (anchor?.parentElement || row).appendChild(btn);
-    }
-    applyBlacklist(row);
-  }
-
-  function applyBlacklist(row) {
-    const blocked = state.blacklist.has(Store.normalize(row.dataset.tdSeller));
-    row.classList.toggle("td-blocked", blocked);
-    row.classList.toggle("td-blocked--dim", blocked && state.settings.blacklistMode === "dim");
-    return blocked;
-  }
-
   function handleNewRow(row) {
     const id = row.dataset.id;
     if (!id || state.seenRows.has(id)) return;
     state.seenRows.add(id);
-    decorateRow(row);
 
     const page = info();
     // Rows present when a search opens are not "new" – only alert for later arrivals.
-    if (!page?.live || page.canonical !== state.liveArmedFor || row.classList.contains("td-blocked")) return;
+    if (!page?.live || page.canonical !== state.liveArmedFor) return;
 
     row.classList.add("td-live-hit");
     if (state.settings.liveSound) beep();
@@ -113,7 +71,7 @@
         game: page.game,
         item: getItem(row) || "Neues Angebot",
         price: getPrice(row),
-        seller: row.dataset.tdSeller
+        seller: getSeller(row)
       });
     }
   }
@@ -226,19 +184,23 @@
       const value = Pricing.toPrimary(price, snap);
       row.dataset.tdValue = value ?? "";
 
-      // Each part: { text, ninja?: true }. Every listing gets its value in the base
-      // currency, so rows in chaos, exalted and divine compare at a glance.
+      // Each part: { text, ninja?: true }. Every listing gets a comparable value:
+      // listed in the small base currency (chaos) -> show div if >= 1 div;
+      // listed in the big currency (div) -> show small base currency;
+      // listed in anything else (e.g. exalted in PoE 2) -> show natural unit (c or div).
       const parts = [];
       if (value !== null) {
-        // Listed in the base currency already (e.g. 11925 chaos): the bigger unit
-        // says more ("≈ 15.3 div"); otherwise convert to the base currency.
-        const listedInBase = Pricing.resolveCurrency(price.currency, snap) === snap.primary;
-        const label = listedInBase ? Pricing.formatPrimary(value, snap) : Pricing.formatBase(value, snap);
+        const listedId = Pricing.resolveCurrency(price.currency, snap);
+        const baseId = Pricing.baseUnit(snap);
+        const listedInBase = listedId === baseId;
+        const listedInBig = listedId && !listedInBase && (listedId === snap.primary || listedId === snap.secondary);
+        const label = listedInBig ? Pricing.formatBase(value, snap) : Pricing.formatPrimary(value, snap);
         if (!listedInBase || label !== Pricing.formatBase(value, snap)) parts.push({ text: `≈ ${label}` });
       }
 
       const name = text(row.querySelector(SELECTORS.itemName));
-      const ninjaValue = Pricing.uniqueValue(name, snap);
+      const baseType = text(row.querySelector(SELECTORS.typeLine));
+      const ninjaValue = Pricing.uniqueValue(name, snap, baseType);
       let cls = "";
       if (ninjaValue !== null) {
         const dev = Pricing.deviation(value, ninjaValue);
@@ -248,7 +210,7 @@
           devText = ` · ${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
           cls = dev <= -0.1 ? "td-price--good" : dev >= 0.25 ? "td-price--bad" : "td-price--fair";
         }
-        parts.push({ text: `${Pricing.formatBase(ninjaValue, snap)}${devText}`, ninja: true });
+        parts.push({ text: `${Pricing.formatPrimary(ninjaValue, snap)}${devText}`, ninja: true });
       }
 
       if (!parts.length) {
@@ -279,7 +241,7 @@
         badge.className = `td-price ${cls}`.trim();
       }
 
-      if (value !== null && !row.classList.contains("td-blocked") && (!cheapest || value < cheapest.value)) {
+      if (value !== null && (!cheapest || value < cheapest.value)) {
         cheapest = { row, value };
       }
     }
@@ -321,7 +283,8 @@
     if (!snap || !row) return;
 
     const name = text(row.querySelector(SELECTORS.itemName));
-    const ninjaValue = Pricing.uniqueValue(name, snap);
+    const baseType = text(row.querySelector(SELECTORS.typeLine));
+    const ninjaValue = Pricing.uniqueValue(name, snap, baseType);
     const value = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
     const dev = Pricing.deviation(value, ninjaValue);
     const both = (v) => {
@@ -495,13 +458,10 @@
     }, 300);
 
     chrome.storage.onChanged.addListener(async (changes, area) => {
-      if (area !== "local" || !(changes.blacklist || changes.settings)) return;
+      if (area !== "local" || !changes.settings) return;
       await loadState();
-      document.querySelectorAll(SELECTORS.resultRow).forEach(applyBlacklist);
-      if (changes.settings) {
-        state.ninjaKey = ""; // re-evaluate after the toggle changes
-        loadNinja();
-      }
+      state.ninjaKey = ""; // re-evaluate after the toggle changes
+      loadNinja();
       queueHighlight();
     });
   }

@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.5] – 2026-12-20
+
+### Behoben
+- poe.ninja-Preise in PoE 2: Werte unter 1 Divine werden jetzt sinnvoll in Chaos umgerechnet (z. B. `≈ 5.8 c` statt `≈ 0.26 div`) statt blind in `div`
+- Unique-Preisabgleich über `.itemName:not(.typeLine)` und `Name + BaseType`, damit Uniques mit mehreren Basis-Varianten (z. B. *Blood Price* auf *Fierce Greathelm* vs. *Runemastered Fierce Greathelm*) zuverlässig erkannt und unterschieden werden
+- Schlägt das Laden der poe.ninja-Unique-Listen fehl, wird kein leerer Unique-Cache mehr eine Stunde lang festgehalten (erneuter Versuch nach 2 Minuten)
+
+### Entfernt
+- Seller-Blacklist (`✕`-Button auf der Trade-Seite und „Geblockte Spieler“ in den Einstellungen), da die Trade-Seite Spieler bereits direkt über „Ignore Player“ blockieren kann
+
 ## [0.6.4] – 2026-12-20
 
 ### Behoben

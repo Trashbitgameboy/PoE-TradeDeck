@@ -12,8 +12,7 @@
       { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
     folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
-    blacklist: [{ account: "PriceFixer99", note: "Preis-Fixer", createdAt: now - 2e8 }],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
 
   // Sample poe.ninja snapshots (made-up numbers, same shape as background/ninja.js builds).

@@ -7,12 +7,10 @@
   const DEFAULTS = {
     searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt }
     folders: [], // { name, asc: { game, id } | null } – folder icons; folders also exist implicitly via searches
-    blacklist: [], // { account, note, createdAt }
     settings: {
       liveNotifications: true,
       liveSound: true,
       soundVolume: 0.5,
-      blacklistMode: "hide", // "hide" | "dim"
       highlightMods: true,
       highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
@@ -59,17 +57,6 @@
       await update("searches", (list) => list.map((s) => (s.folder === from ? { ...s, folder: to } : s)));
       await update("folders", (list) => list.filter((f) => f.name !== from));
     },
-
-    // Seller blacklist (account names compared case-insensitively)
-    normalize: (name) => (name || "").trim().toLowerCase(),
-    addToBlacklist: (account, note = "") =>
-      update("blacklist", (list) =>
-        list.some((b) => TDStore.normalize(b.account) === TDStore.normalize(account))
-          ? list
-          : [{ account: account.trim(), note, createdAt: Date.now() }, ...list]
-      ),
-    removeFromBlacklist: (account) =>
-      update("blacklist", (list) => list.filter((b) => TDStore.normalize(b.account) !== TDStore.normalize(account))),
 
     // Backup
     async exportAll() {

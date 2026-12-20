@@ -6,7 +6,9 @@
  * chrome.storage.local and only refreshed after the TTL.
  */
 const NINJA = "https://poe.ninja";
+const SNAP_VERSION = 2;
 const TTL = { poe1: 15 * 60e3, poe2: 60 * 60e3 };
+const RETRY_TTL = 2 * 60e3;
 const UNIQUE_TYPES = {
   poe1: ["UniqueWeapon", "UniqueArmour", "UniqueAccessory", "UniqueFlask", "UniqueJewel"],
   poe2: ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueFlasks", "UniqueCharms", "UniqueJewels"]
@@ -83,14 +85,17 @@ async function buildSnapshot(game, league) {
       else if (primary === "divine" && line.divineValue) v = line.divineValue;
       else if (line.chaosValue && values.chaos) v = line.chaosValue * values.chaos;
       addUnique(uniques, line.name, v, line);
+      if (line.baseType) addUnique(uniques, `${line.name} ${line.baseType}`, v, line);
     }
   }
 
   return {
+    v: SNAP_VERSION,
     game,
     league,
     ninjaLeague: id,
     fetchedAt: Date.now(),
+    uniquesEmpty: uniques.size === 0,
     primary,
     secondary: core.secondary || null,
     values,
@@ -104,7 +109,8 @@ async function buildSnapshot(game, league) {
 async function getNinjaSnapshot(game, league) {
   const key = `ninja:${game}:${league.toLowerCase()}`;
   const cached = (await chrome.storage.local.get(key))[key];
-  if (cached && Date.now() - cached.fetchedAt < TTL[game]) return cached;
+  const ttl = cached?.uniquesEmpty ? RETRY_TTL : TTL[game];
+  if (cached && cached.v === SNAP_VERSION && Date.now() - cached.fetchedAt < ttl) return cached;
 
   if (!inflight.has(key)) {
     inflight.set(

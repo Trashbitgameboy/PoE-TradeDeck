@@ -83,35 +83,63 @@
     return v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "");
   }
 
+  function sortedUnits(snap) {
+    const units = [snap?.primary, snap?.secondary].filter((u, i, a) => u && a.indexOf(u) === i && snap.values?.[u] > 0);
+    return units.sort((a, b) => snap.values[b] - snap.values[a]); // biggest unit first
+  }
+
+  /** Smaller of primary/secondary (e.g. chaos in PoE 1 & PoE 2, or exalted when secondary is divine). */
+  function baseUnit(snap) {
+    const units = sortedUnits(snap);
+    return units[units.length - 1] || snap?.primary || null;
+  }
+
+  /** Format a value (in snap.primary units) in a specific currency id. */
+  function formatUnit(value, unit, snap) {
+    if (value === null || value === undefined || !snap || !unit || !snap.values?.[unit]) return "";
+    const amount = value / snap.values[unit];
+    const label = snap.labels?.[unit] || unit;
+    if (amount >= 10000) return `${(amount / 1000).toFixed(amount >= 100000 ? 0 : 1).replace(/\.0$/, "")}k ${label}`;
+    return `${round(amount)} ${label}`;
+  }
+
   /**
    * Shows a value (in primary units) in the bigger of primary/secondary when it
    * is worth at least one of those, otherwise in the smaller one.
-   * PoE 1: primary chaos, secondary divine -> "1.2 div" or "45 c".
-   * PoE 2: primary exalted, secondary divine -> "3.5 div" or "12 ex".
+   * PoE 1: chaos / divine -> "1.2 div" or "45 c".
+   * PoE 2: divine / chaos -> "3.5 div" or "5.8 c".
    */
   function formatPrimary(value, snap) {
     if (value === null || value === undefined || !snap) return "";
-    const units = [snap.primary, snap.secondary].filter((u) => u && snap.values[u] > 0);
-    units.sort((a, b) => snap.values[b] - snap.values[a]); // biggest unit first
+    const units = sortedUnits(snap);
     const unit = units.find((u) => value >= snap.values[u]) || units[units.length - 1];
-    return `${round(value / snap.values[unit])} ${snap.labels[unit] || unit}`;
+    return formatUnit(value, unit, snap);
   }
 
-  /** Value in the base currency (chaos for PoE 1, exalted for PoE 2), compact: "38 ex", "1.6k c". */
+  /** Value in the smaller base currency (e.g. chaos), compact: "5.8 c", "1.6k c". */
   function formatBase(value, snap) {
-    if (value === null || value === undefined || !snap) return "";
-    const label = snap.labels[snap.primary] || snap.primary;
-    if (value >= 10000) return `${(value / 1000).toFixed(value >= 100000 ? 0 : 1).replace(/\.0$/, "")}k ${label}`;
-    return `${round(value)} ${label}`;
+    return formatUnit(value, baseUnit(snap), snap);
   }
 
-  const uniqueValue = (name, snap) => {
-    const key = (name || "").toLowerCase().trim();
-    return key && snap?.uniques ? snap.uniques[key] ?? null : null;
+  const uniqueValue = (name, snap, baseType = "") => {
+    const n = (name || "").toLowerCase().trim();
+    const b = (baseType || "").toLowerCase().trim();
+    if (!n || !snap?.uniques) return null;
+    if (b && snap.uniques[`${n} ${b}`] !== undefined) return snap.uniques[`${n} ${b}`];
+    return snap.uniques[n] ?? null;
   };
 
   /** Relative difference listing vs. ninja: -0.12 = 12 % cheaper. */
   const deviation = (listing, ninja) => (listing && ninja ? (listing - ninja) / ninja : null);
 
-  globalThis.TDPricing = { parsePrice, resolveCurrency, toPrimary, formatPrimary, formatBase, uniqueValue, deviation };
+  globalThis.TDPricing = {
+    parsePrice,
+    resolveCurrency,
+    toPrimary,
+    baseUnit,
+    formatPrimary,
+    formatBase,
+    uniqueValue,
+    deviation
+  };
 })();

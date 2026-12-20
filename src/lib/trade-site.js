@@ -9,7 +9,7 @@
     resultContainer: ".resultset, .results",
     sellerLink: "a[href*='/account/view-profile/']",
     sellerFallback: ".profile-link, .character-name, [class*='seller']",
-    itemName: ".itemName, .itemHeader .itemName",
+    itemName: ".itemName:not(.typeLine), .itemHeader .itemName:not(.typeLine), .itemName",
     typeLine: ".typeLine, .itemHeader .typeLine",
     price: "[data-field='price'], .price",
     // Mod lines inside a result item.
