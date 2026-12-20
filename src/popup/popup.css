@@ -325,6 +325,10 @@ button:hover,
   font-size: 14px;
 }
 
+.hint a {
+  color: inherit;
+}
+
 .small {
   font-size: 12px;
 }

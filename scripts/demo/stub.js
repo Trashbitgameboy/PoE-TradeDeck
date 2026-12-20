@@ -15,7 +15,28 @@
       { id: "w1", text: "@ExileGuy Hi, I would like to buy your Headhunter Leather Belt listed for 210 divine in Settlers", seller: "ExileGuy", item: "Headhunter Leather Belt", price: "210 × divine", game: "poe1", createdAt: now - 72e5 }
     ],
     blacklist: [{ account: "PriceFixer99", note: "Preis-Fixer", createdAt: now - 2e8 }],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200, highlightMods: true, highlightTerms: ["Strength"], skin: "classic" }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, skin: "classic" }
+  };
+
+  // Sample poe.ninja snapshots (made-up numbers, same shape as background/ninja.js builds).
+  const NINJA_SAMPLE = {
+    poe1: {
+      game: "poe1", league: "Settlers", fetchedAt: now, primary: "chaos", secondary: "divine",
+      values: { chaos: 1, divine: 780, exalted: 12 },
+      labels: { chaos: "c", divine: "div", exalted: "ex" },
+      aliases: { "chaos orb": "chaos", "divine orb": "divine" },
+      uniques: {
+        headhunter: 190 * 780, mageblood: 170 * 780, "aegis aurora": 8 * 780,
+        "kaom's heart": 3.5 * 780, "the taming": 50, "ashes of the stars": 20 * 780
+      }
+    },
+    poe2: {
+      game: "poe2", league: "Standard", fetchedAt: now, primary: "exalted", secondary: "divine",
+      values: { exalted: 1, divine: 22, chaos: 1.9 },
+      labels: { exalted: "ex", divine: "div", chaos: "c" },
+      aliases: { "exalted orb": "exalted", "divine orb": "divine" },
+      uniques: { "atziri's disdain": 3.2 * 22, "kaom's heart": 2 * 22, "the taming": 30, "ashes of the stars": 6 * 22 }
+    }
   };
 
   const listeners = [];
@@ -52,7 +73,13 @@
       onChanged: { addListener: (fn) => listeners.push(fn) }
     },
     runtime: {
-      sendMessage: async (msg) => demo._onNotify(msg),
+      sendMessage: async (msg) => {
+        if (msg?.type === "ninja-snapshot") {
+          await new Promise((r) => setTimeout(r, 300)); // feels like a request
+          return { ok: true, snapshot: NINJA_SAMPLE[msg.game] };
+        }
+        return demo._onNotify(msg);
+      },
       getURL: (p) => p,
       onMessage: { addListener: (fn) => messageListeners.push(fn) }
     },

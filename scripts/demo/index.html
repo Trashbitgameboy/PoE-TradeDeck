@@ -41,7 +41,7 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
     <button id="v-popup" aria-pressed="false">Popup</button>
   </div>
 </header>
-<p class="guide" style="margin:0">Probier: Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
+<p class="guide" style="margin:0">Probier: Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote und Ninja-Preise sind Beispieldaten.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
@@ -90,6 +90,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .mods{margin-top:6px;color:var(--magic);font-size:15px}
 .mods .td-mod-count{margin:2px auto 4px}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.right .td-price{margin-top:-4px}
 .price{color:var(--bright);font:500 16px var(--sc)}
 .price small{color:var(--muted);font-size:13px}
 .profile-link{font-size:14px;color:var(--muted)}
@@ -149,6 +150,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 
 <script src="lib/storage.js"></script>
 <script src="lib/trade-site.js"></script>
+<script src="lib/pricing.js"></script>
 <script>
 {
   // Make the extension believe it runs on the trade site.
@@ -171,12 +173,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
       ["Mageblood", "Heavy Belt", ["+30 to Dexterity", "Magic Utility Flasks are always active"], "155 × divine", "PriceFixer99", "u"],
       ["Doom Grip", "Titan Gauntlets", ["+91 to maximum Life", "+42% to Fire Resistance", "+18% to Cold Resistance"], "45 × chaos", "Krangle_Sells", "r"],
       ["Aegis Aurora", "Champion Kite Shield", ["+4% to Fire Resistance", "+120% increased Armour and Energy Shield"], "9 × divine", "DivineDrip", "u"],
-      ["Storm Loop", "Two-Stone Ring", ["+38% to Lightning Resistance", "+67 to maximum Life", "+31% to Fire Resistance"], "30 × chaos", "MapDevice_Mike", "r"]
+      ["Storm Loop", "Two-Stone Ring", ["+38% to Lightning Resistance", "+67 to maximum Life", "+31% to Fire Resistance"], "3 × exalted", "MapDevice_Mike", "r"]
     ],
     poe2: [
       ["Death Song", "Gemini Bow", ["Bow Attacks fire 3 additional Arrows", "18% increased Attack Speed", "Adds 12 to 24 Physical Damage"], "12 × exalted", "Wraeclast_Wren", "r"],
       ["Atziri's Disdain", "Gold Circlet", ["+(10–15)% to Chaos Resistance", "+55 to maximum Life"], "4 × divine", "PriceFixer99", "u"],
-      ["Grim Bane", "Expert Shortbow", ["+3 to Level of all Projectile Skills", "12% increased Attack Speed", "+80 to maximum Life"], "60 × exalted", "TwoToneTom", "r"]
+      ["Grim Bane", "Expert Shortbow", ["+3 to Level of all Projectile Skills", "12% increased Attack Speed", "+80 to maximum Life"], "60 × exalted", "TwoToneTom", "r"],
+      ["Atziri's Disdain", "Gold Circlet", ["+(10–15)% to Chaos Resistance", "+48 to maximum Life"], "2 × divine", "BargainBetty", "u"]
     ],
     live: [
       ["Kaom's Heart", "Glorious Plate", ["+500 to maximum Life", "+25% to Fire Resistance"], "4 × divine", "FlipMaster"],

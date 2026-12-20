@@ -25,6 +25,7 @@
 | ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder im Popup speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. Die Suchen lassen sich in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
 | 💬 | **Whisper-Verlauf** | Jede kopierte Whisper-Nachricht wird mit Item, Preis und Seller gespeichert. Später durchsuchbar und mit einem Klick erneut kopierbar. |
 | ◆ | **Gesuchte Mods hervorheben** | Mods, die zu den Stat-Filtern deiner Suche passen, leuchten in den Ergebnissen. Jedes Angebot zeigt dazu an, wie viele der gesuchten Mods es hat, z. B. „✓ 2/3“. Eigene Begriffe aus den Einstellungen werden immer in Blau markiert. |
+| 💰 | **poe.ninja-Preise** | Alle Angebote werden in eine Währung umgerechnet, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis daneben, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. Exotische Währungen bekommen zusätzlich einen umgerechneten Wert, z. B. „≈ 36 c“. |
 | ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
@@ -100,8 +101,10 @@ In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch**, *
 
 ## Datenschutz
 
-TradeDeck speichert alles ausschließlich lokal in deinem Browser (`chrome.storage.local`).
-Es werden keine Daten gesendet und keine zusätzlichen Anfragen an die Trade-API gestellt. Die Erweiterung liest nur die Seite, die du ohnehin geöffnet hast, und belastet deshalb auch keine Rate-Limits.
+TradeDeck speichert deine Daten wie Suchen, Whisper, Blacklist und Einstellungen ausschließlich lokal in deinem Browser (`chrome.storage.local`).
+Auf der Trade-Seite liest die Erweiterung nur, was ohnehin angezeigt wird. Sie stellt keine zusätzlichen Anfragen an die Trade-API und belastet daher keine Rate-Limits.
+
+Die einzige externe Anfrage geht an die [öffentliche Economy-API von poe.ninja](https://poe.ninja/docs/api), um Preise abzurufen. Dabei werden nur Spiel und Liga übertragen. Die Antworten werden zwischengespeichert: bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde. Das entspricht dem Aktualisierungstakt von poe.ninja. Die Preisfunktion lässt sich in den Einstellungen abschalten.
 
 ## Rechtliches
 

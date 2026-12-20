@@ -16,12 +16,16 @@
     getSearchName
   } = globalThis.TDSite;
   const Store = globalThis.TDStore;
+  const Pricing = globalThis.TDPricing;
 
   const state = {
     blacklist: new Set(),
     settings: Store.DEFAULTS.settings,
     seenRows: new Set(),
     lastRow: null, // row whose whisper button was clicked most recently
+    ninja: null, // poe.ninja snapshot for the current game + league
+    ninjaKey: "",
+    ninjaError: "",
     liveArmedFor: null // canonical URL of the live search whose first batch is done
   };
 
@@ -155,6 +159,104 @@
     badge.classList.toggle("td-mod-count--none", matched.size === 0);
   }
 
+  // ---------- poe.ninja prices & cheapest listing ----------
+  async function loadNinja() {
+    const page = info();
+    const key = page ? `${page.game}:${page.league}` : "";
+    if (!state.settings.ninjaPrices || !page || key === state.ninjaKey) return;
+    state.ninjaKey = key;
+    state.ninja = null;
+    state.ninjaError = "";
+    try {
+      const res = await chrome.runtime.sendMessage({ type: "ninja-snapshot", game: page.game, league: page.league });
+      if (state.ninjaKey !== key) return; // search changed meanwhile
+      if (res?.ok) state.ninja = res.snapshot;
+      else state.ninjaError = res?.error || "poe.ninja nicht erreichbar";
+    } catch (err) {
+      state.ninjaError = String(err.message || err);
+    }
+    queueHighlight();
+  }
+
+  function priceBadge(row) {
+    let badge = row.querySelector(".td-price");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "td-price";
+      const priceEl = row.querySelector(SELECTORS.price);
+      if (priceEl) priceEl.after(badge);
+      else row.appendChild(badge);
+    }
+    return badge;
+  }
+
+  function priceAll(rows) {
+    const snap = state.ninja;
+    const on = state.settings.ninjaPrices && snap;
+    let cheapest = null;
+
+    for (const row of rows) {
+      const old = row.querySelector(".td-price");
+      if (!on) {
+        old?.remove();
+        row.classList.remove("td-cheapest");
+        continue;
+      }
+      const price = Pricing.parsePrice(getPrice(row));
+      const value = Pricing.toPrimary(price, snap);
+      row.dataset.tdValue = value ?? "";
+
+      const parts = [];
+      const listedIn = price && Pricing.resolveCurrency(price.currency, snap);
+      // Converted value only for "odd" currencies (e.g. exalted in PoE 1, chaos in PoE 2).
+      if (value !== null && listedIn !== snap.primary && listedIn !== snap.secondary) {
+        parts.push(`≈ ${Pricing.formatPrimary(value, snap)}`);
+      }
+
+      const name = text(row.querySelector(SELECTORS.itemName));
+      const ninjaValue = Pricing.uniqueValue(name, snap);
+      let cls = "";
+      if (ninjaValue !== null) {
+        const dev = Pricing.deviation(value, ninjaValue);
+        let devText = "";
+        if (dev !== null) {
+          const pct = Math.round(dev * 100);
+          devText = ` · ${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
+          cls = dev <= -0.1 ? "td-price--good" : dev >= 0.25 ? "td-price--bad" : "td-price--fair";
+        }
+        parts.push(`Ninja ${Pricing.formatPrimary(ninjaValue, snap)}${devText}`);
+      }
+
+      if (!parts.length) {
+        old?.remove();
+      } else {
+        const badge = priceBadge(row);
+        setText(badge, parts.join("  ·  "));
+        badge.className = `td-price ${cls}`.trim();
+      }
+
+      if (value !== null && !row.classList.contains("td-blocked") && (!cheapest || value < cheapest.value)) {
+        cheapest = { row, value };
+      }
+    }
+
+    for (const row of rows) {
+      const isCheapest = cheapest?.row === row && rows.length > 1;
+      row.classList.toggle("td-cheapest", isCheapest);
+      let tag = row.querySelector(".td-cheapest-tag");
+      if (isCheapest && !tag) {
+        tag = document.createElement("div");
+        tag.className = "td-cheapest-tag";
+        tag.textContent = "◆ Günstigstes Angebot";
+        row.prepend(tag);
+      } else if (!isCheapest) {
+        tag?.remove();
+      }
+    }
+  }
+
+  const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+
   let highlightQueued = false;
   function queueHighlight() {
     if (highlightQueued) return;
@@ -163,7 +265,9 @@
       highlightQueued = false;
       const searched = getSearchedStats();
       const terms = (state.settings.highlightTerms || []).map((t) => t.trim().toLowerCase()).filter(Boolean);
-      document.querySelectorAll(SELECTORS.resultRow).forEach((row) => highlightRow(row, searched, terms));
+      const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
+      rows.forEach((row) => highlightRow(row, searched, terms));
+      priceAll(rows);
     });
   }
 
@@ -294,6 +398,7 @@
     arm();
 
     queueHighlight();
+    loadNinja();
     new MutationObserver(() => {
       scanRows();
       ensureSaveButton();
@@ -307,6 +412,7 @@
       if (current !== lastSearch) {
         lastSearch = current;
         arm();
+        loadNinja();
       }
     }, 300);
 
@@ -314,6 +420,10 @@
       if (area !== "local" || !(changes.blacklist || changes.settings)) return;
       await loadState();
       document.querySelectorAll(SELECTORS.resultRow).forEach(applyBlacklist);
+      if (changes.settings) {
+        state.ninjaKey = ""; // re-evaluate after the toggle changes
+        loadNinja();
+      }
       queueHighlight();
     });
   }

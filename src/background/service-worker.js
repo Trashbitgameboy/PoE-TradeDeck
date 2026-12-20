@@ -1,7 +1,16 @@
 /* PoE TradeDeck – service worker: live-search notifications. */
-importScripts("../lib/storage.js");
+importScripts("../lib/storage.js", "ninja.js");
 
 const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
+
+// poe.ninja snapshots for the content script (cached, see ninja.js).
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type !== "ninja-snapshot") return;
+  getNinjaSnapshot(msg.game, msg.league)
+    .then((snapshot) => sendResponse({ ok: true, snapshot }))
+    .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+  return true; // async response
+});
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.type !== "live-hit") return;

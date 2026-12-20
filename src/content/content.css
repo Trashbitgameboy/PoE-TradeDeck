@@ -219,3 +219,38 @@
   color: #fff1d6;
   text-shadow: 0 1px 1px #000;
 }
+
+/* ---------- poe.ninja prices ---------- */
+.td-price {
+  margin-top: 3px;
+  color: #a38d6d;
+  font: 13px/1.25 "Fontin", "TD Sans", Georgia, serif;
+  white-space: nowrap;
+}
+
+.td-price--good {
+  color: #6fd16f;
+}
+
+.td-price--fair {
+  color: #d9c19a;
+}
+
+.td-price--bad {
+  color: #e0705a;
+}
+
+.td-cheapest {
+  box-shadow: inset 3px 0 0 #e2b65c;
+}
+
+.td-cheapest-tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: -4px 0 2px;
+  padding: 2px 8px 1px;
+  border: 1px solid #b8913f;
+  background: #2b2010;
+  color: #ffe3a3;
+  font: 13px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+}

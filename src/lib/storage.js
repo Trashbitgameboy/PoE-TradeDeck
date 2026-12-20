@@ -16,6 +16,7 @@
       maxWhispers: 200,
       highlightMods: true,
       highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
+      ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       skin: "classic"
     }
   };
@@ -73,7 +74,8 @@
 
     // Backup
     async exportAll() {
-      const data = await chrome.storage.local.get(null);
+      // Only user data – cached poe.ninja snapshots are left out.
+      const data = await chrome.storage.local.get(Object.keys(DEFAULTS));
       return { app: "poe-tradedeck", version: 1, exportedAt: new Date().toISOString(), data };
     },
     async importAll(json) {

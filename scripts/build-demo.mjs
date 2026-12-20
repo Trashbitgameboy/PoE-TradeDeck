@@ -24,6 +24,15 @@ const index = readFileSync(join(root, "scripts", "demo", "index.html"), "utf8").
   '<script src="stub.js"></script>',
   `<script>window.DEMO_VERSION=${JSON.stringify(version)};</script>\n<script src="stub.js"></script>`
 );
+// Every content script of the manifest must be loaded by the demo page too.
+const manifest = JSON.parse(readFileSync(join(root, "src", "manifest.json"), "utf8"));
+const missing = manifest.content_scripts
+  .flatMap((c) => c.js || [])
+  .filter((js) => !index.includes(`src="${js}"`));
+if (missing.length) {
+  console.error(`✗ scripts/demo/index.html lädt nicht: ${missing.join(", ")}`);
+  process.exit(1);
+}
 writeFileSync(join(out, "index.html"), index);
 
 // The popup runs in an iframe and shares the parent's fake chrome object.

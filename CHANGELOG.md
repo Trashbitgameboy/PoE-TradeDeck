@@ -5,6 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- poe.ninja-Preise: Angebote werden in eine Währung umgerechnet und das günstigste markiert. Uniques zeigen den Ninja-Preis mit Abweichung in Prozent. Die Daten werden zwischengespeichert, bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde
 - Gesuchte Mods hervorheben: Die Stat-Filter der aktuellen Suche werden in den Ergebnissen markiert, dazu zeigt jedes Angebot eine Anzeige wie „✓ 2/3 gesuchte Mods“
 - Eigene Highlight-Begriffe in den Einstellungen; diese Mods werden immer markiert, in Blau
 - Der Name in der Suchleiste der Trade-Seite wird automatisch als Name für gespeicherte Suchen vorgeschlagen, sowohl beim Button auf der Seite als auch im Popup

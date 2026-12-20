@@ -23,7 +23,7 @@
     "service_worker": "background/service-worker.js"
   },
   "permissions": ["storage", "notifications"],
-  "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
+  "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*"],
   "content_scripts": [
     {
       "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
@@ -33,7 +33,7 @@
     },
     {
       "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
-      "js": ["lib/storage.js", "lib/trade-site.js", "content/content.js"],
+      "js": ["lib/storage.js", "lib/trade-site.js", "lib/pricing.js", "content/content.js"],
       "css": ["content/content.css"],
       "run_at": "document_idle"
     }
