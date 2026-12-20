@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PoE TradeDeck",
   "short_name": "TradeDeck",
-  "version": "0.6.21",
+  "version": "0.6.22",
   "description": "Toolkit für die Path of Exile 1 & 2 Trade-Seite: gespeicherte Suchen, poe.ninja-Preise, Mod-Highlighting und Live-Search-Alarme.",
   "minimum_chrome_version": "111",
   "icons": {
@@ -36,7 +36,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["sounds/*.mp3", "icons/logo.png"],
+      "resources": ["sounds/*.mp3", "icons/logo.png", "popup/popup.html"],
       "matches": ["https://*.pathofexile.com/*", "https://*.pathofexile2.com/*"]
     }
   ]

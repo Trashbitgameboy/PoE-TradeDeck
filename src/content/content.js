@@ -532,6 +532,20 @@
   // "★ Aktuelle Suche speichern" in the side panel pre-fills the name from the search bar.
   // "Hideout" in the Live Tracker clicks the listing's "Travel to Hideout" (or Direct Whisper) button.
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg?.type === "dock-open") {
+      if (msg.position) {
+        state.settings.panelPosition = msg.position;
+        document.documentElement.dataset.tdDock = msg.position;
+      }
+      setDockOpen(true);
+      sendResponse({ ok: true });
+      return;
+    }
+    if (msg?.type === "dock-close") {
+      setDockOpen(false);
+      sendResponse({ ok: true });
+      return;
+    }
     if (msg?.type === "get-search-name") {
       sendResponse({ name: getSearchName(), priceLimit: getSearchPriceFilter() });
       return;
@@ -556,7 +570,48 @@
     }
   });
 
-  // ---------- floating side-panel logo handle ----------
+  // ---------- floating side-panel logo handle & in-page dock (left / bottom) ----------
+  let dockOpen = false;
+  let extOrigin = "";
+  try {
+    extOrigin = new URL(chrome.runtime.getURL("")).origin;
+  } catch {
+    extOrigin = "";
+  }
+  const isInPageDock = (pos = state.settings.panelPosition) => pos === "left" || pos === "bottom";
+
+  function ensureDockFrame() {
+    let wrap = document.getElementById("td-dock-frame");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "td-dock-frame";
+      wrap.hidden = true;
+      const iframe = document.createElement("iframe");
+      iframe.id = "td-dock-iframe";
+      iframe.title = "PoE TradeDeck";
+      iframe.setAttribute("allowtransparency", "true");
+      iframe.allow = "autoplay";
+      iframe.src = chrome.runtime.getURL("popup/popup.html?view=dock");
+      wrap.append(iframe);
+      document.body.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  function setDockOpen(open) {
+    const next = Boolean(open) && isInPageDock();
+    dockOpen = next;
+    const wrap = next ? ensureDockFrame() : document.getElementById("td-dock-frame");
+    if (wrap) wrap.hidden = !next;
+    if (next) document.documentElement.dataset.tdDockOpen = "1";
+    else delete document.documentElement.dataset.tdDockOpen;
+  }
+
+  window.addEventListener("message", (e) => {
+    if (extOrigin && e.origin !== extOrigin) return;
+    if (e.data?.type === "td-dock-close") setDockOpen(false);
+  });
+
   function ensureDockHandle() {
     if (document.getElementById("td-dock-toggle")) return;
     const btn = document.createElement("button");
@@ -571,11 +626,16 @@
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      const pos = state.settings.panelPosition || "right";
+      if (isInPageDock(pos)) {
+        setDockOpen(!dockOpen);
+        return;
+      }
       try {
         chrome.runtime
           .sendMessage({
             type: "open-side-panel",
-            panelPosition: state.settings.panelPosition || "right"
+            panelPosition: pos
           })
           ?.catch?.(() => {});
       } catch {
@@ -660,6 +720,7 @@
     chrome.storage.onChanged.addListener(async (changes, area) => {
       if (area !== "local" || !changes.settings) return;
       await loadState();
+      if (!isInPageDock(state.settings.panelPosition)) setDockOpen(false);
       state.ninjaKey = ""; // re-evaluate after the toggle changes
       loadNinja();
       queueHighlight();

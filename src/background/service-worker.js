@@ -198,25 +198,27 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const windowId = sender.tab?.windowId ?? null;
 
     // Toggle off: if TradeDeck is already open on this tab (or as detached window), collapse it.
-    const openPanel = findOpenSidePanel(tabId, windowId);
-    if (openPanel) {
-      try {
-        openPanel.port.postMessage({ type: "close-panel" });
-      } catch {
-        openPanels.delete(openPanel);
+    if (!msg.forceOpen) {
+      const openPanel = findOpenSidePanel(tabId, windowId);
+      if (openPanel) {
+        try {
+          openPanel.port.postMessage({ type: "close-panel" });
+        } catch {
+          openPanels.delete(openPanel);
+        }
+        if (globalThis.browser?.sidebarAction?.close) {
+          globalThis.browser.sidebarAction.close().catch?.(() => {});
+        }
+        sendResponse({ ok: true, action: "closed", mode: "sidePanel" });
+        return true;
       }
-      if (globalThis.browser?.sidebarAction?.close) {
-        globalThis.browser.sidebarAction.close().catch?.(() => {});
+      const hasOpenWindow = detachedWinId !== null || [...openPanels].some((p) => p.view === "window");
+      if (hasOpenWindow) {
+        closeDetachedWindow()
+          .then(() => sendResponse({ ok: true, action: "closed", mode: "window" }))
+          .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+        return true;
       }
-      sendResponse({ ok: true, action: "closed", mode: "sidePanel" });
-      return true;
-    }
-    const hasOpenWindow = detachedWinId !== null || [...openPanels].some((p) => p.view === "window");
-    if (hasOpenWindow) {
-      closeDetachedWindow()
-        .then(() => sendResponse({ ok: true, action: "closed", mode: "window" }))
-        .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
-      return true;
     }
 
     if (pos === "window") {

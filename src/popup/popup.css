@@ -2602,6 +2602,16 @@ body[data-skin="classic"] {
   backdrop-filter: blur(4px);
 }
 
+/* In-page dock (Links / Unten): real live transparency right over the PoE trade website */
+html:has(body.is-dock[data-skin="classic"]) {
+  background: transparent;
+}
+body.is-dock[data-skin="classic"] {
+  background-color: transparent;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72));
+  backdrop-filter: blur(4px);
+}
+
 /* header: dark translucent strip with the gold title, like the site's main navigation */
 [data-skin="classic"] .top {
   background: linear-gradient(rgba(23, 19, 11, 0.8), rgba(11, 9, 5, 0.74));

@@ -849,16 +849,43 @@ const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [ke
 $("#set-dock").addEventListener("change", async (e) => {
   const pos = e.target.value;
   applyDock(pos);
+  // Trigger native side panel synchronously before any await so Chrome keeps the user gesture.
+  if (pos === "right" && (IS_DOCK || IS_WINDOW)) {
+    chrome.runtime
+      .sendMessage({ type: "open-side-panel", panelPosition: "right", forceOpen: true })
+      ?.catch?.(() => {});
+  }
   await saveSetting("panelPosition", pos);
-  if (pos === "window") {
-    chrome.runtime.sendMessage({ type: "detach-panel" }).catch?.(() => {});
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+  if (pos === "left" || pos === "bottom") {
+    if (tab?.id !== undefined) {
+      chrome.tabs.sendMessage(tab.id, { type: "dock-open", position: pos }).catch?.(() => {});
+    }
+    if (!IS_DOCK) closeThisPanel();
+  } else if (pos === "right") {
+    if (tab?.id !== undefined) {
+      chrome.tabs.sendMessage(tab.id, { type: "dock-close" }).catch?.(() => {});
+    }
+    if (IS_DOCK || IS_WINDOW) closeThisPanel();
+  } else if (pos === "window") {
+    if (tab?.id !== undefined) {
+      chrome.tabs.sendMessage(tab.id, { type: "dock-close" }).catch?.(() => {});
+    }
+    chrome.runtime.sendMessage({ type: "detach-panel" })?.catch?.(() => {});
+    if (!IS_WINDOW) closeThisPanel();
   }
 });
 $("#detach-panel").addEventListener("click", async () => {
   applyDock("window");
   await saveSetting("panelPosition", "window");
   $("#set-dock").value = "window";
-  chrome.runtime.sendMessage({ type: "detach-panel" }).catch?.(() => {});
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id !== undefined) {
+    chrome.tabs.sendMessage(tab.id, { type: "dock-close" }).catch?.(() => {});
+  }
+  chrome.runtime.sendMessage({ type: "detach-panel" })?.catch?.(() => {});
+  if (!IS_WINDOW) closeThisPanel();
 });
 $("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
 $("#set-ninja").addEventListener("change", (e) => saveSetting("ninjaPrices", e.target.checked));
@@ -1069,9 +1096,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
 const VIEW_MODE = new URLSearchParams(location.search).get("view") || "panel";
 const IS_PANEL = VIEW_MODE !== "popup";
 const IS_WINDOW = VIEW_MODE === "window";
+const IS_DOCK = VIEW_MODE === "dock";
 document.body.classList.toggle("is-panel", IS_PANEL);
+document.body.classList.toggle("is-dock", IS_DOCK);
 const closeThisPanel = () => {
   if (typeof chrome !== "undefined" && chrome._collapsePanel) chrome._collapsePanel();
+  else if (IS_DOCK) window.parent.postMessage({ type: "td-dock-close" }, "*");
   else window.close();
 };
 $("#panel-collapse")?.addEventListener("click", closeThisPanel);
@@ -1087,7 +1117,7 @@ function announcePanelState() {
   try {
     panelPort.postMessage({
       type: "panel-state",
-      view: IS_WINDOW ? "window" : "panel",
+      view: IS_WINDOW ? "window" : IS_DOCK ? "dock" : "panel",
       tabId: panelTabId,
       windowId: panelWindowId,
       visible: document.visibilityState !== "hidden"
@@ -1370,6 +1400,7 @@ function applyTradeBackground(url) {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.update) renderUpdate();
   if (area === "local" && changes.tradeBgUrl) applyTradeBackground(changes.tradeBgUrl.newValue);
+  if (area === "local" && changes.settings) renderSettings();
 });
 
 // ---------- boot ----------

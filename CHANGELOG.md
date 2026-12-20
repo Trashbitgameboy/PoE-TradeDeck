@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.22] – 2026-12-20
+
+### Behoben / Hinzugefügt
+- **Seitenleiste wirklich nach Links & Unten verschieben:** Da Chrome das native SidePanel nicht per Erweiterung nach links oder unten bewegen kann, dockt TradeDeck bei Auswahl von **Links** oder **Unten** jetzt als echtes In-Page-Dock direkt am linken bzw. unteren Rand der Trade-Seite an (inkl. sofortigem Umschalten aus den Einstellungen, Ein-/Ausklappen über den Logo-Button und echter Live-Transparenz im klassischen Skin)
+
 ## [0.6.21] – 2026-12-20
 
 ### Behoben
