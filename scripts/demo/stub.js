@@ -179,7 +179,7 @@
           return { ok: true };
         }
         if (msg?.type === "open-side-panel") {
-          document.body.classList.remove("panel-collapsed");
+          document.body.classList.toggle("panel-collapsed");
           if (msg.panelPosition) document.body.dataset.dock = msg.panelPosition;
           return { ok: true };
         }

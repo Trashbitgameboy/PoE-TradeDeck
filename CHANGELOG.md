@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.19] – 2026-12-20
+
+### Hinzugefügt
+- **Seitenleiste per Logo-Button ein- und ausklappen:** Ein Klick auf das TradeDeck-Logo am Bildschirmrand (`#td-dock-toggle`) klappt eine bereits ausgefahrene Seitenleiste (oder das losgelöste Fenster) jetzt auch wieder ein
+
 ## [0.6.18] – 2026-12-20
 
 ### Behoben

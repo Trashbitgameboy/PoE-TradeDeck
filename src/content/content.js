@@ -550,8 +550,8 @@
     const btn = document.createElement("button");
     btn.id = "td-dock-toggle";
     btn.type = "button";
-    btn.title = "PoE TradeDeck öffnen";
-    btn.setAttribute("aria-label", "PoE TradeDeck Seitenleiste öffnen");
+    btn.title = "PoE TradeDeck ein-/ausklappen";
+    btn.setAttribute("aria-label", "PoE TradeDeck Seitenleiste ein- oder ausklappen");
     const img = document.createElement("img");
     img.src = chrome.runtime.getURL("icons/logo.png");
     img.alt = "TradeDeck";

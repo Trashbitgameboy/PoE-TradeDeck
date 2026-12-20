@@ -1055,15 +1055,72 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 // ---------- active tab (side panel follows the tab; popup fallback reads it once) ----------
-const IS_PANEL = new URLSearchParams(location.search).get("view") !== "popup";
+const VIEW_MODE = new URLSearchParams(location.search).get("view") || "panel";
+const IS_PANEL = VIEW_MODE !== "popup";
+const IS_WINDOW = VIEW_MODE === "window";
 document.body.classList.toggle("is-panel", IS_PANEL);
-$("#panel-collapse")?.addEventListener("click", () => {
+const closeThisPanel = () => {
   if (typeof chrome !== "undefined" && chrome._collapsePanel) chrome._collapsePanel();
   else window.close();
-});
+};
+$("#panel-collapse")?.addEventListener("click", closeThisPanel);
+
+// Keep a live port to the service worker while the side panel / detached window is open,
+// so clicking the floating logo button (#td-dock-toggle) toggles it closed again.
+let panelPort = null;
+let panelTabId = null;
+let panelWindowId = null;
+
+function announcePanelState() {
+  if (!panelPort) return;
+  try {
+    panelPort.postMessage({
+      type: "panel-state",
+      view: IS_WINDOW ? "window" : "panel",
+      tabId: panelTabId,
+      windowId: panelWindowId,
+      visible: document.visibilityState !== "hidden"
+    });
+  } catch {
+    /* port disconnected */
+  }
+}
+
+function connectPanelPort() {
+  if (!IS_PANEL || panelPort || !chrome.runtime?.connect) return;
+  try {
+    panelPort = chrome.runtime.connect({ name: "td-panel" });
+  } catch {
+    return;
+  }
+  panelPort.onMessage.addListener((msg) => {
+    if (msg?.type === "close-panel") closeThisPanel();
+  });
+  panelPort.onDisconnect.addListener(() => {
+    panelPort = null;
+    // Reconnect automatically if the service worker restarted while this panel stayed open.
+    setTimeout(() => {
+      if (document.visibilityState !== "hidden" || IS_WINDOW) connectPanelPort();
+    }, 250);
+  });
+  announcePanelState();
+}
+
+if (IS_PANEL) {
+  connectPanelPort();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden" && !panelPort) connectPanelPort();
+    else announcePanelState();
+  });
+}
 
 async function refreshActivePage() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id !== undefined) {
+    panelTabId = tab.id;
+    panelWindowId = tab.windowId ?? panelWindowId;
+    announcePanelState();
+  }
   activePage = tab?.url ? parseUrl(tab.url) : null;
 
   const badge = $("#page-badge");

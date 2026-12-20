@@ -14,6 +14,63 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 let detachedWinId = null;
 let cachedPanelPosition = "right";
+const openPanels = new Set();
+
+chrome.runtime.onConnect?.addListener((port) => {
+  if (port.name !== "td-panel") return;
+  const entry = { port, view: "panel", tabId: null, windowId: null, visible: true };
+  openPanels.add(entry);
+  port.onMessage.addListener((msg) => {
+    if (msg?.type !== "panel-state") return;
+    if (msg.view) entry.view = msg.view;
+    if (msg.tabId !== undefined) entry.tabId = msg.tabId;
+    if (msg.windowId !== undefined) entry.windowId = msg.windowId;
+    if (typeof msg.visible === "boolean") entry.visible = msg.visible;
+  });
+  port.onDisconnect.addListener(() => {
+    openPanels.delete(entry);
+  });
+});
+
+chrome.windows?.onRemoved?.addListener((winId) => {
+  if (winId === detachedWinId) detachedWinId = null;
+});
+
+async function closeDetachedWindow() {
+  let closed = false;
+  for (const p of [...openPanels]) {
+    if (p.view === "window") {
+      try {
+        p.port.postMessage({ type: "close-panel" });
+        closed = true;
+      } catch {
+        openPanels.delete(p);
+      }
+    }
+  }
+  if (detachedWinId !== null) {
+    const id = detachedWinId;
+    detachedWinId = null;
+    try {
+      await chrome.windows.remove(id);
+      closed = true;
+    } catch {
+      /* already closed */
+    }
+  }
+  return closed;
+}
+
+function findOpenSidePanel(tabId, windowId) {
+  return [...openPanels].find(
+    (p) =>
+      p.view === "panel" &&
+      p.visible !== false &&
+      (p.tabId === tabId ||
+        (p.tabId === null && p.windowId === windowId) ||
+        (p.tabId === null && p.windowId === null))
+  );
+}
 
 TDStore.get("settings")
   .then((s) => {
@@ -126,23 +183,47 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg?.type === "open-side-panel") {
     const pos = msg.panelPosition || cachedPanelPosition;
-    if (pos === "window") {
-      openDetachedWindow()
-        .then(() => sendResponse({ ok: true, mode: "window" }))
+    const tabId = sender.tab?.id;
+    const windowId = sender.tab?.windowId ?? null;
+
+    // Toggle off: if TradeDeck is already open on this tab (or as detached window), collapse it.
+    const openPanel = findOpenSidePanel(tabId, windowId);
+    if (openPanel) {
+      try {
+        openPanel.port.postMessage({ type: "close-panel" });
+      } catch {
+        openPanels.delete(openPanel);
+      }
+      if (globalThis.browser?.sidebarAction?.close) {
+        globalThis.browser.sidebarAction.close().catch?.(() => {});
+      }
+      sendResponse({ ok: true, action: "closed", mode: "sidePanel" });
+      return true;
+    }
+    const hasOpenWindow = detachedWinId !== null || [...openPanels].some((p) => p.view === "window");
+    if (hasOpenWindow) {
+      closeDetachedWindow()
+        .then(() => sendResponse({ ok: true, action: "closed", mode: "window" }))
         .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
       return true;
     }
-    const tabId = sender.tab?.id;
+
+    if (pos === "window") {
+      openDetachedWindow()
+        .then(() => sendResponse({ ok: true, action: "opened", mode: "window" }))
+        .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+      return true;
+    }
     if (tabId !== undefined && chrome.sidePanel?.open) {
       // Must be called synchronously inside onMessage (no await before open) so the click's user gesture stays valid.
       chrome.sidePanel.setOptions?.({ tabId, path: "popup/popup.html", enabled: true })?.catch?.(() => {});
       chrome.sidePanel
         .open({ tabId })
-        .then(() => sendResponse({ ok: true, mode: "sidePanel" }))
+        .then(() => sendResponse({ ok: true, action: "opened", mode: "sidePanel" }))
         .catch((err) => {
           console.warn("TradeDeck: sidePanel.open fehlgeschlagen, Fallback auf Fenster:", err);
           return openDetachedWindow()
-            .then(() => sendResponse({ ok: true, mode: "window-fallback" }))
+            .then(() => sendResponse({ ok: true, action: "opened", mode: "window-fallback" }))
             .catch((e2) => sendResponse({ ok: false, error: String(e2?.message || e2) }));
         });
       return true;
@@ -150,17 +231,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (globalThis.browser?.sidebarAction?.open) {
       globalThis.browser.sidebarAction
         .open()
-        .then(() => sendResponse({ ok: true, mode: "sidebar" }))
+        .then(() => sendResponse({ ok: true, action: "opened", mode: "sidebar" }))
         .catch((err) => {
           console.warn("TradeDeck: sidebarAction.open fehlgeschlagen, Fallback auf Fenster:", err);
           return openDetachedWindow()
-            .then(() => sendResponse({ ok: true, mode: "window-fallback" }))
+            .then(() => sendResponse({ ok: true, action: "opened", mode: "window-fallback" }))
             .catch((e2) => sendResponse({ ok: false, error: String(e2?.message || e2) }));
         });
       return true;
     }
     openDetachedWindow()
-      .then(() => sendResponse({ ok: true, mode: "window" }))
+      .then(() => sendResponse({ ok: true, action: "opened", mode: "window" }))
       .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
     return true;
   }
