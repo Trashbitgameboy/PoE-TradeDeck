@@ -37,10 +37,16 @@ Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile2.com/trade` (PoE 2
 
 ### Aus einem Release (empfohlen)
 
+#### Chrome / Brave / Edge / Opera / Vivaldi
 1. Die neueste `poe-tradedeck-x.y.z.zip` unter [Releases](../../releases) herunterladen und entpacken.
 2. `chrome://extensions` öffnen. In Brave heißt die Seite `brave://extensions`, in Edge `edge://extensions`.
 3. Oben rechts den **Entwicklermodus** aktivieren.
 4. Auf **Entpackte Erweiterung laden** klicken und den entpackten Ordner auswählen.
+
+#### Firefox
+Jedes Release enthält zusätzlich eine fertige **`poe-tradedeck-x.y.z-firefox.xpi`** (Manifest V3 mit Firefox-Sidebar und Popup):
+- **Temporär in normalem Firefox:** `about:debugging#/runtime/this-firefox` öffnen → **Temporäres Add-on laden** → die `.xpi`-Datei auswählen.
+- **Dauerhaft in Firefox Developer Edition / Nightly / LibreWolf / Zen:** in `about:config` `xpinstall.signatures.required` auf `false` setzen und die `.xpi`-Datei per Drag & Drop in Firefox ziehen. *(Für dauerhafte Installation im normalen Release-Firefox müsste die `.xpi` einmalig kostenlos über Mozilla AMO signiert werden.)*
 
 ### Aus dem Quellcode
 

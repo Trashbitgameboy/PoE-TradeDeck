@@ -69,70 +69,98 @@ function walk(dir) {
 const DOS_TIME = 0;
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
-const locals = [];
-const centrals = [];
-let offset = 0;
+function writeZip(entries, outPath) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+
+  for (const { data, path } of entries) {
+    const name = Buffer.from(path);
+    const packed = deflateRawSync(data, { level: 9 });
+    const crc = crc32(data);
+
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6); // UTF-8 names
+    local.writeUInt16LE(8, 8); // deflate
+    local.writeUInt16LE(DOS_TIME, 10);
+    local.writeUInt16LE(DOS_DATE, 12);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(packed.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    locals.push(local, name, packed);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x0800, 8);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt16LE(DOS_TIME, 12);
+    central.writeUInt16LE(DOS_DATE, 14);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(packed.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(central, name);
+
+    offset += local.length + name.length + packed.length;
+  }
+
+  const centralSize = centrals.reduce((n, b) => n + b.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(centrals.length / 2, 8);
+  end.writeUInt16LE(centrals.length / 2, 10);
+  end.writeUInt32LE(centralSize, 12);
+  end.writeUInt32LE(offset, 16);
+
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(outPath, Buffer.concat([...locals, ...centrals, end]));
+  console.log(`✓ ${relative(root, outPath)} (${centrals.length / 2} Dateien, ${(statSync(outPath).size / 1024).toFixed(1)} KB)`);
+}
+
+function firefoxManifest(base) {
+  const ff = structuredClone(base);
+  delete ff.minimum_chrome_version;
+  delete ff.side_panel;
+  ff.permissions = (ff.permissions || []).filter((p) => p !== "sidePanel");
+  ff.background = {
+    scripts: ["lib/storage.js", "lib/update.js", "background/ninja.js", "background/service-worker.js"]
+  };
+  ff.sidebar_action = {
+    default_title: ff.name,
+    default_panel: "popup/popup.html",
+    default_icon: ff.action?.default_icon || ff.icons
+  };
+  ff.browser_specific_settings = {
+    gecko: {
+      id: "poe-tradedeck@trashbitgameboy.github.io",
+      strict_min_version: "121.0"
+    }
+  };
+  return Buffer.from(JSON.stringify(ff, null, 2) + "\n", "utf8");
+}
 
 // The extension itself (src/) plus the update helper under tools/updater/, so a
 // ZIP install has it too. `--store` leaves the helper out (Chrome Web Store).
 const HELPER = ["install.sh", "install.py", "tradedeck_updater.py", "install.ps1", "tradedeck_updater.ps1"].map((f) =>
   join(root, "tools", "updater", f)
 );
-const entries = [
-  ...walk(src)
-    .sort()
-    .map((file) => ({ file, path: relative(src, file).split(sep).join("/") })),
-  ...(process.argv.includes("--store")
-    ? []
-    : HELPER.map((file) => ({ file, path: relative(root, file).split(sep).join("/") })))
-];
+const srcEntries = walk(src)
+  .sort()
+  .map((file) => ({ data: readFileSync(file), path: relative(src, file).split(sep).join("/") }));
+const helperEntries = process.argv.includes("--store")
+  ? []
+  : HELPER.map((file) => ({ data: readFileSync(file), path: relative(root, file).split(sep).join("/") }));
 
-for (const { file, path } of entries) {
-  const name = Buffer.from(path);
-  const data = readFileSync(file);
-  const packed = deflateRawSync(data, { level: 9 });
-  const crc = crc32(data);
+// 1. Chromium ZIP (Chrome, Brave, Edge, Opera, Vivaldi)
+writeZip([...srcEntries, ...helperEntries], join(dist, `poe-tradedeck-${manifest.version}.zip`));
 
-  const local = Buffer.alloc(30);
-  local.writeUInt32LE(0x04034b50, 0);
-  local.writeUInt16LE(20, 4);
-  local.writeUInt16LE(0x0800, 6); // UTF-8 names
-  local.writeUInt16LE(8, 8); // deflate
-  local.writeUInt16LE(DOS_TIME, 10);
-  local.writeUInt16LE(DOS_DATE, 12);
-  local.writeUInt32LE(crc, 14);
-  local.writeUInt32LE(packed.length, 18);
-  local.writeUInt32LE(data.length, 22);
-  local.writeUInt16LE(name.length, 26);
-  locals.push(local, name, packed);
-
-  const central = Buffer.alloc(46);
-  central.writeUInt32LE(0x02014b50, 0);
-  central.writeUInt16LE(20, 4);
-  central.writeUInt16LE(20, 6);
-  central.writeUInt16LE(0x0800, 8);
-  central.writeUInt16LE(8, 10);
-  central.writeUInt16LE(DOS_TIME, 12);
-  central.writeUInt16LE(DOS_DATE, 14);
-  central.writeUInt32LE(crc, 16);
-  central.writeUInt32LE(packed.length, 20);
-  central.writeUInt32LE(data.length, 24);
-  central.writeUInt16LE(name.length, 28);
-  central.writeUInt32LE(offset, 42);
-  centrals.push(central, name);
-
-  offset += local.length + name.length + packed.length;
-}
-
-const centralSize = centrals.reduce((n, b) => n + b.length, 0);
-const end = Buffer.alloc(22);
-end.writeUInt32LE(0x06054b50, 0);
-end.writeUInt16LE(centrals.length / 2, 8);
-end.writeUInt16LE(centrals.length / 2, 10);
-end.writeUInt32LE(centralSize, 12);
-end.writeUInt32LE(offset, 16);
-
-mkdirSync(dist, { recursive: true });
-const out = join(dist, `poe-tradedeck-${manifest.version}.zip`);
-writeFileSync(out, Buffer.concat([...locals, ...centrals, end]));
-console.log(`✓ ${relative(root, out)} (${centrals.length / 2} Dateien, ${(statSync(out).size / 1024).toFixed(1)} KB)`);
+// 2. Firefox Add-on XPI (Manifest V3 with sidebar_action + background scripts)
+const ffManifestBuf = firefoxManifest(manifest);
+const ffEntries = srcEntries.map((e) => (e.path === "manifest.json" ? { path: e.path, data: ffManifestBuf } : e));
+writeZip(ffEntries, join(dist, `poe-tradedeck-${manifest.version}-firefox.xpi`));

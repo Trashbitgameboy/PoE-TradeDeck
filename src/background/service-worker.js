@@ -1,5 +1,5 @@
-/* PoE TradeDeck – service worker: live-search notifications. */
-importScripts("../lib/storage.js", "../lib/update.js", "ninja.js");
+/* PoE TradeDeck – service worker (Chrome) / background event page (Firefox). */
+if (typeof importScripts === "function") importScripts("../lib/storage.js", "../lib/update.js", "ninja.js");
 
 const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
 

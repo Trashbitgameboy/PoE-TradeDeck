@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.9] – 2026-12-20
+
+### Hinzugefügt
+- Automatischer Firefox-Build (`poe-tradedeck-<version>-firefox.xpi`, Manifest V3 mit `sidebar_action` und `background.scripts`) in `scripts/build.mjs` und GitHub Actions – jedes Release enthält ab jetzt sowohl die Chromium-ZIP als auch das Firefox-Add-on
+
 ## [0.6.8] – 2026-12-20
 
 ### Hinzugefügt
