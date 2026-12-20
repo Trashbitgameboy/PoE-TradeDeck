@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="src/icons/icon128.png" width="96" alt="PoE TradeDeck" />
+  <img src=".github/banner.jpg" alt="PoE TradeDeck" width="100%" />
 </p>
-
-<h1 align="center">PoE TradeDeck</h1>
 
 <p align="center">
   Ein Toolkit für die <b>Path of Exile 1 &amp; 2</b> Trade-Seite.<br />
