@@ -810,14 +810,13 @@ function renderSoundOptions(includeSecret, selectedId) {
 }
 
 function applyDock(pos) {
-  const dock = pos || "right";
+  const dock = pos === "left" || pos === "window" ? pos : "right";
   document.body.dataset.dock = dock;
   const btn = $("#panel-collapse");
   if (!btn) return;
   const map = {
     right: ["❯", "Seitenleiste nach rechts einklappen"],
     left: ["❮", "Seitenleiste nach links einklappen"],
-    bottom: ["⌄", "Seitenleiste nach unten einklappen"],
     window: ["✕", "Fenster schließen"]
   };
   const [glyph, tip] = map[dock] || map.right;
@@ -830,7 +829,7 @@ async function renderSettings() {
   const s = await Store.get("settings");
   $("#set-skin").value = resolveSkin(s.skin);
   applySkin(s.skin);
-  const dock = s.panelPosition || "right";
+  const dock = s.panelPosition === "left" || s.panelPosition === "window" ? s.panelPosition : "right";
   $("#set-dock").value = dock;
   applyDock(dock);
   $("#set-highlight").checked = s.highlightMods;
@@ -846,27 +845,17 @@ async function renderSettings() {
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
 $("#set-dock").addEventListener("change", async (e) => {
-  const pos = e.target.value;
+  const pos = e.target.value === "left" || e.target.value === "window" ? e.target.value : "right";
   applyDock(pos);
-  // Trigger native side panel synchronously before any await so Chrome keeps the user gesture.
-  if (pos === "right" && (IS_DOCK || IS_WINDOW)) {
-    chrome.runtime
-      .sendMessage({ type: "open-side-panel", panelPosition: "right", forceOpen: true })
-      ?.catch?.(() => {});
-  }
   await saveSetting("panelPosition", pos);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-  if (pos === "left" || pos === "bottom") {
+  if (pos === "right" || pos === "left") {
     if (tab?.id !== undefined) {
       chrome.tabs.sendMessage(tab.id, { type: "dock-open", position: pos }).catch?.(() => {});
     }
+    // If we are inside the overlay already, it simply slides to the new side; otherwise close the old panel/window.
     if (!IS_DOCK) closeThisPanel();
-  } else if (pos === "right") {
-    if (tab?.id !== undefined) {
-      chrome.tabs.sendMessage(tab.id, { type: "dock-close" }).catch?.(() => {});
-    }
-    if (IS_DOCK || IS_WINDOW) closeThisPanel();
   } else if (pos === "window") {
     if (tab?.id !== undefined) {
       chrome.tabs.sendMessage(tab.id, { type: "dock-close" }).catch?.(() => {});

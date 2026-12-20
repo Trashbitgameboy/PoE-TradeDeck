@@ -294,39 +294,52 @@ chrome.notifications.onClicked.addListener(async (id) => {
   chrome.notifications.clear(id);
 });
 
-// ---------- side panel ----------
-// TradeDeck lives in the browser's side panel: a click on the icon opens it.
-// Browsers without the side panel API fall back to the same page as a popup.
+// ---------- overlay toggle on trade tabs; compact popup elsewhere ----------
 async function setupSidePanel() {
   if (chrome.sidePanel?.setPanelBehavior) {
-    await chrome.action.setPopup({ popup: "" });
-    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
-  } else {
-    await chrome.action.setPopup({ popup: "popup/popup.html?view=popup" });
+    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
   }
+  await chrome.action.setPopup({ popup: "popup/popup.html?view=popup" });
 }
 
 chrome.runtime.onStartup.addListener(setupSidePanel);
 chrome.runtime.onInstalled.addListener(setupSidePanel);
 setupSidePanel();
 
-// The side panel only shows on trade tabs: switching to any other site hides
-// it, switching back brings it back. There a click on the icon opens the same
-// page as a small popup instead, so saved searches stay reachable everywhere.
-// (Tab URLs are only visible for the trade hosts in host_permissions – every
-// other tab has no URL here, which is exactly "not a trade tab".)
+// On trade tabs, clicking the toolbar icon toggles the non-shifting in-page overlay
+// (or the detached window if selected). On other sites it opens the compact popup.
 const TRADE_URL = /^https:\/\/([a-z0-9-]+\.)?pathofexile2?\.com\/trade/i;
 
 async function panelForTab(tab) {
-  if (!chrome.sidePanel?.setOptions || tab?.id === undefined) return;
+  if (tab?.id === undefined) return;
   const isTrade = TRADE_URL.test(tab.url || "");
   try {
-    await chrome.sidePanel.setOptions({ tabId: tab.id, path: "popup/popup.html", enabled: isTrade });
+    if (chrome.sidePanel?.setOptions) {
+      await chrome.sidePanel.setOptions({ tabId: tab.id, enabled: false });
+    }
     await chrome.action.setPopup({ tabId: tab.id, popup: isTrade ? "" : "popup/popup.html?view=popup" });
   } catch {
     /* tab closed meanwhile */
   }
 }
+
+chrome.action?.onClicked?.addListener(async (tab) => {
+  if (cachedPanelPosition === "window") {
+    const hasOpenWindow = detachedWinId !== null || [...openPanels].some((p) => p.view === "window");
+    if (hasOpenWindow) await closeDetachedWindow();
+    else await openDetachedWindow();
+    return;
+  }
+  if (tab?.id !== undefined) {
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: "dock-toggle" });
+      return;
+    } catch {
+      /* content script not ready yet – fall back to detached window */
+    }
+  }
+  await openDetachedWindow();
+});
 
 chrome.tabs.onUpdated.addListener((_id, info, tab) => {
   if (info.url || info.status === "loading") panelForTab(tab);

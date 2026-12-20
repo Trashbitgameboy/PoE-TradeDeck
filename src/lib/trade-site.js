@@ -15,7 +15,7 @@
     price: "[data-field='price'], .price",
     // Mod lines inside a result item.
     modLine:
-      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod, .scourgeMod, .crucibleMod, .veiledMod, .mutatedMod, .sanctumMod, .skillMod, .item-popup__mod, [class*='item-popup__'][class*='mod']",
+      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod, .scourgeMod, .crucibleMod, .veiledMod, .mutatedMod, .sanctumMod, .skillMod, .item-popup__mod, .item-popup__modifier, .item-popup__stat, [class*='item-popup__'][class*='mod'], [class*='item-popup__'][class*='stat'], [class*='item-popup__'][class*='explicit'], [class*='item-popup__'][class*='implicit'], [class*='item-popup__'][class*='fractured'], [class*='item-popup__'][class*='enchant'], [class*='item-popup__'][class*='rune'], [class*='item-popup__'][class*='desecrated']",
     // Item name chosen in the search bar ("Search Items...").
     searchSelected: ".search-bar .multiselect__single, .search-select .multiselect__single",
     searchInput: ".search-bar input, input.multiselect__input, input[placeholder*='Search Items' i]",
@@ -193,7 +193,7 @@
     return "";
   }
 
-  /** Raw mod text without TradeDeck's +/− buttons, tier/tag columns (.lc.l/.lc.r), or roll ranges (.d). */
+  /** Raw mod text without TradeDeck's +/− buttons, tier/tag columns (.lc.l/.lc.r, P5/S2), or roll ranges (.d). */
   function getModText(line) {
     if (!line) return "";
     const target = line.querySelector(".lc.s, .s") || line;
@@ -203,7 +203,10 @@
         "[class^='td-'], [class*=' td-'], .lc.l, .lc.r, .d, .tier, .mod-tier, .mod-tags, " + MOD_BADGE_SEL
       )
       .forEach((n) => n.remove());
-    return text(copy);
+    copy.querySelectorAll("span").forEach((sp) => {
+      if (/^[PSFT]\d+$/i.test(text(sp))) sp.remove();
+    });
+    return text(copy).replace(/^(?:[PSFT]\d+\s*)+(?=[+#%0-9a-z])/i, "");
   }
 
   /** Remove a stat filter matching the given mod text from the trade form. */
@@ -284,10 +287,35 @@
     return "";
   }
 
-  const getModLines = (row) => {
-    const all = [...row.querySelectorAll(SELECTORS.modLine)];
-    return all.filter((el) => !all.some((other) => other !== el && el.contains(other)));
-  };
+  const PROP_LINE_RE =
+    /^(?:item level|requires|evasion(?: rating)?|armour|energy shield|runic ward|ward|quality|sockets|physical damage|elemental damage|chaos damage|critical (?:strike |hit )?chance|attacks per second|weapon range|block chance|spirit|limited to|stack size|level|area level|waystone tier|unidentified|corrupted|mirrored|split|sanctified|boots|gloves|helmet|body armour|belt|ring|amulet|quiver|shield|focus|bow|crossbow|wand|staff|quarterstaff|mace|sceptre|spear|sword|axe|dagger|claw|flail|flask|charm|jewel|tablet|waystone)\b(?:\s*:|$)/i;
+
+  function getModLines(row) {
+    const matched = [...row.querySelectorAll(SELECTORS.modLine)];
+    if (matched.length) {
+      return matched.filter((el) => !matched.some((other) => other !== el && el.contains(other)));
+    }
+    // Structural fallback for PoE 2 BEM updates where mod class names differ:
+    // scan leaf lines inside the middle item box, skipping headers, properties, footer and price pane.
+    const body = row.querySelector(".item-popup, .itemBoxContent, .middle, .content") || row;
+    const rawCandidates = [...body.querySelectorAll("div, li, p")].filter((el) => {
+      if (
+        el.closest(
+          ".itemHeader, .item-popup__header, .right, .left, .price, .btns, .item-popup__footer, [class*='header'], [class*='footer'], [class*='price'], [class^='td-'], [class*=' td-']"
+        )
+      ) {
+        return false;
+      }
+      if (el.querySelector("button:not(.td-mod-btn), a, input, select, img")) return false;
+      if ([...el.querySelectorAll("div, li, p")].some((child) => text(child).length > 0)) return false;
+      const t = getModText(el);
+      if (!t || t.length < 4 || t.length > 220) return false;
+      if (/^[PSFT]\d+$/i.test(t)) return false;
+      if (PROP_LINE_RE.test(t)) return false;
+      return true;
+    });
+    return rawCandidates.filter((el) => !rawCandidates.some((other) => other !== el && el.contains(other)));
+  }
 
   globalThis.TDSite = {
     SELECTORS,

@@ -36,10 +36,13 @@
   // ---------- helpers ----------
   const info = () => parseUrl(location.href);
 
+  const normalizeDock = (pos) => (pos === "left" || pos === "window" ? pos : "right");
+
   async function loadState() {
     state.settings = await Store.get("settings");
+    state.settings.panelPosition = normalizeDock(state.settings.panelPosition);
     document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
-    document.documentElement.dataset.tdDock = state.settings.panelPosition || "right";
+    document.documentElement.dataset.tdDock = state.settings.panelPosition;
   }
 
   const playAlertSound = () => {
@@ -505,8 +508,9 @@
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type === "dock-open") {
       if (msg.position) {
-        state.settings.panelPosition = msg.position;
-        document.documentElement.dataset.tdDock = msg.position;
+        const pos = normalizeDock(msg.position);
+        state.settings.panelPosition = pos;
+        document.documentElement.dataset.tdDock = pos;
       }
       setDockOpen(true);
       sendResponse({ ok: true });
@@ -515,6 +519,11 @@
     if (msg?.type === "dock-close") {
       setDockOpen(false);
       sendResponse({ ok: true });
+      return;
+    }
+    if (msg?.type === "dock-toggle") {
+      setDockOpen(!dockOpen);
+      sendResponse({ ok: true, open: dockOpen });
       return;
     }
     if (msg?.type === "get-search-name") {
@@ -541,7 +550,7 @@
     }
   });
 
-  // ---------- floating side-panel logo handle & in-page dock (left / bottom) ----------
+  // ---------- floating logo handle & in-page overlay dock (right / left) ----------
   let dockOpen = false;
   let extOrigin = "";
   try {
@@ -549,14 +558,13 @@
   } catch {
     extOrigin = "";
   }
-  const isInPageDock = (pos = state.settings.panelPosition) => pos === "left" || pos === "bottom";
+  const isInPageDock = (pos = state.settings.panelPosition) => pos === "right" || pos === "left";
 
   function ensureDockFrame() {
     let wrap = document.getElementById("td-dock-frame");
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "td-dock-frame";
-      wrap.hidden = true;
       const iframe = document.createElement("iframe");
       iframe.id = "td-dock-iframe";
       iframe.title = "PoE TradeDeck";
@@ -572,8 +580,7 @@
   function setDockOpen(open) {
     const next = Boolean(open) && isInPageDock();
     dockOpen = next;
-    const wrap = next ? ensureDockFrame() : document.getElementById("td-dock-frame");
-    if (wrap) wrap.hidden = !next;
+    if (next) ensureDockFrame();
     if (next) document.documentElement.dataset.tdDockOpen = "1";
     else delete document.documentElement.dataset.tdDockOpen;
   }

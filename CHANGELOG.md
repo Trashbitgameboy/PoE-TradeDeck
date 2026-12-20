@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.26] – 2026-12-20
+
+### Behoben
+- **PoE-2-Mod-Highlighting (`pathofexile2.com/trade`):** Erweiterte PoE-2-BEM-Selektoren plus klassenunabhängiger struktureller Fallback in `getModLines()`, Entfernung von Tier-Tags (`P5`/`S2`/`S3`) in `getModText()` und zuverlässige Goldfärbung innerer `<span>`-Elemente bei `.td-mod-hit`
+
+### Geändert
+- **Schwebendes Overlay für Rechts & Links (ohne Verschieben der Webseite):** TradeDeck fährt auf Trade-Tabs jetzt sowohl **Rechts** als auch **Links** als sanft gleitendes In-Page-Overlay über die Seite (inkl. echter 72-%-Live-Transparenz im klassischen Skin, sofortigem Seitenwechsel ohne Neuladen und Toggle über Logo-Button oder Toolbar-Icon); die Position „Unten“ wurde aus den Einstellungen entfernt, **Losgelöstes Fenster** bleibt erhalten
+
 ## [0.6.25] – 2026-12-20
 
 ### Entfernt
