@@ -35,26 +35,6 @@
   line-height: inherit;
 }
 
-.td-mod-count {
-  display: inline-block;
-  margin: 4px 0;
-  padding: 2px 8px 1px;
-  border: 1px solid #6b4a26;
-  background: rgba(14, 11, 8, 0.72);
-  color: #d9c19a;
-  font: 13px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
-}
-
-.td-mod-count--all {
-  border-color: #b8913f;
-  background: rgba(34, 24, 12, 0.78);
-  color: #ffe3a3;
-}
-
-.td-mod-count--none {
-  opacity: 0.55;
-}
-
 /* ---------- 1-click mod +/- filter buttons ---------- */
 .td-mod-line {
   position: relative;
@@ -643,8 +623,7 @@
 [data-td-skin="minimal"] .td-price,
 [data-td-skin="minimal"] .td-price-inline,
 [data-td-skin="minimal"] #td-ninja-pop,
-[data-td-skin="minimal"] .td-cheapest-tag,
-[data-td-skin="minimal"] .td-mod-count {
+[data-td-skin="minimal"] .td-cheapest-tag {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 [data-td-skin="minimal"] .td-price-inline {
@@ -677,8 +656,7 @@
   background: #261614;
   color: #e0705a;
 }
-[data-td-skin="minimal"] .td-cheapest-tag,
-[data-td-skin="minimal"] .td-mod-count {
+[data-td-skin="minimal"] .td-cheapest-tag {
   border-color: #3a3a3a;
   border-radius: 5px;
   background: #1e1e1e;
@@ -713,8 +691,7 @@
 [data-td-skin="pob"] .td-price,
 [data-td-skin="pob"] .td-price-inline,
 [data-td-skin="pob"] #td-ninja-pop,
-[data-td-skin="pob"] .td-cheapest-tag,
-[data-td-skin="pob"] .td-mod-count {
+[data-td-skin="pob"] .td-cheapest-tag {
   font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
 }
 [data-td-skin="pob"] .td-price-inline {
@@ -750,8 +727,7 @@
 [data-td-skin="pob"] .td-cheapest {
   box-shadow: inset 3px 0 0 #e0a040;
 }
-[data-td-skin="pob"] .td-cheapest-tag,
-[data-td-skin="pob"] .td-mod-count {
+[data-td-skin="pob"] .td-cheapest-tag {
   border-color: #70a0ff;
   border-radius: 0;
   background: #0d0d0d;
@@ -791,8 +767,7 @@
 [data-td-skin="pixel"] .td-price,
 [data-td-skin="pixel"] .td-price-inline,
 [data-td-skin="pixel"] #td-ninja-pop,
-[data-td-skin="pixel"] .td-cheapest-tag,
-[data-td-skin="pixel"] .td-mod-count {
+[data-td-skin="pixel"] .td-cheapest-tag {
   font-family: "Courier New", monospace;
   -webkit-font-smoothing: none;
 }
@@ -827,8 +802,7 @@
 [data-td-skin="pixel"] .td-cheapest {
   box-shadow: inset 4px 0 0 #ffcd75;
 }
-[data-td-skin="pixel"] .td-cheapest-tag,
-[data-td-skin="pixel"] .td-mod-count {
+[data-td-skin="pixel"] .td-cheapest-tag {
   border: 2px solid #f4f4f4;
   border-radius: 0;
   background: #29366f;
@@ -862,8 +836,7 @@
 [data-td-skin="decker"] .td-price,
 [data-td-skin="decker"] .td-price-inline,
 [data-td-skin="decker"] #td-ninja-pop,
-[data-td-skin="decker"] .td-cheapest-tag,
-[data-td-skin="decker"] .td-mod-count {
+[data-td-skin="decker"] .td-cheapest-tag {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 [data-td-skin="decker"] .td-price-inline {
@@ -902,8 +875,7 @@
 [data-td-skin="decker"] .td-cheapest {
   box-shadow: inset 3px 0 0 #39ff14;
 }
-[data-td-skin="decker"] .td-cheapest-tag,
-[data-td-skin="decker"] .td-mod-count {
+[data-td-skin="decker"] .td-cheapest-tag {
   border: 1px solid #39ff14;
   border-radius: 0;
   background: rgba(10, 17, 25, 0.95);

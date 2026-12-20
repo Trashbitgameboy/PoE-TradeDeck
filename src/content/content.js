@@ -104,10 +104,6 @@
   }
 
   // ---------- searched-mod highlighting ----------
-  function setText(node, value) {
-    if (node.textContent !== value) node.textContent = value;
-  }
-
   function ensureModActions(line, rawText, isHit) {
     line.classList.add("td-mod-line");
     let acts = line.querySelector(":scope > .td-mod-acts");
@@ -143,31 +139,14 @@
 
   function highlightRow(row, searched) {
     const on = state.settings.highlightMods;
-    const matched = new Set();
 
     for (const line of getModLines(row)) {
       const raw = getModText(line);
       const norm = normalizeStat(raw);
-      const hits = searched.filter((f) => matchesStat(norm, f));
-      if (on && hits.length) hits.forEach((f) => matched.add(f));
-      line.classList.toggle("td-mod-hit", Boolean(on && hits.length));
-      ensureModActions(line, raw, Boolean(hits.length));
+      const isHit = searched.some((f) => matchesStat(norm, f));
+      line.classList.toggle("td-mod-hit", Boolean(on && isHit));
+      ensureModActions(line, raw, Boolean(isHit));
     }
-
-    let badge = row.querySelector(":scope .td-mod-count");
-    if (!on || !searched.length) {
-      badge?.remove();
-      return;
-    }
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.className = "td-mod-count";
-      const firstMod = getModLines(row)[0];
-      (firstMod?.parentElement || row).prepend(badge);
-    }
-    setText(badge, `✓ ${matched.size}/${searched.length} gesuchte Mods`);
-    badge.classList.toggle("td-mod-count--all", matched.size === searched.length);
-    badge.classList.toggle("td-mod-count--none", matched.size === 0);
   }
 
   // ---------- poe.ninja prices & cheapest listing ----------

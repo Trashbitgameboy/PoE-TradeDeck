@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.25] – 2026-12-20
+
+### Entfernt
+- **Zählerbox „✓ X/Y gesuchte Mods“ (`.td-mod-count`):** Auf Trade-Ergebniszeilen entfernt (das goldene Hervorheben der passenden Mod-Zeilen bleibt unverändert aktiv)
+
 ## [0.6.24] – 2026-12-20
 
 ### Behoben
