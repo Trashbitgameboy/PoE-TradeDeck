@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-20
+
 ### Hinzugefügt
 - Update-Hinweis: TradeDeck prüft beim Browserstart und alle 6 Stunden, ob es auf GitHub ein neueres Release gibt. Dann zeigt das Icon ein „↑“, und die Seitenleiste zeigt die neue Version mit Release-Notes, einem Download-Link zum ZIP und einer Anleitung (ZIP über den alten Ordner entpacken oder `git pull`)
 - Button „Neu laden“: lädt die Erweiterung nach dem Austausch der Dateien neu, ohne Umweg über `chrome://extensions`. Suchen und Einstellungen bleiben erhalten
