@@ -145,8 +145,21 @@
       }
       if (/\battack speed\b/.test(stripped) && /\battack(?: and cast)? speed\b/.test(modNorm)) return true;
       if (/\bcast speed\b/.test(stripped) && /\b(?:attack and )?cast speed\b/.test(modNorm)) return true;
+      // "+# total maximum Life" -> "# maximum life" vs. the mod "# to maximum life"
+      const loose = (s) => s.replace(/\bto\s+/g, "").replace(/\s+/g, " ").trim();
+      if (loose(modNorm) === loose(stripped)) return true;
     }
     return false;
+  }
+
+  /** Rolled value of a mod line: "+98 (80–99) to maximum Life" -> 98, "Adds 12 to 24 …" -> 18. */
+  function modLineValue(raw) {
+    const nums = (raw || "")
+      .replace(/\(\s*[-+]?[\d.,]+\s*[-–—]\s*[-+]?[\d.,]+\s*\)/g, " ")
+      .match(/[-+]?\d+(?:\.\d+)?/g);
+    if (!nums) return null;
+    const vals = nums.map(Number).filter(Number.isFinite);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   }
 
   function getFilterTitleText(el) {
@@ -436,6 +449,7 @@
     getPrice,
     normalizeStat,
     matchesStat,
+    modLineValue,
     getSearchedStats,
     getModLines,
     getModText,

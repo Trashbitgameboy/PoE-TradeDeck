@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-20
+
+### Hinzugefügt
+- **Upgrade-Suche (Weighted Sum):** TradeDeck erkennt Suchen mit einer „Weighted Sum“-Gruppe, z. B. aus Path of Building („Trade for these items“, Gewichte nach DPS/Defensive des Builds), und markiert sie in der Seitenleiste mit **⬆ Upgrade**
+  - Auf der Trade-Seite zeigt jedes Angebot seinen **Score** (Σ Wert × Gewicht, Aufschlüsselung im Tooltip) und den Abstand zu deinem Item; das beste Upgrade ist grün markiert, eine Leiste über den Ergebnissen fasst alles zusammen
+  - Der **⬆**-Knopf an der gespeicherten Suche zeigt die Gewichte und lässt das **Vergleichs-Item** aus dem letzten PoB-Import wählen (passender Slot wird vorausgewählt) oder einen Score von Hand eintragen
+  - **„Suche mit Mindestwert neu erstellen“**: legt die Suche mit „mindestens X % besser als dein Item“ als Mindestwert neu an, sortiert nach Score
+  - **Live-Tracker:** Jeder Treffer zeigt den Score und den Abstand zu deinem Item; „Beste Werte“ pinnt den höchsten Score, „Preis-Leistung“ das meiste Upgrade pro Preis
+  - Bereits gespeicherte gewichtete Suchen bekommen ihre Gewichte, sobald sie einmal geöffnet sind und die Seitenleiste offen ist
+
+### Geändert
+- **Trade-Seite reagiert schneller:** TradeDeck liest Mod-Zeilen und Preis jedes Angebots nur noch einmal (und erst wieder, wenn sich genau dieses Angebot ändert), ignoriert die eigenen Badges beim Beobachten der Seite und fasst schnelle Änderungsschübe zu einem Durchlauf zusammen. Vorher rechnete jede kleine Änderung, auch die eigenen Badges, alle Angebote komplett neu
+
 ## [0.6.40] – 2026-12-20
 
 ### Behoben

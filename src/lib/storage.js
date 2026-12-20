@@ -5,7 +5,8 @@
  */
 (() => {
   const DEFAULTS = {
-    searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt }
+    searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt, upgrade? } – upgrade: see lib/upgrade.js
+    pobLast: null, // last loaded PoB build { title, game, items, loadedAt } – compare item for upgrade searches
     folders: [], // { name, asc: { game, id } | null } – folder icons; folders also exist implicitly via searches
     liveHits: [], // { id, item, price, seller, game, url, tabId, time }
     settings: {
@@ -87,9 +88,16 @@
   // Searched stat values only compare within the same search (same filters).
   const hitSearchKey = (h) => h?.search || (h?.url || "").replace(/\/live\/?(?:[?#].*)?$/, "");
 
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+
   // Stat score per hit in 0..1: each searched stat relative to the best value of that stat
   // among the hits of the same search, averaged over all stats searched there.
+  // Hits of an upgrade search (weighted sum, `wscore`) are compared by that score instead.
   function liveStatScores(list) {
+    const wmax = new Map();
+    for (const h of list || []) {
+      if (isNum(h?.wscore)) wmax.set(hitSearchKey(h), Math.max(wmax.get(hitSearchKey(h)) ?? -Infinity, h.wscore));
+    }
     const groups = new Map();
     for (const h of list || []) {
       if (!h?.stats || typeof h.stats !== "object") continue;
@@ -102,6 +110,11 @@
     }
     const scores = new Map();
     for (const h of list || []) {
+      const max = wmax.get(hitSearchKey(h));
+      if (max !== undefined) {
+        if (isNum(h.wscore)) scores.set(h.id, max > 0 ? Math.max(0, h.wscore) / max : 0);
+        continue;
+      }
       const g = groups.get(hitSearchKey(h));
       if (!g || !g.size || !h.stats) continue;
       let sum = 0;
@@ -118,10 +131,11 @@
    * The pinned Tracker hit for a mode (oldest wins on ties, so a pin only changes when beaten):
    *  - "price": cheapest offer
    *  - "stats": best searched stat values, cheaper offer on equal values
-   *  - "value": best stat score per price (price/performance)
+   *  - "value": best stat score per price (price/performance); for an upgrade search with a
+   *    compare item (baselines: search key -> its score) the gain over that item per price
    * Without any captured stat values the stat modes fall back to the cheapest offer.
    */
-  function pinnedLiveHit(list, mode = "price") {
+  function pinnedLiveHit(list, mode = "price", baselines = null) {
     if (mode !== "stats" && mode !== "value") return cheapestLiveHit(list);
     const scores = liveStatScores(list);
     if (!scores.size) return cheapestLiveHit(list);
@@ -140,8 +154,10 @@
           bestPrice = price;
         }
       } else {
-        if (!(score > 0) || !Number.isFinite(price)) continue;
-        const ratio = score / price;
+        const base = isNum(h.wscore) ? baselines?.get(hitSearchKey(h)) : undefined;
+        const gain = base > 0 ? (h.wscore - base) / base : score;
+        if (!(gain > 0) || !Number.isFinite(price)) continue;
+        const ratio = gain / price;
         if (ratio > bestScore + EPS) {
           best = h;
           bestScore = ratio;
@@ -153,6 +169,16 @@
 
   const pinModeOf = async () => (await get("settings"))?.trackerPinMode || "price";
 
+  /** Score of the compare item per upgrade search: Map(search URL -> score). */
+  function upgradeBaselines(searches) {
+    const map = new Map();
+    for (const s of searches || []) {
+      const v = s?.upgrade?.current?.score;
+      if (s?.url && isNum(v) && v > 0) map.set(s.url, v);
+    }
+    return map;
+  }
+
   const TDStore = {
     DEFAULTS,
     uid,
@@ -163,6 +189,10 @@
     // Saved searches
     addSearch: (s) => update("searches", (list) => [{ id: uid(), createdAt: Date.now(), folder: "", ...s }, ...list]),
     removeSearch: (id) => update("searches", (list) => list.filter((s) => s.id !== id)),
+    updateSearch: (id, patch) =>
+      update("searches", (list) =>
+        list.map((s) => (s.id === id ? { ...s, ...(typeof patch === "function" ? patch(s) : patch) } : s))
+      ),
     renameSearch: (id, name) =>
       update("searches", (list) => list.map((s) => (s.id === id ? { ...s, name: name.trim() || s.name } : s))),
     moveSearch: (dragId, targetId, targetFolder) =>
@@ -211,25 +241,31 @@
     cheapestLiveHit,
     pinnedLiveHit,
     hitSearchKey,
+    upgradeBaselines,
     async addLiveHit(hit) {
       const mode = await pinModeOf();
+      const baselines = upgradeBaselines(await get("searches"));
       return update("liveHits", (list) => {
         const all = [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])];
-        const pinned = pinnedLiveHit(all, mode);
+        const pinned = pinnedLiveHit(all, mode, baselines);
         const kept = all.slice(0, 50);
         if (pinned && !kept.some((h) => h.id === pinned.id)) kept.splice(49, 1, pinned);
         return kept;
       });
     },
     /** Attach stat values that were read after the hit was stored. Returns true if the hit was found. */
-    async setLiveHitStats(rowId, search, stats) {
-      if (!rowId || !stats) return false;
+    async setLiveHitStats(rowId, search, stats, wscore = null) {
+      if (!rowId || (!stats && !isNum(wscore))) return false;
       let found = false;
       await update("liveHits", (list) =>
         (list || []).map((h) => {
-          if (h.rowId !== rowId || (search && h.search && h.search !== search) || h.stats) return h;
+          if (h.rowId !== rowId || (search && h.search && h.search !== search)) return h;
+          const next = { ...h };
+          if (stats && !h.stats) next.stats = stats;
+          if (isNum(wscore) && !isNum(h.wscore)) next.wscore = wscore;
+          if (next.stats === h.stats && next.wscore === h.wscore) return h;
           found = true;
-          return { ...h, stats };
+          return next;
         })
       );
       return found;
@@ -237,9 +273,10 @@
     async pruneLiveHits(maxAgeSec, mode) {
       if (!(maxAgeSec > 0)) return;
       const pinMode = mode || (await pinModeOf());
+      const baselines = upgradeBaselines(await get("searches"));
       const cutoff = Date.now() - maxAgeSec * 1000;
       return update("liveHits", (list) => {
-        const pinned = pinnedLiveHit(list, pinMode);
+        const pinned = pinnedLiveHit(list, pinMode, baselines);
         return (list || []).filter((h) => (h.time || 0) >= cutoff || h.id === pinned?.id);
       });
     },

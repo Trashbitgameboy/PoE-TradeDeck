@@ -12,6 +12,7 @@
     getPrice,
     normalizeStat,
     matchesStat,
+    modLineValue,
     getSearchedStats,
     getModLines,
     getModText,
@@ -25,6 +26,7 @@
   const Store = globalThis.TDStore;
   const Pricing = globalThis.TDPricing;
   const Sounds = globalThis.TDSounds;
+  const Up = globalThis.TDUpgrade;
 
   const state = {
     settings: Store.DEFAULTS.settings,
@@ -33,7 +35,12 @@
     ninjaKey: "",
     ninjaError: "",
     liveArmedFor: null, // canonical URL of the live search whose first batch is done
-    urlStats: { key: null, ids: [] } // stat filter ids packed into the search URL
+    urlStats: { key: null, ids: [] }, // stat filter ids packed into the search URL
+    // Upgrade search (weighted sum): weights of the current search, stat texts for them,
+    // and the score of the compare item chosen in the side panel.
+    upgrade: { key: null, body: null, weights: [], min: null, texts: {}, labels: {}, base: null, baseLabel: "" },
+    upgradeReady: null,
+    initialQueryId: parseUrl(location.href)?.queryId || null // the search the page's embedded state belongs to
   };
 
   // ---------- helpers ----------
@@ -64,23 +71,23 @@
   };
 
   // ---------- result rows ----------
-  /** Rolled value of a mod line: "+98 (80–99) to maximum Life" -> 98, "Adds 12 to 24 …" -> 18. */
-  function modLineValue(raw) {
-    const nums = (raw || "")
-      .replace(/\(\s*[-+]?[\d.,]+\s*[-–—]\s*[-+]?[\d.,]+\s*\)/g, " ")
-      .match(/[-+]?\d+(?:\.\d+)?/g);
-    if (!nums) return null;
-    const vals = nums.map(Number).filter(Number.isFinite);
-    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-  }
-
   /**
    * Active stat filters of the current search. While the filter pane is in the DOM it is the
    * source of truth (and is remembered per search); once the filters are hidden
    * ("Hide Filters") the last known filters of that search are used.
    */
   const SEARCHED_KEY = "td-searched-stats";
+  // Read at most every 250 ms: new Live rows and the highlight pass all ask for it.
+  let searchedMemo = { at: 0, url: "", value: [] };
   function currentSearchedStats() {
+    const url = location.href;
+    if (searchedMemo.url === url && performance.now() - searchedMemo.at < 250) return searchedMemo.value;
+    const value = readSearchedStats();
+    searchedMemo = { at: performance.now(), url, value };
+    return value;
+  }
+
+  function readSearchedStats() {
     const key = info()?.canonical || location.pathname;
     let cache = {};
     try {
@@ -123,8 +130,10 @@
     if (state.urlStats.key === key) return;
     state.urlStats = { key, ids: [] };
     let ids = [];
+    let packed = null;
     try {
       const q = await decodeUrlQuery(key);
+      packed = q;
       const query = q?.query || q; // full {query:{…}} or the bare query object
       for (const group of Array.isArray(query?.stats) ? query.stats : []) {
         if (group?.disabled || group?.type === "not") continue;
@@ -138,18 +147,228 @@
     if (state.urlStats.key !== key) return; // search changed meanwhile
     state.urlStats = { key, ids: [...new Set(ids)] };
     if (ids.length) queueHighlight();
+    state.upgradeReady = loadUpgrade(key, packed).catch((err) => console.info("[TradeDeck] Upgrade-Suche nicht lesbar", err));
   }
 
-  /** Mod lines of a row that carry one of the searched stat ids (data-field="stat.<id>"). */
-  function idMatchedLines(row) {
-    const out = [];
-    for (const id of state.urlStats.ids) {
-      row.querySelectorAll(`[data-field="stat.${CSS.escape(id)}"]`).forEach((el) => {
-        const line = getModLines(row).find((l) => l === el || l.contains(el) || el.contains(l)) || el;
-        if (!out.includes(line)) out.push(line);
-      });
+  // ---------- upgrade search (weighted sum) ----------
+  const EMPTY_UPGRADE = { key: null, body: null, weights: [], min: null, texts: {}, labels: {}, base: null, baseLabel: "" };
+
+  /** True when the filter pane shows a "Weighted Sum" stat group. */
+  const weightedPaneVisible = () =>
+    [...document.querySelectorAll(".filter-group-header, .filter-group .filter-title, .filter-group-select, .multiselect__single")].some(
+      (el) => !el.closest(".row[data-id]") && /\bweight(?:ed)?\b|gewicht/i.test(el.textContent || "")
+    );
+
+  /**
+   * The full query of the current search ({ query, sort }): packed in the URL, or the
+   * state the page embeds on load. After in-page navigation to another weighted search
+   * that state is stale, so the search's own page is read instead.
+   */
+  async function searchBodyFor(key, packed) {
+    if (packed) return Up.asSearchBody(packed);
+    if (!key) return null;
+    if (key === state.initialQueryId) {
+      const q = Up.queryFromScripts(document);
+      if (q) return Up.asSearchBody(q);
     }
-    return out;
+    if (!weightedPaneVisible()) return null;
+    const page = info();
+    if (!page) return null;
+    const res = await fetch(page.canonical, { credentials: "include", headers: { Accept: "text/html" } });
+    if (!res.ok) return null;
+    const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+    const q = Up.queryFromScripts(doc);
+    return q ? Up.asSearchBody(q) : null;
+  }
+
+  async function loadUpgrade(key, packed) {
+    const body = await searchBodyFor(key, packed);
+    if (state.urlStats.key !== key) return; // search changed meanwhile
+    const parsed = Up.extractWeights(body);
+    const weights = Up.flatWeights(parsed);
+    if (!weights.length) {
+      state.upgrade = { ...EMPTY_UPGRADE, key };
+      queueHighlight();
+      return;
+    }
+    state.upgrade = { ...EMPTY_UPGRADE, key, body, weights, min: parsed.groups[0]?.min ?? null };
+    await loadUpgradeBase();
+    queueHighlight();
+    const page = info();
+    try {
+      const res = await chrome.runtime.sendMessage({ type: "trade-stat-texts", game: page?.game, ids: weights.map((w) => w.id) });
+      if (state.upgrade.key !== key || !res?.ok) return;
+      const texts = {};
+      for (const [id, t] of Object.entries(res.texts || {})) texts[id] = normalizeStat(t);
+      state.upgrade = { ...state.upgrade, texts, labels: res.texts || {} };
+      queueHighlight();
+    } catch {
+      /* scores then only use mod lines that carry the stat id */
+    }
+    console.info(`[TradeDeck] Upgrade-Suche erkannt: ${weights.length} Gewichte`);
+  }
+
+  /** Score of the compare item, set in the side panel for the saved search of this page. */
+  async function loadUpgradeBase() {
+    const url = info()?.canonical;
+    const saved = (await Store.get("searches")).find((s) => s.url === url && s.upgrade);
+    const cur = saved?.upgrade?.current;
+    state.upgrade.base = typeof cur?.score === "number" && cur.score > 0 ? cur.score : null;
+    state.upgrade.baseLabel = cur?.label || "";
+  }
+
+  /**
+   * Everything TradeDeck reads from a result row, read once and cached until the row
+   * itself changes (see the MutationObserver in init): its mod lines with normalised
+   * text, value and the stat ids each line carries, and the price text.
+   * `extra` lines are not regular mod lines (pseudo totals, stat ids outside a mod line).
+   */
+  const rowCache = new WeakMap();
+  function rowData(row) {
+    let d = rowCache.get(row);
+    if (d) return d;
+    const mods = getModLines(row);
+    const near = (a, b) => a === b || a.contains(b) || b.contains(a);
+    const fields = [...row.querySelectorAll("[data-field^='stat.']")];
+    const extra = [...row.querySelectorAll(".pseudoMod"), ...fields].filter(
+      (el, i, all) => !mods.some((l) => near(l, el)) && !all.some((o, j) => j < i && near(o, el))
+    );
+    const all = [...mods, ...extra];
+    const ids = new Map(all.map((l) => [l, []]));
+    for (const el of fields) {
+      const line = all.find((l) => near(l, el));
+      if (line) ids.get(line).push(el.getAttribute("data-field").slice(5));
+    }
+    const lines = all.map((el, i) => {
+      const raw = getModText(el);
+      return { el, raw, norm: normalizeStat(raw), value: modLineValue(raw), ids: ids.get(el), extra: i >= mods.length };
+    });
+    d = { lines, price: getPrice(row) };
+    rowCache.set(row, d);
+    return d;
+  }
+
+  /** Weighted score of a row ({ score, parts }), or null when not an upgrade search / nothing matched yet. */
+  function rowUpgradeScore(row) {
+    const u = state.upgrade;
+    if (!u.weights.length) return null;
+    const res = Up.scoreLines(rowData(row).lines, u.weights, u.texts, matchesStat);
+    return res.parts.length ? res : null;
+  }
+
+  const fmtScore = (v) => (Math.round(v * 10) / 10).toLocaleString("de-DE");
+
+  function renderUpgrade(rows) {
+    const u = state.upgrade;
+    if (!u.weights.length) {
+      document.querySelectorAll(".td-wscore, .td-ws-best-tag").forEach((n) => n.remove());
+      document.querySelectorAll(".td-ws-best").forEach((n) => n.classList.remove("td-ws-best"));
+      document.getElementById("td-upgrade-bar")?.remove();
+      return;
+    }
+    const visible = rows.filter((r) => !r.classList.contains("td-hide-non-instant"));
+    const scored = visible.map((row) => ({ row, res: rowUpgradeScore(row) }));
+    let best = null;
+    for (const x of scored) if (x.res && (!best || x.res.score > best.res.score)) best = x;
+    const bestIsUpgrade = best && (u.base === null || best.res.score > u.base);
+
+    for (const { row, res } of scored) {
+      let badge = row.querySelector(".td-wscore");
+      if (!res) {
+        badge?.remove();
+        row.querySelector(".td-ws-best-tag")?.remove();
+        row.classList.remove("td-ws-best");
+        continue;
+      }
+      const delta = u.base !== null ? Up.deltaText(res.score, u.base) : "";
+      const up = u.base === null ? null : res.score > u.base;
+      const isBest = Boolean(bestIsUpgrade && best.row === row && scored.filter((x) => x.res).length > 1);
+      const key = JSON.stringify([res.score, delta, isBest, Object.keys(u.labels).length]);
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.className = "td-wscore";
+        const priceEl = row.querySelector(SELECTORS.price);
+        if (priceEl) priceEl.after(badge);
+        else row.append(badge);
+      }
+      if (badge.dataset.key !== key) {
+        badge.dataset.key = key;
+        badge.classList.toggle("td-wscore--up", up === true);
+        badge.classList.toggle("td-wscore--down", up === false);
+        const s = document.createElement("span");
+        s.className = "td-wscore-sum";
+        s.textContent = `Σ ${fmtScore(res.score)}`;
+        badge.replaceChildren(s);
+        if (delta) {
+          const d = document.createElement("span");
+          d.className = "td-wscore-delta";
+          d.textContent = up ? `▲ ${delta} vs. dein Item` : `▼ ${delta} · kein Upgrade`;
+          badge.append(d);
+        }
+        badge.title = [
+          "Upgrade-Score (Wert × Gewicht):",
+          ...res.parts.map((p) => `${u.labels[p.id] || p.id}: ${fmtScore(p.value)} × ${p.weight} = ${fmtScore(p.value * p.weight)}`),
+          `Σ ${fmtScore(res.score)}`,
+          u.base !== null ? `Dein Item${u.baseLabel ? ` (${u.baseLabel})` : ""}: Σ ${fmtScore(u.base)}` : ""
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }
+      row.classList.toggle("td-ws-best", isBest);
+      let tag = row.querySelector(".td-ws-best-tag");
+      if (isBest && !tag) {
+        tag = document.createElement("div");
+        tag.className = "td-ws-best-tag";
+        tag.textContent = "▲ Bestes Upgrade";
+        row.append(tag);
+      } else if (!isBest) tag?.remove();
+    }
+    updateUpgradeBar(visible, best);
+  }
+
+  function updateUpgradeBar(rows, best) {
+    const u = state.upgrade;
+    const container =
+      rows[0]?.parentElement ||
+      document.querySelector(SELECTORS.resultRow)?.parentElement ||
+      document.querySelector(SELECTORS.resultContainer);
+    if (!container) return;
+    let bar = document.getElementById("td-upgrade-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "td-upgrade-bar";
+    }
+    // Sits above the "⚡ Nur Instant Buyout" bar, if that one is shown.
+    const anchor = document.getElementById("td-sort-bar")?.nextElementSibling === container ? document.getElementById("td-sort-bar") : container;
+    if (bar.nextElementSibling !== anchor) anchor.before(bar);
+    const parts = [`${u.weights.length} Gewichte`];
+    if (u.base !== null) parts.push(`Dein Item${u.baseLabel ? ` (${u.baseLabel})` : ""}: Σ ${fmtScore(u.base)}`);
+    if (best?.res) {
+      const d = u.base !== null ? Up.deltaText(best.res.score, u.base) : "";
+      parts.push(`Bestes Angebot: Σ ${fmtScore(best.res.score)}${d ? ` (${d})` : ""}`);
+    }
+    const hint = u.base === null ? "Vergleichs-Item: in der TradeDeck-Seitenleiste bei dieser Suche auf ⬆ klicken." : "";
+    const key = JSON.stringify([parts, hint]);
+    if (bar.dataset.key === key) return;
+    bar.dataset.key = key;
+    const title = document.createElement("b");
+    title.textContent = "⬆ Upgrade-Suche";
+    const info2 = document.createElement("span");
+    info2.textContent = parts.join(" · ");
+    bar.replaceChildren(title, info2);
+    if (hint) {
+      const h = document.createElement("span");
+      h.className = "td-upgrade-hint";
+      h.textContent = hint;
+      bar.append(h);
+    }
+  }
+
+  /** Lines of a row that carry one of the searched stat ids (data-field="stat.<id>"). */
+  function idMatchedLines(row) {
+    const want = state.urlStats.ids;
+    if (!want.length) return [];
+    return rowData(row).lines.filter((l) => l.ids.some((id) => want.includes(id)));
   }
 
   /** Values of the searched stat filters on this item ({ "# to maximum life": 98, … }); lines matching one filter add up. */
@@ -157,10 +376,7 @@
     const stats = {};
     const searched = currentSearchedStats();
     if (searched.length) {
-      const lines = getModLines(row).map((line) => {
-        const raw = getModText(line);
-        return { norm: normalizeStat(raw), value: modLineValue(raw) };
-      });
+      const lines = rowData(row).lines.filter((l) => !l.extra);
       for (const f of searched) {
         let sum = null;
         for (const l of lines) {
@@ -170,10 +386,7 @@
       }
     }
     // Exact match by stat id from the URL – covers /live pages without a filter pane.
-    for (const line of idMatchedLines(row)) {
-      const raw = getModText(line);
-      const value = modLineValue(raw);
-      const norm = normalizeStat(raw);
+    for (const { value, norm } of idMatchedLines(row)) {
       if (value === null || !norm) continue;
       if (Object.keys(stats).some((k) => matchesStat(norm, k))) continue; // already counted by text
       stats[norm] = Math.round(((stats[norm] ?? 0) + value) * 100) / 100;
@@ -211,9 +424,10 @@
     }
     const wantSound = Boolean(state.settings.liveSound);
     const stats = getSearchedStatValues(row);
+    const wscore = rowUpgradeScore(row)?.score ?? null;
     // The trade site can render the mod lines a moment after the row itself:
     // read the stats again shortly afterwards and hand them in late.
-    if (!stats) retryLiveHitStats(row, id, page.canonical);
+    if (!stats || (state.upgrade.weights.length && wscore === null)) retryLiveHitStats(row, id, page.canonical);
     Promise.resolve(
       chrome.runtime.sendMessage({
         type: "live-hit",
@@ -226,6 +440,7 @@
         url: location.href,
         search: page.canonical,
         stats,
+        wscore,
         ninja,
         notify: Boolean(state.settings.liveNotifications),
         sound: wantSound
@@ -245,14 +460,19 @@
       console.info("[TradeDeck] Live-Treffer ohne Stat-Werte", {
         rowId,
         searched: currentSearchedStats(),
-        lines: getModLines(row).map(getModText)
+        lines: rowData(row).lines.map((l) => l.raw)
       });
       return;
     }
     setTimeout(() => {
       const stats = row.isConnected ? getSearchedStatValues(row) : null;
-      if (!stats) return retryLiveHitStats(row, rowId, search, delays.slice(1));
-      chrome.runtime.sendMessage({ type: "live-hit-stats", rowId, search, stats })?.catch?.(() => {});
+      const wscore = row.isConnected ? rowUpgradeScore(row)?.score ?? null : null;
+      if (!stats && wscore === null) return retryLiveHitStats(row, rowId, search, delays.slice(1));
+      chrome.runtime.sendMessage({ type: "live-hit-stats", rowId, search, stats, wscore })?.catch?.(() => {});
+      // One part still missing (e.g. stat texts not loaded yet): keep trying for it.
+      if ((!stats || (state.upgrade.weights.length && wscore === null)) && delays.length > 1) {
+        retryLiveHitStats(row, rowId, search, delays.slice(1));
+      }
     }, delays[0]);
   }
 
@@ -307,12 +527,11 @@
     const on = state.settings.highlightMods;
     const byId = idMatchedLines(row);
 
-    for (const line of getModLines(row)) {
-      const raw = getModText(line);
-      const norm = normalizeStat(raw);
-      const isHit = byId.includes(line) || searched.some((f) => matchesStat(norm, f));
-      line.classList.toggle("td-mod-hit", Boolean(on && isHit));
-      if (MOD_ACTIONS_ENABLED) ensureModActions(line, raw, Boolean(isHit));
+    for (const l of rowData(row).lines) {
+      if (l.extra && !byId.includes(l)) continue;
+      const isHit = byId.includes(l) || searched.some((f) => matchesStat(l.norm, f));
+      l.el.classList.toggle("td-mod-hit", Boolean(on && isHit));
+      if (MOD_ACTIONS_ENABLED && !l.extra) ensureModActions(l.el, l.raw, Boolean(isHit));
     }
   }
 
@@ -428,7 +647,7 @@
         }
         continue;
       }
-      const price = Pricing.parsePrice(getPrice(row));
+      const price = Pricing.parsePrice(rowData(row).price);
       const value = Pricing.toPrimary(price, snap);
       row.dataset.tdValue = value ?? "";
 
@@ -680,17 +899,25 @@
   });
   window.addEventListener("scroll", closeNinjaInfo, { passive: true });
 
+  // One pass over the results at most every 150 ms: the trade site changes the DOM in
+  // bursts (Live rows, lazy item popups), each of which used to start a full pass.
   let highlightQueued = false;
+  let lastHighlight = 0;
   function queueHighlight() {
     if (highlightQueued) return;
     highlightQueued = true;
-    requestAnimationFrame(() => {
-      highlightQueued = false;
-      const searched = currentSearchedStats();
-      const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
-      rows.forEach((row) => highlightRow(row, searched));
-      priceAll(rows);
-    });
+    const wait = Math.max(0, 150 - (performance.now() - lastHighlight));
+    setTimeout(() => requestAnimationFrame(runHighlight), wait);
+  }
+
+  function runHighlight() {
+    highlightQueued = false;
+    lastHighlight = performance.now();
+    const searched = currentSearchedStats();
+    const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
+    rows.forEach((row) => highlightRow(row, searched));
+    priceAll(rows);
+    renderUpgrade(rows);
   }
 
   // ---------- fuzzy search: auto "~" in the site's search inputs ----------
@@ -744,8 +971,18 @@
       return;
     }
     if (msg?.type === "get-search-name") {
-      sendResponse({ name: getSearchName(), priceLimit: getSearchPriceFilter() });
-      return;
+      // Waits for the upgrade check of this search, so "save" also stores its weights.
+      Promise.resolve(state.upgradeReady)
+        .catch(() => {})
+        .then(() => {
+          const u = state.upgrade;
+          const upgrade =
+            u.weights.length && u.body && u.key === (info()?.queryId || "")
+              ? { query: u.body, weights: u.weights, min: u.min }
+              : null;
+          sendResponse({ name: getSearchName(), priceLimit: getSearchPriceFilter(), upgrade });
+        });
+      return true;
     }
     if (msg?.type === "trigger-hideout" && msg.rowId) {
       const row = [...document.querySelectorAll(SELECTORS.resultRow)].find((r) => r.dataset.id === msg.rowId);
@@ -893,6 +1130,19 @@
     }
   }
 
+  // ---------- DOM changes made by TradeDeck itself ----------
+  // Badges, bars and popovers TradeDeck adds. Changes inside them (or adding/removing
+  // them) must not start another pass over all results.
+  const OWN_SEL =
+    ".td-price, .td-price-inline, .td-wscore, .td-cheapest-tag, .td-ws-best-tag, .td-mod-acts, [id^='td-'], [class*='td-dock']";
+  const isOwnNode = (n) =>
+    n.nodeType === 1 ? n.matches(OWN_SEL) : Boolean(n.parentElement?.closest(OWN_SEL));
+  function isOwnMutation(rec) {
+    if (rec.target.nodeType === 1 && rec.target.closest(OWN_SEL)) return true;
+    const nodes = [...rec.addedNodes, ...rec.removedNodes];
+    return nodes.length > 0 && nodes.every(isOwnNode);
+  }
+
   // ---------- boot ----------
   async function init() {
     await loadState();
@@ -914,7 +1164,16 @@
     queueHighlight();
     loadNinja();
     loadUrlStatIds();
-    new MutationObserver(() => {
+    new MutationObserver((records) => {
+      let relevant = false;
+      for (const rec of records) {
+        if (isOwnMutation(rec)) continue;
+        relevant = true;
+        const row = rec.target.nodeType === 1 ? rec.target.closest(SELECTORS.resultRow) : null;
+        if (row) rowCache.delete(row);
+        else searchedMemo.at = 0; // filter pane may have changed
+      }
+      if (!relevant) return;
       scanRows();
       queueHighlight();
     }).observe(document.body, { childList: true, subtree: true });
@@ -933,6 +1192,10 @@
     }, 300);
 
     chrome.storage.onChanged.addListener(async (changes, area) => {
+      if (area === "local" && changes.searches && state.upgrade.weights.length) {
+        await loadUpgradeBase();
+        queueHighlight();
+      }
       if (area !== "local" || !changes.settings) return;
       const wasInstant = Boolean(state.settings.forceInstantBuyout);
       await loadState();

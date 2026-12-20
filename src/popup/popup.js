@@ -303,14 +303,34 @@ async function renderSearches() {
         el(
           "div",
           { className: "main" },
-          el("div", { className: "title", textContent: s.name, title: s.url }),
+          el(
+            "div",
+            { className: "title", title: s.url },
+            s.name,
+            s.upgrade ? el("span", { className: "up-tag", textContent: "⬆ Upgrade", title: "Gewichtete Suche (Weighted Sum)" }) : null
+          ),
           el(
             "div",
             { className: "sub" },
             [GAME_LABEL[s.game], s.league].filter(Boolean).join(" · "),
-            s.priceLimit ? el("span", { className: "price-cap", textContent: s.priceLimit, title: "Gesetzter Preisfilter" }) : null
+            s.priceLimit ? el("span", { className: "price-cap", textContent: s.priceLimit, title: "Gesetzter Preisfilter" }) : null,
+            s.upgrade?.current?.score > 0
+              ? el("span", { className: "price-cap up-cap", textContent: `Dein Item Σ ${fmtScore(s.upgrade.current.score)}` })
+              : null
           )
         ),
+        s.upgrade
+          ? el("button", {
+              className: `icon-act${openUpgrades.has(s.id) ? " is-on" : ""}`,
+              textContent: "⬆",
+              title: "Upgrade-Suche: Gewichte, Vergleichs-Item, Mindestwert",
+              onclick: () => {
+                if (openUpgrades.has(s.id)) openUpgrades.delete(s.id);
+                else openUpgrades.add(s.id);
+                renderSearches();
+              }
+            })
+          : null,
         el("button", { textContent: "Öffnen", onclick: open }),
         s.url.includes("?q=")
           ? null
@@ -371,18 +391,169 @@ async function renderSearches() {
       });
 
       box.append(row);
+      if (s.upgrade && openUpgrades.has(s.id)) box.append(upgradePanel(s));
     });
   });
+}
+
+// ---------- upgrade searches (weighted sum, e.g. from PoB "Trade for these items") ----------
+const Up = globalThis.TDUpgrade;
+const { matchesStat, modLineValue } = globalThis.TDSite;
+const openUpgrades = new Set(); // search ids whose upgrade panel is open
+const fmtScore = (v) => (Math.round(v * 10) / 10).toLocaleString("de-DE");
+
+/** PoB item that fits a search: same slot (PoB-created searches), else the same item kind. */
+function guessCompareItem(s, items) {
+  if (s.slot) {
+    const i = items.findIndex((it) => it.slot === s.slot);
+    if (i >= 0) return i;
+  }
+  const want = detectSlot(s);
+  return want ? items.findIndex((it) => detectSlot({ slot: it.slot, name: `${it.base} ${it.name}` }) === want) : -1;
+}
+
+function upgradePanel(s) {
+  const panel = el("div", { className: "up-panel" }, el("p", { className: "hint small", textContent: "Lade Gewichte …" }));
+  fillUpgradePanel(panel, s).catch((err) => panel.replaceChildren(el("p", { className: "hint small", textContent: err.message })));
+  return panel;
+}
+
+async function fillUpgradePanel(panel, s) {
+  const up = s.upgrade;
+  const weights = [...(up.weights || [])].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
+  let labels = {};
+  try {
+    labels = Up.statTexts(await tradeStats(s.game), weights.map((w) => w.id));
+  } catch {
+    /* show the ids instead */
+  }
+  const texts = Object.fromEntries(Object.entries(labels).map(([id, t]) => [id, normalizeStat(t)]));
+  const maxW = Math.max(...weights.map((w) => Math.abs(w.weight)), 1e-9);
+
+  const pob = await Store.get("pobLast");
+  const items = pob && pob.game === s.game ? pob.items || [] : [];
+  const cur = up.current;
+  const score = (it) => Up.scoreLines(Up.pobItemLines(it, normalizeStat, modLineValue), weights, texts, matchesStat).score;
+  const setCurrent = async (current) => {
+    await Store.updateSearch(s.id, (old) => ({ upgrade: { ...old.upgrade, current } }));
+    renderSearches();
+  };
+
+  // Compare item: an item of the last PoB import, or a score typed in.
+  let selIdx = cur?.slot !== undefined ? items.findIndex((it) => it.slot === cur.slot) : -1;
+  if (!cur && items.length) {
+    const guess = guessCompareItem(s, items);
+    if (guess >= 0 && Object.keys(texts).length) {
+      const it = items[guess];
+      await setCurrent({ score: score(it), label: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`, slot: it.slot });
+      return;
+    }
+  }
+  const select = el(
+    "select",
+    { ariaLabel: "Vergleichs-Item" },
+    el("option", { value: "-1", textContent: items.length ? "– kein Vergleich –" : "– kein PoB-Build geladen –" }),
+    ...items.map((it, i) =>
+      el("option", {
+        value: String(i),
+        textContent: `${it.slotLabel}: ${it.rarity === "RARE" ? `${it.name} (${it.base})` : it.name}`,
+        selected: i === selIdx
+      })
+    )
+  );
+  select.addEventListener("change", () => {
+    const i = Number(select.value);
+    const it = items[i];
+    setCurrent(it ? { score: score(it), label: `${it.slotLabel}: ${it.rarity === "RARE" ? it.base : it.name}`, slot: it.slot } : null);
+  });
+  const manual = el("input", {
+    type: "number",
+    min: "0",
+    step: "1",
+    placeholder: "Score",
+    ariaLabel: "Score des aktuellen Items von Hand",
+    value: cur && cur.slot === undefined ? String(cur.score) : ""
+  });
+  manual.addEventListener("change", () => {
+    const v = Number(manual.value);
+    setCurrent(v > 0 ? { score: v, label: "von Hand" } : null);
+  });
+
+  const pct = Number.isFinite(up.pct) ? up.pct : 10;
+  const minFor = (p) => (cur?.score > 0 ? Math.ceil(cur.score * (1 + p / 100)) : null);
+  const out = el("output", { textContent: `+${pct} %` });
+  const minInfo = el("p", { className: "hint small" });
+  const showMin = (p) => {
+    out.textContent = `+${p} %`;
+    const m = minFor(p);
+    minInfo.textContent = m !== null ? `Mindestwert der Suche: Σ ${m}` : "Erst ein Vergleichs-Item wählen.";
+  };
+  showMin(pct);
+  const range = el("input", { type: "range", min: "0", max: "60", step: "5", value: String(pct), ariaLabel: "Mindestens besser um (Prozent)" });
+  range.addEventListener("input", () => showMin(Number(range.value)));
+  range.addEventListener("change", () => Store.updateSearch(s.id, (old) => ({ upgrade: { ...old.upgrade, pct: Number(range.value) } })));
+
+  const status = el("p", { className: "hint small", role: "status" });
+  const rebuild = el("button", {
+    type: "button",
+    className: "primary",
+    textContent: "Suche mit Mindestwert neu erstellen",
+    disabled: !(cur?.score > 0) || !up.query
+  });
+  rebuild.addEventListener("click", async () => {
+    const min = minFor(Number(range.value));
+    if (min === null || !up.query) return;
+    rebuild.disabled = true;
+    try {
+      status.textContent = "Erstelle Suche auf der Trade-Seite …";
+      const body = Up.withMinimum(up.query, min);
+      const url = await Pob.searchUrl(s.game, s.league || "Standard", body, (sec) => (status.textContent = `Trade-Seite bremst, warte ${sec} s …`));
+      await Store.updateSearch(s.id, (old) => ({ url, upgrade: { ...old.upgrade, query: body, min, pct: Number(range.value) } }));
+      status.textContent = `Neue Suche: Σ ≥ ${min}, nach Score sortiert. Läuft sie schon live, Live einmal neu starten.`;
+      setTimeout(renderSearches, 2500);
+    } catch (err) {
+      status.textContent = `Fehlgeschlagen: ${err.message}`;
+      rebuild.disabled = false;
+    }
+  });
+
+  panel.replaceChildren(
+    el("h4", { textContent: `Gewichte (${weights.length})` }),
+    el(
+      "div",
+      { className: "up-weights" },
+      ...weights.flatMap((w) => [
+        el("span", { className: "up-w-text", textContent: labels[w.id] || w.id, title: w.id }),
+        el("span", { className: "up-w-bar" }, el("i", { style: `width:${Math.round((Math.abs(w.weight) / maxW) * 100)}%` })),
+        el("span", { className: "up-w-val", textContent: String(Math.round(w.weight * 100) / 100) })
+      ])
+    ),
+    el("h4", { textContent: "Vergleichen mit" }),
+    el("div", { className: "up-cmp" }, select, manual),
+    !items.length
+      ? el("p", { className: "hint small", textContent: "Tipp: Oben „PoB importieren“ → Build laden. Danach stehen deine Items hier zur Auswahl." })
+      : null,
+    cur?.score > 0
+      ? el("p", { className: "up-cur" }, "Dein Item: ", el("b", { textContent: `Σ ${fmtScore(cur.score)}` }), cur.label ? ` · ${cur.label}` : "")
+      : null,
+    el("h4", { textContent: "Mindestens besser um" }),
+    el("div", { className: "up-min" }, range, out),
+    minInfo,
+    rebuild,
+    status
+  );
 }
 
 
 // ---------- "★ Aktuelle Suche speichern": choose a folder ----------
 let suggestedName = "";
 let suggestedPriceLimit = "";
+let suggestedUpgrade = null; // weights of the open search, if it is a weighted sum
 
 const currentSearch = () => ({
   name: $("#save-name").value.trim() || suggestedName || "Suche",
   priceLimit: suggestedPriceLimit || "",
+  ...(suggestedUpgrade ? { upgrade: { ...suggestedUpgrade, current: null, pct: 10 } } : {}),
   url: activePage.canonical,
   game: activePage.game,
   league: activePage.league
@@ -443,16 +614,7 @@ let pobBuild = null;
 
 const pobStatus = (msg) => ($("#pob-status").textContent = msg);
 
-async function tradeStats(game) {
-  const key = `tradeStats:${game}`;
-  const cached = (await chrome.storage.local.get(key))[key];
-  if (cached && Date.now() - cached.fetchedAt < 24 * 3600e3) return cached.data;
-  const res = await fetch(Pob.STATS_URL[game], { headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`Trade-Stats HTTP ${res.status}`);
-  const data = await res.json();
-  await chrome.storage.local.set({ [key]: { fetchedAt: Date.now(), data } });
-  return data;
-}
+const tradeStats = (game) => globalThis.TDUpgrade.tradeStats(game);
 
 function renderPobPreview() {
   const box = $("#pob-items");
@@ -520,6 +682,8 @@ $("#pob-load").addEventListener("click", async () => {
     const chosen = $("#pob-game").value;
     build.game = chosen === "auto" ? build.game : chosen;
     pobBuild = build;
+    // Kept as the compare item source for upgrade searches.
+    await Store.set("pobLast", { title: build.title, game: build.game, items: build.items, loadedAt: Date.now() });
     pobStatus(`${build.items.length} Items gefunden · ${build.game === "poe2" ? "PoE 2" : "PoE 1"}`);
     renderPobPreview();
   } catch (err) {
@@ -713,10 +877,26 @@ function liveStatBest(hits) {
   return groups;
 }
 
+// Upgrade score of a hit ("Σ 187 · +31 %"); the best of its search is marked ▲.
+function wscoreChip(h, wbest, baselines) {
+  if (typeof h?.wscore !== "number" || !Number.isFinite(h.wscore)) return null;
+  const key = Store.hitSearchKey(h);
+  const base = baselines.get(key);
+  const best = wbest.get(key);
+  const isBest = Boolean(best && best.count > 1 && h.wscore >= best.max);
+  const delta = base ? Up.deltaText(h.wscore, base) : "";
+  const noUp = base ? h.wscore <= base : false;
+  return el("span", {
+    className: `live-stat live-ws${noUp ? " is-no" : isBest ? " is-best" : ""}`,
+    textContent: `${isBest ? "▲ " : ""}Σ ${fmtScore(h.wscore)}${delta ? ` · ${delta}` : ""}`,
+    title: base ? `Upgrade-Score · dein Item: Σ ${fmtScore(base)}${noUp ? " (kein Upgrade)" : ""}` : "Upgrade-Score dieser Suche"
+  });
+}
+
 // Searched stat values of a hit as chips ("98 to maximum life"); the best value of its search is marked ▲.
-function statsLine(h, best) {
-  const stats = h?.stats;
-  if (!stats || typeof stats !== "object") return null;
+function statsLine(h, best, ws = null) {
+  const stats = h?.stats && typeof h.stats === "object" ? h.stats : {};
+  if (!ws && !Object.keys(stats).length) return null;
   const g = best.get(Store.hitSearchKey(h));
   const chips = Object.entries(stats)
     .filter(([, v]) => typeof v === "number" && Number.isFinite(v))
@@ -735,8 +915,8 @@ function statsLine(h, best) {
             : label
       });
     });
-  if (!chips.length) return null;
-  return el("div", { className: "live-stats" }, ...chips);
+  if (!chips.length && !ws) return null;
+  return el("div", { className: "live-stats" }, ws, ...chips);
 }
 
 $("#live-pin-modes")?.addEventListener("click", async (e) => {
@@ -747,13 +927,14 @@ $("#live-pin-modes")?.addEventListener("click", async (e) => {
 });
 
 async function renderLive() {
-  const [rawHits, settings] = await Promise.all([Store.get("liveHits"), Store.get("settings")]);
+  const [rawHits, settings, searches] = await Promise.all([Store.get("liveHits"), Store.get("settings"), Store.get("searches")]);
+  const baselines = Store.upgradeBaselines(searches);
   const expireSec = resolveExpireSec(settings);
   const cutoff = expireSec > 0 ? Date.now() - expireSec * 1000 : 0;
   const allHits = rawHits || [];
   // The pinned offer (per pin mode) is never auto-expired – only a better one replaces it.
   const pinMode = PIN_MODES[settings.trackerPinMode] ? settings.trackerPinMode : "price";
-  const cheapest = Store.pinnedLiveHit(allHits, pinMode);
+  const cheapest = Store.pinnedLiveHit(allHits, pinMode, baselines);
   const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff || h.id === cheapest?.id) : allHits;
   if (cutoff && hits.length !== allHits.length) {
     Store.pruneLiveHits(expireSec, pinMode).catch(() => {});
@@ -790,6 +971,13 @@ async function renderLive() {
   // Pin the strictly cheapest hit to the very top until a cheaper one arrives.
   const ordered = cheapest ? [cheapest, ...hits.filter((h) => h.id !== cheapest.id)] : hits;
   const statBest = liveStatBest(hits);
+  const wsBest = new Map();
+  for (const h of hits) {
+    if (typeof h.wscore !== "number" || !Number.isFinite(h.wscore)) continue;
+    const k = Store.hitSearchKey(h);
+    const cur = wsBest.get(k) || { max: -Infinity, count: 0 };
+    wsBest.set(k, { max: Math.max(cur.max, h.wscore), count: cur.count + 1 });
+  }
 
   ordered.forEach((h) => {
     const isPinned = Boolean(cheapest && h.id === cheapest.id);
@@ -846,7 +1034,7 @@ async function renderLive() {
             className: "sub",
             textContent: [cleanPrice, h.seller, fmtAgo(h.time)].filter(Boolean).join(" · ")
           }),
-          statsLine(h, statBest),
+          statsLine(h, statBest, wscoreChip(h, wsBest, baselines)),
           ninjaPill
         ),
         el("button", {
@@ -1179,11 +1367,24 @@ async function refreshActivePage() {
   if (canSave) {
     suggestedName = (tab.title || "").replace(/\s*[-|–].*$/, "");
     suggestedPriceLimit = "";
+    suggestedUpgrade = null;
     // Prefer the item name and buyout price filter from the page, if the content script answers.
     try {
       const res = await chrome.tabs.sendMessage(tab.id, { type: "get-search-name" });
       if (res?.name) suggestedName = res.name;
       if (res?.priceLimit) suggestedPriceLimit = res.priceLimit;
+      if (res?.upgrade?.weights?.length) {
+        suggestedUpgrade = res.upgrade;
+        // Searches saved before upgrade searches existed learn their weights here.
+        const url = activePage.canonical;
+        const searches = await Store.get("searches");
+        if (searches.some((s) => s.url === url && !s.upgrade)) {
+          await Store.update("searches", (list) =>
+            list.map((s) => (s.url === url && !s.upgrade ? { ...s, upgrade: { ...res.upgrade, current: null, pct: 10 } } : s))
+          );
+          renderSearches();
+        }
+      }
     } catch {
       /* page not ready or content script missing – keep the title */
     }

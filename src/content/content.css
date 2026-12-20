@@ -1006,3 +1006,66 @@
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   text-transform: uppercase;
 }
+
+/* ---------- upgrade search (weighted sum) ---------- */
+.td-wscore {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border: 1px solid rgba(224, 181, 82, 0.45);
+  background: rgba(40, 30, 10, 0.6);
+  color: #e7d9bf;
+  font: 12px/1.25 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+  text-align: left;
+  cursor: help;
+}
+.td-wscore-sum {
+  color: #e0b552;
+  font-size: 15px;
+  font-weight: 700;
+}
+.td-wscore--up .td-wscore-delta {
+  color: #7fdc7f;
+}
+.td-wscore--down .td-wscore-delta {
+  color: #d98a7a;
+}
+.td-ws-best {
+  position: relative;
+  box-shadow: inset 3px 0 0 #62c462;
+}
+.td-ws-best-tag {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  z-index: 5;
+  padding: 2px 8px 1px;
+  border: 1px solid rgba(98, 196, 98, 0.8);
+  background: rgba(14, 34, 14, 0.85);
+  color: #9be89b;
+  font: 12px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+#td-upgrade-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  border: 1px solid #6b4a26;
+  background: rgba(30, 22, 10, 0.78);
+  backdrop-filter: blur(4px);
+  color: #e7d9bf;
+  font: 13px/1.3 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+}
+#td-upgrade-bar b {
+  color: #e0b552;
+}
+#td-upgrade-bar .td-upgrade-hint {
+  color: #a38d6d;
+}

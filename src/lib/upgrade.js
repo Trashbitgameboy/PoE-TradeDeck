@@ -115,33 +115,56 @@
    *  lines:   [{ norm, value, ids: [statId…] }] – the item's mod lines (normalised text,
    *           rolled value, stat ids the line is known to carry, if any)
    *  weights: [{ id, weight }]
-   *  texts:   { id: normalised stat text } – for lines without a known id
-   * A line matching a stat by id wins; otherwise it is matched by text. For pseudo
-   * stats ("+# total maximum Life") a line showing exactly that total is taken alone
-   * so the total is not counted twice.
+   *  texts:   { id: normalised stat text } – for stats no line carries by id
+   * Lines matching a weighted stat by id are used first; the remaining lines are
+   * matched by text. For pseudo stats ("+# total maximum Life") a line showing
+   * exactly that total is taken alone so the total is not counted twice.
    * Returns { score, parts: [{ id, value, weight }] }.
    */
   function scoreLines(lines, weights, texts, matchesStat) {
+    const usable = lines.filter((l) => l && l.value !== null && Number.isFinite(l.value));
+    const used = new Set();
+    const values = new Map();
+    for (const { id } of weights) {
+      const byId = usable.filter((l) => l.ids?.includes(id));
+      if (!byId.length) continue;
+      byId.forEach((l) => used.add(l));
+      values.set(id, byId.reduce((a, l) => a + l.value, 0));
+    }
+    for (const { id } of weights) {
+      if (values.has(id)) continue;
+      const norm = texts?.[id];
+      if (!norm) continue;
+      const free = usable.filter((l) => !used.has(l));
+      const exact = free.filter((l) => l.norm === norm);
+      const hits = id.startsWith("pseudo.") && exact.length ? exact.slice(0, 1) : free.filter((l) => matchesStat(l.norm, norm));
+      if (hits.length) values.set(id, hits.reduce((a, l) => a + l.value, 0));
+    }
     let score = 0;
     const parts = [];
     for (const { id, weight } of weights) {
-      const byId = lines.filter((l) => l.value !== null && l.ids?.includes(id));
-      let used = byId;
-      if (!used.length) {
-        const norm = texts?.[id];
-        if (!norm) continue;
-        const exact = lines.filter((l) => l.value !== null && l.norm === norm);
-        used =
-          id.startsWith("pseudo.") && exact.length
-            ? exact.slice(0, 1)
-            : lines.filter((l) => l.value !== null && !l.ids?.length && matchesStat(l.norm, norm));
-      }
-      if (!used.length) continue;
-      const value = used.reduce((a, l) => a + l.value, 0);
+      if (!values.has(id)) continue;
+      const value = values.get(id);
       score += value * weight;
       parts.push({ id, value: round(value), weight });
     }
     return { score: round(score), parts };
+  }
+
+  /** Mod lines of a PoB item ({ implicits, explicits } with { text }) for scoreLines. */
+  function pobItemLines(item, normalize, valueOf) {
+    return [...(item?.implicits || []), ...(item?.explicits || [])].map((m) => ({
+      norm: normalize(m.text),
+      value: valueOf(m.text),
+      ids: []
+    }));
+  }
+
+  /** A trade query in the shape the search API takes: { query, sort }. */
+  function asSearchBody(q) {
+    if (!q || typeof q !== "object") return null;
+    if (q.query && typeof q.query === "object") return { query: q.query, sort: q.sort || { price: "asc" } };
+    return { query: q, sort: { price: "asc" } };
   }
 
   const round = (v) => Math.round(v * 100) / 100;
@@ -173,6 +196,8 @@
     tradeStats,
     statTexts,
     scoreLines,
+    pobItemLines,
+    asSearchBody,
     deltaText,
     withMinimum,
     STATS_URL

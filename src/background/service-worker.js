@@ -1,5 +1,5 @@
 /* PoE TradeDeck – service worker (Chrome) / background event page (Firefox). */
-if (typeof importScripts === "function") importScripts("../lib/storage.js", "../lib/update.js", "ninja.js");
+if (typeof importScripts === "function") importScripts("../lib/storage.js", "../lib/update.js", "../lib/upgrade.js", "ninja.js");
 
 const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
 
@@ -12,6 +12,20 @@ function cleanStats(stats) {
   }
   return Object.keys(out).length ? out : null;
 }
+
+const finiteOrNull = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+// Texts of trade stat ids for upgrade searches (the content script cannot fetch the
+// stat list cross-origin on pathofexile2.com). Cached for a day, see lib/upgrade.js.
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type !== "trade-stat-texts") return;
+  const game = msg.game === "poe2" ? "poe2" : "poe1";
+  const ids = Array.isArray(msg.ids) ? msg.ids.filter((id) => typeof id === "string").slice(0, 200) : [];
+  TDUpgrade.tradeStats(game)
+    .then((data) => sendResponse({ ok: true, texts: TDUpgrade.statTexts(data, ids) }))
+    .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+  return true;
+});
 
 // poe.ninja snapshots for the content script (cached, see ninja.js).
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -319,8 +333,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const stats = cleanStats(msg.stats);
     const search = typeof msg.search === "string" ? msg.search : "";
     const rowId = typeof msg.rowId === "string" ? msg.rowId : "";
-    TDStore.setLiveHitStats(rowId, search, stats)
-      .then((found) => (found ? true : new Promise((r) => setTimeout(r, 600)).then(() => TDStore.setLiveHitStats(rowId, search, stats))))
+    const wscore = finiteOrNull(msg.wscore);
+    TDStore.setLiveHitStats(rowId, search, stats, wscore)
+      .then((found) =>
+        found ? true : new Promise((r) => setTimeout(r, 600)).then(() => TDStore.setLiveHitStats(rowId, search, stats, wscore))
+      )
       .catch(() => {});
     return;
   }
@@ -336,6 +353,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     url: msg.url || "",
     search: typeof msg.search === "string" ? msg.search : "",
     stats: cleanStats(msg.stats),
+    wscore: finiteOrNull(msg.wscore),
     ninja: msg.ninja || null,
     tabId
   }).catch(() => {});
