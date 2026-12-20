@@ -121,6 +121,20 @@
     return formatUnit(value, baseUnit(snap), snap);
   }
 
+  /** Value in all major currencies available in the snapshot, e.g. ["5.08 c", "70 ex", "0.23 div"]. */
+  function formatAll(value, snap) {
+    if (value === null || value === undefined || !snap) return [];
+    const order = ["chaos", "exalted", "divine", snap.primary, snap.secondary];
+    const seen = new Set();
+    const out = [];
+    for (const u of order) {
+      if (!u || seen.has(u) || !(snap.values?.[u] > 0)) continue;
+      seen.add(u);
+      out.push(formatUnit(value, u, snap));
+    }
+    return out;
+  }
+
   const uniqueValue = (name, snap, baseType = "") => {
     const n = (name || "").toLowerCase().trim();
     const b = (baseType || "").toLowerCase().trim();
@@ -137,8 +151,10 @@
     resolveCurrency,
     toPrimary,
     baseUnit,
+    formatUnit,
     formatPrimary,
     formatBase,
+    formatAll,
     uniqueValue,
     deviation
   };

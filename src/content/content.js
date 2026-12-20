@@ -32,6 +32,7 @@
 
   async function loadState() {
     state.settings = await Store.get("settings");
+    document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
   }
 
   let audioCtx;
@@ -189,8 +190,8 @@
       // listed in the big currency (div) -> show small base currency;
       // listed in anything else (e.g. exalted in PoE 2) -> show natural unit (c or div).
       const parts = [];
+      const listedId = price ? Pricing.resolveCurrency(price.currency, snap) : null;
       if (value !== null) {
-        const listedId = Pricing.resolveCurrency(price.currency, snap);
         const baseId = Pricing.baseUnit(snap);
         const listedInBase = listedId === baseId;
         const listedInBig = listedId && !listedInBase && (listedId === snap.primary || listedId === snap.secondary);
@@ -203,14 +204,29 @@
       const ninjaValue = Pricing.uniqueValue(name, snap, baseType);
       let cls = "";
       if (ninjaValue !== null) {
+        const primaryLabel = Pricing.formatPrimary(ninjaValue, snap);
+        const sameUnitLabel = listedId ? Pricing.formatUnit(ninjaValue, listedId, snap) : "";
+        const ninjaPriceText =
+          sameUnitLabel && sameUnitLabel !== primaryLabel ? `${sameUnitLabel} (${primaryLabel})` : primaryLabel;
         const dev = Pricing.deviation(value, ninjaValue);
-        let devText = "";
+        let verdict = "";
         if (dev !== null) {
           const pct = Math.round(dev * 100);
-          devText = ` · ${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
-          cls = dev <= -0.1 ? "td-price--good" : dev >= 0.25 ? "td-price--bad" : "td-price--fair";
+          if (dev >= 0.25) {
+            verdict = `+${pct} % über Marktwert`;
+            cls = "td-price--bad";
+          } else if (dev >= 0.1) {
+            verdict = `+${pct} % über Marktwert`;
+            cls = "td-price--warn";
+          } else if (dev <= -0.1) {
+            verdict = `−${Math.abs(pct)} % unter Marktwert`;
+            cls = "td-price--good";
+          } else {
+            verdict = pct === 0 ? "Marktwert" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)} % Marktwert`;
+            cls = "td-price--fair";
+          }
         }
-        parts.push({ text: `${Pricing.formatPrimary(ninjaValue, snap)}${devText}`, ninja: true });
+        parts.push({ text: `poe.ninja: ${ninjaPriceText}`, sub: verdict, ninja: true });
       }
 
       if (!parts.length) {
@@ -228,12 +244,22 @@
                 span.title = "Klicken: Infos zum poe.ninja-Preis";
                 span.tabIndex = 0;
                 span.setAttribute("role", "button");
+                const top = document.createElement("span");
+                top.className = "td-price-ninja-head";
                 const icon = document.createElement("i");
                 icon.className = "td-ninja-icon";
                 icon.setAttribute("aria-label", "poe.ninja");
-                span.append(icon);
+                top.append(icon, p.text);
+                span.append(top);
+                if (p.sub) {
+                  const sub = document.createElement("span");
+                  sub.className = "td-price-ninja-sub";
+                  sub.textContent = p.sub;
+                  span.append(sub);
+                }
+              } else {
+                span.append(p.text);
               }
-              span.append(p.text);
               return span;
             })
           );
@@ -287,11 +313,7 @@
     const ninjaValue = Pricing.uniqueValue(name, snap, baseType);
     const value = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
     const dev = Pricing.deviation(value, ninjaValue);
-    const both = (v) => {
-      const base = Pricing.formatBase(v, snap);
-      const big = Pricing.formatPrimary(v, snap);
-      return big && big !== base ? `${base} (≈ ${big})` : base;
-    };
+    const allCurrencies = (v) => Pricing.formatAll(v, snap).join(" · ") || Pricing.formatPrimary(v, snap);
 
     const pop = document.createElement("div");
     pop.id = "td-ninja-pop";
@@ -313,13 +335,14 @@
       if (cls) dd.className = cls;
       dl.append(dt, dd);
     };
-    add("Item", name || "—");
-    add("Ninja-Preis", ninjaValue !== null ? both(ninjaValue) : "keine Daten");
-    if (value !== null) add("Dieses Angebot", both(value));
+    add("Item", baseType && baseType !== name ? `${name} (${baseType})` : name || "—");
+    add("poe.ninja", ninjaValue !== null ? allCurrencies(ninjaValue) : "keine Daten");
+    if (value !== null) add("Dieses Angebot", allCurrencies(value));
     if (dev !== null) {
       const pct = Math.round(Math.abs(dev) * 100);
-      const verdict = dev <= -0.1 ? "günstiger" : dev >= 0.25 ? "teurer" : dev < 0 ? "günstiger" : "teurer";
-      add("Abweichung", pct === 0 ? "genau Ninja-Preis" : `${pct} % ${verdict}`, dev <= -0.1 ? "td-good" : dev >= 0.25 ? "td-bad" : "");
+      const verdict = dev > 0 ? "über Marktwert" : dev < 0 ? "unter Marktwert" : "genau Marktwert";
+      const devCls = dev <= -0.1 ? "td-good" : dev >= 0.25 ? "td-bad" : dev >= 0.1 ? "td-warn" : "";
+      add("Abweichung", pct === 0 ? "genau Marktwert" : `${pct} % ${verdict}`, devCls);
     }
     add("Liga", `${snap.league} · ${snap.game === "poe2" ? "PoE 2" : "PoE 1"}`);
     add("Stand", `${ago(snap.fetchedAt)}${snap.stale ? " (poe.ninja gerade nicht erreichbar)" : ""}`);
@@ -332,7 +355,7 @@
     const foot = document.createElement("div");
     foot.className = "td-pop-foot";
     const link = document.createElement("a");
-    link.href = "https://poe.ninja";
+    link.href = `https://poe.ninja/${snap.game}/economy`;
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = "poe.ninja öffnen";

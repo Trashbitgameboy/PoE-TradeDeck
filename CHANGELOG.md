@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.6] – 2026-12-20
+
+### Hinzugefügt
+- Marktwert-Hinweis direkt am Angebot in einem kompakten zweizeiligen Kasten mit farbigem Rahmen (grün ab −10 % unter Marktwert, orange ab +10 % über Marktwert, rot ab +25 % über Marktwert) und poe.ninja-Preis in Angebots- und Basiswährung
+- poe.ninja-Info-Popover zeigt den Marktpreis jetzt in allen verfügbaren Währungen (Chaos, Exalted, Divine) und verlinkt direkt auf `poe.ninja/<game>/economy`
+- Alle 5 aktiven Skins (Klassisch, Minimal, PoB-Stil, Pixel-RPG, Decker) gelten jetzt live auch für die Overlays auf der Trade-Seite (Ninja-Box, Popover, „◆ Günstigstes Angebot“ und Mod-Zähler)
+
 ## [0.6.5] – 2026-12-20
 
 ### Behoben

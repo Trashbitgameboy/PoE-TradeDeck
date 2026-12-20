@@ -28,11 +28,19 @@
       }
     },
     poe2: {
-      game: "poe2", league: "Standard", fetchedAt: now, primary: "exalted", secondary: "divine",
-      values: { exalted: 1, divine: 22, chaos: 1.9 },
-      labels: { exalted: "ex", divine: "div", chaos: "c" },
-      aliases: { "exalted orb": "exalted", "divine orb": "divine" },
-      uniques: { "atziri's disdain": 3.2 * 22, "kaom's heart": 2 * 22, "the taming": 30, "ashes of the stars": 6 * 22 }
+      game: "poe2", league: "Conquerors of Wraeclast", fetchedAt: now, primary: "divine", secondary: "chaos",
+      values: { divine: 1, chaos: 1 / 22.34, exalted: 1 / 306.3 },
+      labels: { divine: "div", chaos: "c", exalted: "ex" },
+      aliases: { "exalted orb": "exalted", "divine orb": "divine", "chaos orb": "chaos" },
+      uniques: {
+        "blood price": 0.2276,
+        "blood price fierce greathelm": 0.2276,
+        "blood price runemastered fierce greathelm": 0.6826,
+        "atziri's disdain": 3.2,
+        "kaom's heart": 2,
+        "the taming": 0.45,
+        "ashes of the stars": 6
+      }
     }
   };
 
