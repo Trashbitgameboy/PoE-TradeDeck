@@ -1856,6 +1856,24 @@ body[data-skin="pixel"] {
   margin-bottom: 12px;
 }
 
+/* "Automatisch nach Updates suchen" with its "Jetzt prüfen" button on one line */
+.update-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.update-row .check {
+  flex: 1;
+  min-width: 0;
+}
+.update-row .ghost {
+  flex: none;
+  white-space: nowrap;
+}
+.set-card .update-settings > .check:first-of-type {
+  margin-top: 8px;
+}
+
 /* ---------- update notice (lib/update.js) ---------- */
 .update {
   margin: 10px 12px 0;
@@ -2557,13 +2575,15 @@ body[data-skin="classic"] {
 }
 
 /* In-page dock (Links / Unten): real live transparency right over the PoE trade website */
+/* The blur sits on <html>, not <body>: a backdrop-filter on body would become the containing
+   block of position:fixed children and push the ❯ collapse handle off the viewport centre. */
 html:has(body.is-dock[data-skin="classic"]) {
   background: transparent;
+  backdrop-filter: blur(4px);
 }
 body.is-dock[data-skin="classic"] {
   background-color: transparent;
   background-image: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72));
-  backdrop-filter: blur(4px);
 }
 
 /* header: dark translucent strip with the gold title, like the site's main navigation */

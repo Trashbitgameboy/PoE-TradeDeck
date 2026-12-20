@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.34] – 2026-12-20
+
+### Geändert
+- **Buttons neu angeordnet:** „Jetzt prüfen“ sitzt unter **⚙ → Updates** jetzt direkt rechts neben „Automatisch nach Updates suchen“, „↻ Neu laden“ steht unten neben „App zurücksetzen“
+
+### Behoben
+- **Ein-/Ausklapp-Griffe auf einer Höhe:** Der Logo-Griff auf der Trade-Seite und der `❯`-Griff der Seitenleiste sind jetzt in allen Skins exakt gleich hoch und auf einer Linie – im **Classic**-Skin rutschte der `❯`-Griff zudem durch den Blur-Hintergrund deutlich nach unten
+
 ## [0.6.33] – 2026-12-20
 
 ### Geändert

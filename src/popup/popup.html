@@ -153,14 +153,13 @@
         <details class="set-card set-collapse" open>
           <summary class="set-title">Updates</summary>
           <div class="update-settings">
-            <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen</label>
+            <div class="update-row">
+              <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen</label>
+              <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
+            </div>
             <p id="update-status" class="hint small" role="status"></p>
             <label class="check"><input type="checkbox" id="set-autoinstall" /> Updates automatisch installieren (Helfer)</label>
             <p id="helper-status" class="hint small helper-status"></p>
-            <div class="backup">
-              <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
-              <button type="button" id="update-reload-2" class="ghost">↻ Neu laden</button>
-            </div>
           </div>
         </details>
 
@@ -171,6 +170,7 @@
             <label class="ghost file">Importieren<input type="file" id="import" accept="application/json" hidden /></label>
           </div>
           <div class="backup">
+            <button type="button" id="update-reload-2" class="ghost">↻ Neu laden</button>
             <button type="button" id="reset-app" class="ghost danger">App zurücksetzen</button>
           </div>
         </div>

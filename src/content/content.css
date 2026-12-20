@@ -634,6 +634,16 @@
   border-radius: 0 !important;
 }
 
+/* Side docks: the logo handle has the same outer height (48px) as the panel's ❯ collapse
+   handle (border-box there), so both sit exactly on one line in every skin. */
+:root:not([data-td-dock]) #td-dock-toggle,
+[data-td-dock="right"] #td-dock-toggle,
+[data-td-dock="left"] #td-dock-toggle {
+  box-sizing: border-box;
+  width: 56px;
+  height: 48px;
+}
+
 /* ---------- in-page floating overlay panel (right / left) ---------- */
 #td-dock-frame {
   position: fixed;
