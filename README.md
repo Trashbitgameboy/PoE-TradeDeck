@@ -24,7 +24,8 @@
 |---|---|---|
 | ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder im Popup speichern, in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
 | 💬 | **Whisper-Verlauf** | Jede kopierte Whisper-Nachricht wird mit Item, Preis und Seller gespeichert. Später durchsuchbar und mit einem Klick erneut kopierbar. |
-| ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ⛔-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
+| ◆ | **Gesuchte Mods hervorheben** | Mods, die zu den Stat-Filtern deiner Suche passen, leuchten in den Ergebnissen. Jedes Angebot zeigt dazu an, wie viele der gesuchten Mods es hat, z. B. „✓ 2/3“. Eigene Begriffe aus den Einstellungen werden immer in Blau markiert. |
+| ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
 

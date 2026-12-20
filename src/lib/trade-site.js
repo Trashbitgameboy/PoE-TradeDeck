@@ -12,7 +12,12 @@
     itemName: ".itemName, .itemHeader .itemName",
     typeLine: ".typeLine, .itemHeader .typeLine",
     price: "[data-field='price'], .price",
-    whisperButton: "button.whisper-btn, button[class*='whisper'], .btn.direct-btn"
+    whisperButton: "button.whisper-btn, button[class*='whisper'], .btn.direct-btn",
+    // Mod lines inside a result item.
+    modLine:
+      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod",
+    // Titles of the stat filters in the search form ("+# to maximum Life").
+    statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title"
   };
 
   // PoE 1: https://www.pathofexile.com/trade/search/Settlers/AbC123/live
@@ -64,5 +69,44 @@
 
   const getPrice = (row) => text(row.querySelector(SELECTORS.price)).replace(/^(?:exact|asking|fixed|genauer)?\s*(?:price|preis):?\s*/i, "");
 
-  globalThis.TDSite = { SELECTORS, parseUrl, getSeller, getItem, getPrice };
+  // ---------- searched mods ----------
+  const MOD_TYPES = /^(explicit|implicit|pseudo|crafted|fractured|enchant|rune|desecrated|sanctum|veiled|scourge)\s+/i;
+
+  /** "+87 to maximum Life (Local)" -> "# to maximum life" so filters and mods compare equal. */
+  function normalizeStat(raw) {
+    return (raw || "")
+      .replace(MOD_TYPES, "")
+      .replace(/\((local|global|crafted|fractured|implicit|enchant|rune)\)/gi, "")
+      .replace(/\(\s*[-+]?[\d.]+\s*[-–]\s*[-+]?[\d.]+\s*\)/g, "#") // value ranges "(10–15)"
+      .replace(/[-+]?\d+(?:[.,]\d+)?/g, "#")
+      .replace(/[+]/g, "")
+      .replace(/#\s*%/g, "#%")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  /** Stat templates of the current search, normalised. Only titles with a "#" are stats. */
+  function getSearchedStats(root = document) {
+    const out = new Set();
+    root.querySelectorAll(SELECTORS.statFilterTitle).forEach((el) => {
+      if (el.closest(".row[data-id]")) return;
+      const t = text(el);
+      if (t.includes("#")) out.add(normalizeStat(t));
+    });
+    return [...out].filter(Boolean);
+  }
+
+  const getModLines = (row) => [...row.querySelectorAll(SELECTORS.modLine)];
+
+  globalThis.TDSite = {
+    SELECTORS,
+    parseUrl,
+    getSeller,
+    getItem,
+    getPrice,
+    normalizeStat,
+    getSearchedStats,
+    getModLines
+  };
 })();

@@ -154,7 +154,8 @@ body {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 6px 8px;
   border: 1px solid #3c3c3c;
   border-radius: 2px;
@@ -168,7 +169,8 @@ input::placeholder {
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   border-color: var(--line-hi);
   outline: none;
   box-shadow: 0 0 0 1px #3b2711;
@@ -363,6 +365,18 @@ hr {
   margin: 14px 0;
   border: 0;
   background: linear-gradient(90deg, transparent, #6b4a26, transparent);
+}
+
+.stack-label {
+  display: block;
+  margin: 10px 0 5px;
+  color: var(--text);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
 }
 
 .skin-hint {

@@ -41,7 +41,7 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
     <button id="v-popup" aria-pressed="false">Popup</button>
   </div>
 </header>
-<p class="guide" style="margin:0">Probier: <b>✕</b> neben einem Seller · <b>Whisper</b> klicken · <b>Live-Treffer simulieren</b> · <b>★ Suche speichern</b> unten rechts. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
+<p class="guide" style="margin:0">Probier: <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
@@ -63,7 +63,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .status{width:100%;color:var(--muted);font:500 14px var(--sc);text-align:center}
 .status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e74c3c;margin-right:6px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
+.filter-group{padding:10px 12px 12px;border-bottom:1px solid var(--line);background:#0b0907}
+.fg-head{margin-bottom:8px;color:var(--bright);font:500 16px var(--sc);border-bottom:1px solid #2a231b;padding-bottom:4px}
+#filter-list{display:flex;flex-direction:column;gap:4px}
+.filter{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 0 0 10px;border:1px solid #2c2c2c;background:#050505}
+.filter-title{flex:1;color:#c8c8c8;font-size:15px}
+.filter .rm{min-width:40px;min-height:36px;border:0;border-left:1px solid #2c2c2c;background:none;color:#8a5a4e}
+.filter .rm:hover{color:#ff8e7c}
+.none{margin:0;color:var(--muted);font-style:italic}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{min-height:34px;padding:0 10px;border:1px dashed var(--line-hi);background:none;color:var(--ink);font-size:14px}
+.presets button:hover{color:var(--bright);border-style:solid}
 .resultset{display:flex;flex-direction:column}
+.mods .explicitMod{padding:1px 14px}
 .row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid #1d1914}
 .row:nth-child(even){background:#0a0907}
 .row .art{width:64px;height:64px;display:grid;place-items:center;border:1px solid #2a231b;background:radial-gradient(#1a140d,#050403);font:700 26px var(--sc)}
@@ -73,6 +85,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .itemName,.typeLine{font:500 17px var(--sc);color:var(--unique)}
 .row.rare .itemName,.row.rare .typeLine{color:var(--rare)}
 .mods{margin-top:6px;color:var(--magic);font-size:15px}
+.mods .td-mod-count{margin:2px auto 4px}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
 .price{color:var(--bright);font:500 16px var(--sc)}
 .price small{color:var(--muted);font-size:13px}
@@ -107,6 +120,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
       <span class="fake-input">Search Items...</span>
       <button class="live" id="live">+ Live-Treffer</button>
       <span class="status"><i></i>Live Search aktiv · neue Treffer erscheinen oben</span>
+    </div>
+    <div class="filter-group" aria-label="Stat Filters">
+      <div class="fg-head">Stat Filters</div>
+      <div id="filter-list"></div>
+      <div class="presets" id="presets"></div>
     </div>
     <div class="resultset" id="results"></div>
   </section>
@@ -146,24 +164,30 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
   };
   const ITEMS = {
     poe1: [
-      ["Headhunter", "Leather Belt", "+40 to maximum Life", "210 × divine", "ExileGuy", "u"],
-      ["Mageblood", "Heavy Belt", "4 Magic Utility Flasks", "155 × divine", "PriceFixer99", "u"],
-      ["Doom Grip", "Titan Gauntlets", "+91 to maximum Life", "45 × chaos", "Krangle_Sells", "r"],
-      ["Aegis Aurora", "Champion Kite Shield", "+4% Fire Resistance", "9 × divine", "DivineDrip", "u"],
-      ["Storm Loop", "Two-Stone Ring", "+38% Lightning Resistance", "30 × chaos", "MapDevice_Mike", "r"]
+      ["Headhunter", "Leather Belt", ["+40 to maximum Life", "+50 to Strength", "+20 to Dexterity"], "210 × divine", "ExileGuy", "u"],
+      ["Mageblood", "Heavy Belt", ["+30 to Dexterity", "Magic Utility Flasks are always active"], "155 × divine", "PriceFixer99", "u"],
+      ["Doom Grip", "Titan Gauntlets", ["+91 to maximum Life", "+42% to Fire Resistance", "+18% to Cold Resistance"], "45 × chaos", "Krangle_Sells", "r"],
+      ["Aegis Aurora", "Champion Kite Shield", ["+4% to Fire Resistance", "+120% increased Armour and Energy Shield"], "9 × divine", "DivineDrip", "u"],
+      ["Storm Loop", "Two-Stone Ring", ["+38% to Lightning Resistance", "+67 to maximum Life", "+31% to Fire Resistance"], "30 × chaos", "MapDevice_Mike", "r"]
     ],
     poe2: [
-      ["Death Song", "Gemini Bow", "Bow Attacks fire 3 additional Arrows", "12 × exalted", "Wraeclast_Wren", "r"],
-      ["Atziri's Disdain", "Gold Circlet", "+(10–15)% to Chaos Resistance", "4 × divine", "PriceFixer99", "u"],
-      ["Grim Bane", "Expert Shortbow", "+3 to Level of all Projectile Skills", "60 × exalted", "TwoToneTom", "r"]
+      ["Death Song", "Gemini Bow", ["Bow Attacks fire 3 additional Arrows", "18% increased Attack Speed", "Adds 12 to 24 Physical Damage"], "12 × exalted", "Wraeclast_Wren", "r"],
+      ["Atziri's Disdain", "Gold Circlet", ["+(10–15)% to Chaos Resistance", "+55 to maximum Life"], "4 × divine", "PriceFixer99", "u"],
+      ["Grim Bane", "Expert Shortbow", ["+3 to Level of all Projectile Skills", "12% increased Attack Speed", "+80 to maximum Life"], "60 × exalted", "TwoToneTom", "r"]
     ],
     live: [
-      ["Kaom's Heart", "Glorious Plate", "+500 to maximum Life", "4 × divine", "FlipMaster"],
-      ["Rage Hold", "Stealth Gloves", "+75 to maximum Life", "20 × chaos", "SnipeQueen"],
-      ["The Taming", "Prismatic Ring", "+20% to all Elemental Resistances", "35 × chaos", "PriceFixer99"],
-      ["Ashes of the Stars", "Onyx Amulet", "+30% to Quality of all Skill Gems", "18 × divine", "AtlasAndy"]
+      ["Kaom's Heart", "Glorious Plate", ["+500 to maximum Life", "+25% to Fire Resistance"], "4 × divine", "FlipMaster"],
+      ["Rage Hold", "Stealth Gloves", ["+75 to maximum Life", "+40% to Cold Resistance"], "20 × chaos", "SnipeQueen", "r"],
+      ["The Taming", "Prismatic Ring", ["+20% to all Elemental Resistances"], "35 × chaos", "PriceFixer99"],
+      ["Ashes of the Stars", "Onyx Amulet", ["+30% to Quality of all Skill Gems", "+1 to Level of all Skill Gems"], "18 × divine", "AtlasAndy"]
     ]
   };
+  const FILTERS = {
+    poe1: ["+# to maximum Life", "+#% to Fire Resistance"],
+    poe2: ["+# to maximum Life", "#% increased Attack Speed"]
+  };
+  const PRESETS = ["+# to maximum Life", "+#% to Fire Resistance", "+#% to Cold Resistance", "+#% to Lightning Resistance", "#% increased Attack Speed", "+# to Strength"];
+  let filters = [];
 
   let game = "poe1", n = 0, liveIdx = 0;
 
@@ -173,7 +197,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     const whisper = `@${ign} Hi, I would like to buy your ${name} ${type} listed for ${price.replace(" × ", " ")} in ${g === "poe2" ? "Standard" : "Settlers"}`;
     return `<div class="row ${rarity === "r" ? "rare" : ""}" data-id="demo-${n}">
       <div class="art" style="color:${rarity === "r" ? "var(--rare)" : "var(--unique)"}">${esc(name[0])}</div>
-      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${esc(mod)}</div></div>
+      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${mod.map((m) => `<div class="explicitMod">${esc(m)}</div>`).join("")}</div></div>
       <div class="right">
         <span class="price" data-field="price"><small>Exact Price:</small> ${esc(price)}</span>
         <span class="profile-link">IGN: <a href="/account/view-profile/${encodeURIComponent(seller)}">${esc(seller)}</a></span>
@@ -187,9 +211,27 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     $("url").textContent = URLS[g].replace("https://", "");
     $("g1").setAttribute("aria-pressed", g === "poe1");
     $("g2").setAttribute("aria-pressed", g === "poe2");
+    filters = [...FILTERS[g]];
+    renderFilters();
     $("results").innerHTML = ITEMS[g].map((it) => rowHtml(it, g)).join("");
     $("popup").contentWindow?.location.reload();
   }
+
+  function renderFilters() {
+    $("filter-list").innerHTML = filters.length
+      ? filters.map((f, i) => `<div class="filter"><span class="filter-title">${esc(f)}</span><button class="rm" data-i="${i}" aria-label="Filter entfernen">✕</button></div>`).join("")
+      : '<p class="none">Keine Stat-Filter – füge unten einen hinzu.</p>';
+    $("presets").innerHTML = PRESETS.filter((p) => !filters.includes(p))
+      .map((p) => `<button data-p="${esc(p)}" title="Filter hinzufügen">${esc(p)}</button>`).join("");
+  }
+  $("filter-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".rm");
+    if (b) { filters.splice(Number(b.dataset.i), 1); renderFilters(); }
+  });
+  $("presets").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]");
+    if (b) { filters.push(b.dataset.p); renderFilters(); }
+  });
 
   $("g1").onclick = () => setGame("poe1");
   $("g2").onclick = () => setGame("poe2");

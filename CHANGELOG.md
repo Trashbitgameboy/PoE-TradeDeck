@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- Gesuchte Mods hervorheben: Die Stat-Filter der aktuellen Suche werden in den Ergebnissen markiert, dazu zeigt jedes Angebot eine Anzeige wie „✓ 2/3 gesuchte Mods“
+- Eigene Highlight-Begriffe in den Einstellungen; diese Mods werden immer markiert, in Blau
 - Skin-Auswahl in den Einstellungen: „Klassisch“ ist aktiv, weitere Skins sind als „bald“ vorbereitet
 - Klickbare Demo (`npm run demo`): echter Erweiterungs-Code auf einer nachgebauten Trade-Seite
 - Das Popup aktualisiert sich live, wenn sich Daten auf der Trade-Seite ändern

@@ -15,7 +15,7 @@
       { id: "w1", text: "@ExileGuy Hi, I would like to buy your Headhunter Leather Belt listed for 210 divine in Settlers", seller: "ExileGuy", item: "Headhunter Leather Belt", price: "210 × divine", game: "poe1", createdAt: now - 72e5 }
     ],
     blacklist: [{ account: "PriceFixer99", note: "Preis-Fixer", createdAt: now - 2e8 }],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200 }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200, highlightMods: true, highlightTerms: ["Strength"], skin: "classic" }
   };
 
   const listeners = [];

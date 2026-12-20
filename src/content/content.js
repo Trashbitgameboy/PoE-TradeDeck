@@ -4,7 +4,8 @@
  * and a small "save search" button on the page.
  */
 (() => {
-  const { SELECTORS, parseUrl, getSeller, getItem, getPrice } = globalThis.TDSite;
+  const { SELECTORS, parseUrl, getSeller, getItem, getPrice, normalizeStat, getSearchedStats, getModLines } =
+    globalThis.TDSite;
   const Store = globalThis.TDStore;
 
   const state = {
@@ -109,6 +110,54 @@
     document.querySelectorAll(SELECTORS.resultRow).forEach(handleNewRow);
   }
 
+  // ---------- searched-mod highlighting ----------
+  function setText(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+  }
+
+  function highlightRow(row, searched, terms) {
+    const on = state.settings.highlightMods;
+    const matched = new Set();
+
+    for (const line of getModLines(row)) {
+      const raw = line.textContent.replace(/\s+/g, " ").trim();
+      const norm = normalizeStat(raw);
+      const hit = on && searched.find((f) => norm === f || norm.includes(f));
+      if (hit) matched.add(hit);
+      const lower = raw.toLowerCase();
+      const term = on && terms.some((t) => lower.includes(t));
+      line.classList.toggle("td-mod-hit", Boolean(hit));
+      line.classList.toggle("td-mod-term", Boolean(term) && !hit);
+    }
+
+    let badge = row.querySelector(":scope .td-mod-count");
+    if (!on || !searched.length) {
+      badge?.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "td-mod-count";
+      const firstMod = getModLines(row)[0];
+      (firstMod?.parentElement || row).prepend(badge);
+    }
+    setText(badge, `✓ ${matched.size}/${searched.length} gesuchte Mods`);
+    badge.classList.toggle("td-mod-count--all", matched.size === searched.length);
+    badge.classList.toggle("td-mod-count--none", matched.size === 0);
+  }
+
+  let highlightQueued = false;
+  function queueHighlight() {
+    if (highlightQueued) return;
+    highlightQueued = true;
+    requestAnimationFrame(() => {
+      highlightQueued = false;
+      const searched = getSearchedStats();
+      const terms = (state.settings.highlightTerms || []).map((t) => t.trim().toLowerCase()).filter(Boolean);
+      document.querySelectorAll(SELECTORS.resultRow).forEach((row) => highlightRow(row, searched, terms));
+    });
+  }
+
   // ---------- whisper capture ----------
   document.addEventListener(
     "click",
@@ -179,9 +228,11 @@
     };
     arm();
 
+    queueHighlight();
     new MutationObserver(() => {
       scanRows();
       ensureSaveButton();
+      queueHighlight();
     }).observe(document.body, { childList: true, subtree: true });
 
     // The trade site is a SPA; re-arm live alerts when the search changes.
@@ -198,6 +249,7 @@
       if (area !== "local" || !(changes.blacklist || changes.settings)) return;
       await loadState();
       document.querySelectorAll(SELECTORS.resultRow).forEach(applyBlacklist);
+      queueHighlight();
     });
   }
 

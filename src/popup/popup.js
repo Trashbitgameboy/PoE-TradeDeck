@@ -222,6 +222,8 @@ async function renderSettings() {
   const s = await Store.get("settings");
   $("#set-skin").value = resolveSkin(s.skin);
   applySkin(s.skin);
+  $("#set-highlight").checked = s.highlightMods;
+  $("#set-terms").value = (s.highlightTerms || []).join("\n");
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
   $("#set-volume").value = s.soundVolume;
@@ -230,6 +232,16 @@ async function renderSettings() {
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
+$("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
+$("#set-terms").addEventListener("change", (e) =>
+  saveSetting(
+    "highlightTerms",
+    e.target.value
+      .split("\n")
+      .map((t) => t.trim())
+      .filter(Boolean)
+  )
+);
 $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));

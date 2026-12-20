@@ -90,3 +90,45 @@
 .td-toast--out {
   opacity: 0;
 }
+
+/* ---------- searched-mod highlighting ---------- */
+.td-mod-hit {
+  position: relative;
+  background: linear-gradient(90deg, transparent, rgba(226, 182, 92, 0.16) 20%, rgba(226, 182, 92, 0.16) 80%, transparent) !important;
+  color: #ffe3a3 !important;
+  text-shadow: 0 0 6px rgba(226, 182, 92, 0.45);
+}
+
+.td-mod-hit::before {
+  content: "◆";
+  position: absolute;
+  left: 4px;
+  color: #e2b65c;
+  font-size: 9px;
+  line-height: inherit;
+}
+
+.td-mod-term {
+  background: linear-gradient(90deg, transparent, rgba(127, 179, 213, 0.14) 20%, rgba(127, 179, 213, 0.14) 80%, transparent) !important;
+  color: #cfe6f5 !important;
+}
+
+.td-mod-count {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 2px 8px 1px;
+  border: 1px solid #6b4a26;
+  background: #1a120a;
+  color: #d9c19a;
+  font: 13px/1.2 "FontinSmallCaps", "Fontin SmallCaps", Georgia, serif;
+}
+
+.td-mod-count--all {
+  border-color: #b8913f;
+  background: #2b2010;
+  color: #ffe3a3;
+}
+
+.td-mod-count--none {
+  opacity: 0.55;
+}

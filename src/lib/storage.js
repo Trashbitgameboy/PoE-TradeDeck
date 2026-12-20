@@ -14,6 +14,8 @@
       soundVolume: 0.5,
       blacklistMode: "hide", // "hide" | "dim"
       maxWhispers: 200,
+      highlightMods: true,
+      highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
       skin: "classic"
     }
   };
