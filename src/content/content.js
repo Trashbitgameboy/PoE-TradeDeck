@@ -75,13 +75,15 @@
 
     row.classList.add("td-live-hit");
     let ninja = null;
+    let priceVal = null;
     const snap = state.ninja;
     if (snap) {
+      const val = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
+      if (typeof val === "number" && Number.isFinite(val)) priceVal = val;
       const name = text(row.querySelector(SELECTORS.itemName));
       const baseType = text(row.querySelector(SELECTORS.typeLine));
       const nv = Pricing.uniqueValue(name, snap, baseType);
       if (nv !== null) {
-        const val = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
         const dev = Pricing.deviation(val, nv);
         const pct = dev !== null ? Math.round(dev * 100) : null;
         const cls =
@@ -97,6 +99,7 @@
         rowId: id,
         item: getItem(row) || "Neues Angebot",
         price: getPrice(row),
+        priceVal,
         seller: getSeller(row),
         url: location.href,
         ninja,

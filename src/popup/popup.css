@@ -874,6 +874,46 @@ button:hover,
   border-radius: 0;
 }
 
+/* Pinned cheapest offer at the top of Live Tracker */
+.item.live-pinned,
+[data-skin] .item.live-pinned {
+  border: 1px solid rgba(184, 145, 63, 0.75);
+  border-left: 3px solid #e2b65c;
+  background: linear-gradient(90deg, rgba(46, 33, 14, 0.82), rgba(20, 16, 11, 0.76));
+}
+
+.live-pin-tag {
+  display: inline-block;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  border: 1px solid #b8913f;
+  border-radius: 2px;
+  background: rgba(43, 32, 16, 0.9);
+  color: #ffe3a3;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+[data-skin="decker"] .item.live-pinned {
+  border-color: var(--acid);
+  border-left-color: var(--acid);
+  background: rgba(12, 28, 16, 0.88);
+}
+
+[data-skin="decker"] .live-pin-tag {
+  border-color: var(--acid);
+  border-radius: 0;
+  background: rgba(10, 24, 14, 0.95);
+  color: var(--acid);
+}
+
+[data-skin="pixel"] .live-pin-tag {
+  border-radius: 0;
+  border-color: #ffcd75;
+  color: #ffcd75;
+}
+
 /* ---------- settings ---------- */
 .set-card {
   margin: 0 0 10px;

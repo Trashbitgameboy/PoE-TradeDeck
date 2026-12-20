@@ -657,21 +657,47 @@ $("#active-live-stop-all").addEventListener("click", async () => {
 // ---------- live tracker ----------
 function fmtAgo(ts) {
   const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
-  if (sec < 60) return "gerade eben";
+  if (sec < 5) return "gerade eben";
+  if (sec < 60) return `vor ${sec} Sek.`;
   const min = Math.round(sec / 60);
   if (min < 60) return `vor ${min} Min.`;
   const h = Math.round(min / 60);
   return `vor ${h} Std.`;
 }
 
+function resolveExpireSec(settings) {
+  if (settings?.trackerExpireSec !== undefined && settings?.trackerExpireSec !== null) {
+    return Math.max(0, Math.round(Number(settings.trackerExpireSec) || 0));
+  }
+  return Math.max(0, Math.round((Number(settings?.trackerExpireMin) || 0) * 60));
+}
+
+function hitPriceValue(hit) {
+  if (typeof hit?.priceVal === "number" && Number.isFinite(hit.priceVal) && hit.priceVal > 0) {
+    return hit.priceVal;
+  }
+  const raw = (hit?.price || "").replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "").trim();
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:×|x)?\s*([a-z][a-z\s'-]*)/i);
+  if (!m) return null;
+  const amount = parseFloat(m[1].replace(",", "."));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const cur = m[2].toLowerCase().trim();
+  if (/mirror/.test(cur)) return amount * 50000;
+  if (/divine|\bdiv\b/.test(cur)) return amount * 200;
+  if (/chaos|\bc\b/.test(cur)) return amount * 1;
+  if (/exalt|\bex\b/.test(cur)) return amount * (hit?.game === "poe2" ? 0.08 : 12);
+  if (/alch|regal|vaal|chance|aug/.test(cur)) return amount * 0.05;
+  return amount;
+}
+
 async function renderLive() {
   const [rawHits, settings] = await Promise.all([Store.get("liveHits"), Store.get("settings")]);
-  const expireMin = Number(settings.trackerExpireMin) || 0;
-  const cutoff = expireMin > 0 ? Date.now() - expireMin * 60e3 : 0;
+  const expireSec = resolveExpireSec(settings);
+  const cutoff = expireSec > 0 ? Date.now() - expireSec * 1000 : 0;
   const allHits = rawHits || [];
   const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff) : allHits;
   if (cutoff && hits.length !== allHits.length) {
-    Store.pruneLiveHits(expireMin).catch(() => {});
+    Store.pruneLiveHits(expireSec).catch(() => {});
   }
   const badge = $("#live-badge");
   if (badge) {
@@ -697,7 +723,20 @@ async function renderLive() {
   if (!hits.length) {
     return box.append(empty("Neue Treffer aus offenen Live-Suchen erscheinen hier in Echtzeit."));
   }
-  hits.forEach((h) => {
+  // Pin the strictly cheapest active hit to the very top until a cheaper one arrives.
+  let cheapest = null;
+  let cheapestVal = Infinity;
+  for (const h of [...hits].reverse()) {
+    const v = hitPriceValue(h);
+    if (v !== null && v < cheapestVal) {
+      cheapestVal = v;
+      cheapest = h;
+    }
+  }
+  const ordered = cheapest ? [cheapest, ...hits.filter((h) => h.id !== cheapest.id)] : hits;
+
+  ordered.forEach((h) => {
+    const isPinned = Boolean(cheapest && h.id === cheapest.id);
     const jump = async () => {
       if (Number.isInteger(h.tabId)) {
         try {
@@ -740,11 +779,12 @@ async function renderLive() {
     box.append(
       el(
         "div",
-        { className: `item ${h.game || ""}`.trim() },
+        { className: `item ${h.game || ""}${isPinned ? " live-pinned" : ""}`.trim() },
         slotBadge({ name: h.item }),
         el(
           "div",
           { className: "main" },
+          isPinned ? el("span", { className: "live-pin-tag", textContent: "📌 Günstigstes Angebot" }) : null,
           el("div", { className: "title", textContent: h.item || "Neues Angebot", title: h.item }),
           el("div", {
             className: "sub",
@@ -857,7 +897,10 @@ async function renderSettings() {
   $("#set-sound").checked = s.liveSound;
   renderSoundOptions(Boolean(s.secretSounds), s.liveSoundId);
   $("#set-volume").value = s.soundVolume;
-  $("#set-tracker-expire").value = String(Number(s.trackerExpireMin) || 0);
+  const expireEl = $("#set-tracker-expire");
+  if (expireEl && document.activeElement !== expireEl) {
+    expireEl.value = String(resolveExpireSec(s));
+  }
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
@@ -924,15 +967,20 @@ $("#set-sound-id").addEventListener("change", (e) => {
 });
 $("#set-sound-test").addEventListener("click", () => previewSound($("#set-sound-id").value));
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
-$("#set-tracker-expire").addEventListener("change", async (e) => {
-  const min = Number(e.target.value) || 0;
-  await saveSetting("trackerExpireMin", min);
-  if (min > 0) await Store.pruneLiveHits(min);
+const updateExpireSec = async (raw) => {
+  const sec = Math.max(0, Math.min(86400, Math.round(Number(raw) || 0)));
+  await Store.update("settings", (s) => ({ ...s, trackerExpireSec: sec, trackerExpireMin: 0 }));
+  if (sec > 0) await Store.pruneLiveHits(sec);
   renderLive();
+};
+$("#set-tracker-expire").addEventListener("change", (e) => {
+  const sec = Math.max(0, Math.min(86400, Math.round(Number(e.target.value) || 0)));
+  e.target.value = String(sec);
+  updateExpireSec(sec);
 });
 
-// Periodically expire old Tracker entries & refresh relative timestamps ("vor X Min.").
-setInterval(() => renderLive(), 15000);
+// Periodically expire old Tracker entries & refresh relative timestamps ("vor X Sek./Min.").
+setInterval(() => renderLive(), 2000);
 
 $("#export").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(await Store.exportAll(), null, 2)], { type: "application/json" });

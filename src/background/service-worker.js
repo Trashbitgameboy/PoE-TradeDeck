@@ -311,6 +311,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     rowId: msg.rowId || "",
     item: msg.item || "Neues Angebot",
     price: msg.price || "",
+    priceVal: typeof msg.priceVal === "number" && Number.isFinite(msg.priceVal) ? msg.priceVal : null,
     seller: msg.seller || "",
     url: msg.url || "",
     ninja: msg.ninja || null,

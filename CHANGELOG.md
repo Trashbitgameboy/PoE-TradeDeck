@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.31] – 2026-12-20
+
+### Hinzugefügt / Geändert
+- **Live-Tracker: Günstigstes Angebot oben angepinnt:** Das günstigste aktive Angebot im Tracker wird automatisch mit `📌 Günstigstes Angebot` ganz oben fixiert und erst durch ein noch günstigeres Angebot abgelöst
+- **Tracker-Löschzeit in Sekunden:** Unter **⚙ → Live-Alarme** lässt sich die automatische Löschzeit jetzt frei in **Sekunden** eingeben (`0` = nie, z. B. `15`, `30`, `60` Sek.) mit 2-Sekunden-Aktualisierung
+
 ## [0.6.30] – 2026-12-20
 
 ### Hinzugefügt / Behoben

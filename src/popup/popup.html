@@ -149,17 +149,10 @@
           <p id="sound-error" class="hint small helper-error" role="alert" hidden></p>
           <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
           <label class="select">
-            Tracker ausblenden nach
-            <select id="set-tracker-expire">
-              <option value="0">Nie</option>
-              <option value="2">2 Min.</option>
-              <option value="5">5 Min.</option>
-              <option value="10">10 Min.</option>
-              <option value="15">15 Min.</option>
-              <option value="30">30 Min.</option>
-              <option value="60">60 Min.</option>
-            </select>
+            Tracker ausblenden nach (Sek.)
+            <input type="number" id="set-tracker-expire" min="0" max="86400" step="1" placeholder="0 = nie" style="width:92px;text-align:right" />
           </label>
+          <p class="hint small" style="margin:-4px 0 4px">0 = nie automatisch löschen (z. B. 15, 30, 60 Sekunden).</p>
         </div>
 
         <details class="set-card set-collapse" open>

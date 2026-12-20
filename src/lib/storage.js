@@ -14,7 +14,7 @@
       liveSoundId: "beep",
       secretSounds: false,
       soundVolume: 0.5,
-      trackerExpireMin: 0, // 0 = never auto-remove Tracker hits; else minutes
+      trackerExpireSec: 0, // 0 = never auto-remove Tracker hits; else seconds
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       resultSort: "default", // "default" | "deal" (best poe.ninja %) | "price" (lowest converted price)
@@ -32,7 +32,13 @@
   async function get(key) {
     const res = await chrome.storage.local.get(key);
     if (res[key] === undefined) return structuredClone(DEFAULTS[key]);
-    if (key === "settings") return { ...DEFAULTS.settings, ...res[key] };
+    if (key === "settings") {
+      const merged = { ...DEFAULTS.settings, ...res[key] };
+      if (res[key].trackerExpireSec === undefined && Number(res[key].trackerExpireMin) > 0) {
+        merged.trackerExpireSec = Math.round(Number(res[key].trackerExpireMin) * 60);
+      }
+      return merged;
+    }
     return res[key];
   }
 
@@ -100,9 +106,9 @@
     // Live-Tracker hit log (keeps newest 50 hits)
     addLiveHit: (hit) =>
       update("liveHits", (list) => [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])].slice(0, 50)),
-    pruneLiveHits: (maxAgeMin) => {
-      if (!(maxAgeMin > 0)) return Promise.resolve();
-      const cutoff = Date.now() - maxAgeMin * 60e3;
+    pruneLiveHits: (maxAgeSec) => {
+      if (!(maxAgeSec > 0)) return Promise.resolve();
+      const cutoff = Date.now() - maxAgeSec * 1000;
       return update("liveHits", (list) => (list || []).filter((h) => (h.time || 0) >= cutoff));
     },
     clearLiveHits: () => set("liveHits", []),
