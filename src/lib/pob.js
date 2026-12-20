@@ -154,7 +154,7 @@
     });
 
     const title = [cls, level && `Lv ${level}`].filter(Boolean).join(" ");
-    return { game, title: title ? `PoB: ${title}` : "PoB-Build", items };
+    return { game, title: title ? `PoB: ${title}` : "PoB-Build", ascendancy: build?.getAttribute("ascendClassName") || "", className: build?.getAttribute("className") || "", items };
   }
 
   // ---------- 4. items -> trade queries ----------

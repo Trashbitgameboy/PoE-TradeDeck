@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>TradeDeck – Ordner</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="dialog">
+    <header class="top">
+      <h1 class="item-head"><span id="dlg-title">Neuer Ordner</span></h1>
+    </header>
+
+    <main class="dialog-main">
+      <div class="dlg-name">
+        <span id="dlg-preview"></span>
+        <input id="dlg-name" placeholder="Name des Ordners, z. B. „Deadeye Tornado Shot“" maxlength="40" autocomplete="off" />
+      </div>
+
+      <div class="asc-games" role="group" aria-label="Spiel">
+        <button type="button" data-game="poe1">PoE 1</button>
+        <button type="button" data-game="poe2">PoE 2</button>
+      </div>
+      <div id="dlg-grid" class="dlg-grid"></div>
+
+      <p id="dlg-error" class="hint small dlg-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" id="dlg-cancel" class="ghost">Abbrechen</button>
+        <button type="button" id="dlg-save" class="primary">Anlegen</button>
+      </div>
+    </main>
+
+    <script src="../lib/storage.js"></script>
+    <script src="../lib/skins.js"></script>
+    <script src="../lib/ascendancy.js"></script>
+    <script src="folder.js"></script>
+  </body>
+</html>

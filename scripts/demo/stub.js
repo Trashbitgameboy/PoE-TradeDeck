@@ -11,6 +11,7 @@
       { id: "s2", name: "Cheap 6-Link Body", folder: "Leveling", url: "https://www.pathofexile.com/trade/search/Settlers/6Lnk", game: "poe1", league: "Settlers", createdAt: now - 3e6 },
       { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
+    folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
     blacklist: [{ account: "PriceFixer99", note: "Preis-Fixer", createdAt: now - 2e8 }],
     settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
@@ -90,6 +91,7 @@
     _url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live",
     _onTabCreate: () => {},
     _onNotify: () => {},
+    _closeDialog: () => document.getElementById("demo-window")?.remove(),
     storage: {
       local: {
         async get(key) {
@@ -140,7 +142,21 @@
       open: async () => {},
       setPanelBehavior: async () => {}
     },
-    windows: { getCurrent: async () => ({ id: 1 }) },
+    windows: {
+      getCurrent: async () => ({ id: 1 }),
+      // Demo: a popup window becomes a framed overlay on the page.
+      create: async ({ url, width = 600, height = 680 }) => {
+        demo._closeDialog();
+        const wrap = Object.assign(document.createElement("div"), { id: "demo-window" });
+        wrap.style.cssText = "position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:#0008";
+        const frame = Object.assign(document.createElement("iframe"), { src: url, title: "TradeDeck-Fenster" });
+        frame.style.cssText = `width:min(${width}px,96vw);height:min(${height}px,92vh);border:1px solid #6b4a26;background:#0a0908;box-shadow:0 20px 60px #000`;
+        wrap.onclick = (e) => e.target === wrap && demo._closeDialog();
+        wrap.append(frame);
+        document.body.append(wrap);
+        return { id: 2 };
+      }
+    },
     action: { setPopup: async () => {} },
     tabs: {
       query: async () => [{ id: 1, url: demo._url, title: "Trade - Path of Exile" }],

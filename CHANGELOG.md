@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Ordner mit Bildern: „+ Neuer Ordner“ öffnet ein eigenes Fenster mit Name und Bild. Zuerst stehen die Basisklassen zur Wahl, ein Klick blendet darüber ihre Ascendancys ein (PoE 1 und PoE 2, Bilder von poe.ninja). Der Name folgt der Auswahl, bis man selbst einen eintippt. Ein Klick auf das Bild eines Ordners öffnet ihn zum Bearbeiten und Umbenennen, die Suchen ziehen mit
+- Leere Ordner bleiben stehen und lassen sich löschen
+- „★ Aktuelle Suche speichern“ in der Seitenleiste fragt nach dem Ordner: vorhandene Ordner mit Bild oder „+ Neuer Ordner“, in den die Suche dann direkt gespeichert wird
+- PoB-Import: Der Ordner bekommt das Bild der Ascendancy des Builds, ohne Ascendancy das der Basisklasse
+
+### Geändert
+- Der Reiter „Blacklist“ entfällt. Die geblockten Spieler stehen aufklappbar in den Einstellungen
+- Der Filter „Alle Spiele / PoE 1 / PoE 2“ bei den Suchen entfällt
+- PoB-Import ohne Liga-Feld: Die Liga kommt vom offenen Trade-Tab, sonst von der zuletzt gespeicherten Suche, sonst „Standard“
+- „PoB importieren“ steht als Button neben „+ Neuer Ordner“
+
+### Behoben
+- Die Reiterleiste der Seitenleiste lag beim Scrollen falsch, wenn sich die Höhe der Kopfzeile nach dem Start änderte (Schriften, Seiten-Badge)
+
 ## [0.4.0] – 2026-12-20
 
 ### Hinzugefügt

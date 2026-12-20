@@ -285,11 +285,6 @@ button:hover,
   width: calc(100% - 16px);
 }
 
-#pob-league {
-  width: 90px;
-  flex: none !important;
-}
-
 #pob-status:empty {
   display: none;
 }
@@ -861,10 +856,6 @@ body[data-skin="pob"] {
   content: "Gespeicherte Suchen";
 }
 
-[data-skin="pob"] #tab-blacklist::before {
-  content: "Blacklist";
-}
-
 [data-skin="pob"] #tab-settings::before {
   content: "Konfiguration";
 }
@@ -1378,5 +1369,303 @@ body[data-skin="pixel"] {
   margin-top: 10px;
 }
 .update-actions button {
+  flex: 1;
+}
+
+/* ---------- blocked players (settings, opens on click) ---------- */
+#blocked {
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+#blocked summary {
+  padding: 7px 9px;
+  color: var(--text);
+  font: 500 14px/1 var(--sc);
+  cursor: pointer;
+}
+#blocked summary .count {
+  color: var(--muted);
+}
+#blocked[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+#blocked > label,
+#blocked > form,
+#blocked > .list {
+  margin: 8px;
+}
+
+/* ---------- folders with ascendancy icons ---------- */
+.asc-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background-color: #000;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px var(--line-hi);
+  line-height: 1;
+}
+.asc-icon {
+  overflow: hidden;
+}
+.asc-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.asc-icon.emblem {
+  background: radial-gradient(circle at 35% 30%, hsl(var(--hue) 45% 34%), hsl(var(--hue) 50% 10%));
+  color: hsl(var(--hue) 70% 85%);
+  font-family: var(--sc);
+  font-weight: 700;
+  text-shadow: 0 1px 1px #000;
+}
+.asc-icon.none {
+  background: var(--panel-2);
+  filter: grayscale(0.6);
+}
+.folder .asc-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.folder .asc-btn:hover .asc-icon {
+  box-shadow: 0 0 0 2px var(--unique);
+}
+.folder .tiny {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.folder-empty {
+  margin: 2px 0 6px;
+  text-align: center;
+}
+.asc-games {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.asc-games button {
+  flex: 1;
+}
+.asc-games button.on {
+  border-color: var(--unique);
+  color: var(--bright);
+}
+.asc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.asc-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+.asc-opt small {
+  color: var(--muted);
+  font: 500 10px/1.1 var(--body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.asc-opt:hover,
+.asc-opt.on {
+  border-color: var(--line-hi);
+  background: var(--panel-2);
+}
+.asc-opt.on small {
+  color: var(--bright);
+}
+.asc-opt.on .asc-icon {
+  box-shadow: 0 0 0 2px var(--unique);
+}
+
+/* ---------- folder window (popup/folder.html) ---------- */
+.tool-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tool-row button {
+  flex: 1;
+}
+.tool-row button[aria-expanded="true"] {
+  border-color: var(--unique);
+  color: var(--bright);
+}
+/* the import box is opened by #pob-toggle, its own header is not needed */
+#pob > summary {
+  display: none;
+}
+#pob:not([open]) {
+  display: none;
+}
+#pob[open] {
+  padding-top: 0;
+}
+body.dialog {
+  width: auto;
+  min-height: 100vh;
+}
+.dialog-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  height: calc(100vh - 60px);
+}
+.dlg-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dlg-name input {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 17px;
+}
+.asc-grid.big {
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  max-height: none;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.asc-grid.big .asc-opt small {
+  font-size: 12px;
+}
+.dlg-error:empty {
+  display: none;
+}
+.dlg-error {
+  margin: 0;
+  color: var(--red);
+}
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dlg-actions button {
+  min-width: 120px;
+  padding: 9px 14px;
+}
+
+/* folder window: the chosen class's ascendancies above the classes */
+.dlg-grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dlg-grid .asc-grid.big {
+  flex: none;
+}
+.asc-opt.base.open {
+  border-color: var(--unique);
+}
+.asc-sub-head {
+  margin: 0 0 6px;
+  color: var(--unique);
+  font: 700 14px/1 var(--sc);
+}
+.asc-sub .hint {
+  margin: 0;
+  text-align: center;
+}
+.asc-opt.base small {
+  color: var(--text);
+  font-family: var(--sc);
+  font-weight: 700;
+}
+
+/* ---------- "Aktuelle Suche speichern" ---------- */
+.save-open {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  font-size: 15px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #000b;
+}
+.modal[hidden] {
+  display: none;
+}
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-height: calc(100vh - 24px);
+  padding: 12px;
+  border: 1px solid var(--line-hi);
+  background: var(--bg);
+  box-shadow: 0 10px 40px #000;
+}
+.modal-title {
+  margin: 0 0 2px;
+  color: var(--unique);
+  font: 700 17px/1.1 var(--sc);
+}
+.modal-card .hint {
+  margin: 4px 0 0;
+}
+.save-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.save-folder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: left;
+}
+.save-folder:hover {
+  border-color: var(--unique);
+  background: var(--panel-2);
+}
+.save-folder-name {
+  flex: 1;
+  color: var(--bright);
+}
+.save-folder-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.modal-actions button {
   flex: 1;
 }

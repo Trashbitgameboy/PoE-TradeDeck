@@ -6,6 +6,7 @@
 (() => {
   const DEFAULTS = {
     searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt }
+    folders: [], // { name, asc: { game, id } | null } – folder icons; folders also exist implicitly via searches
     blacklist: [], // { account, note, createdAt }
     settings: {
       liveNotifications: true,
@@ -48,6 +49,15 @@
     // Saved searches
     addSearch: (s) => update("searches", (list) => [{ id: uid(), createdAt: Date.now(), folder: "", ...s }, ...list]),
     removeSearch: (id) => update("searches", (list) => list.filter((s) => s.id !== id)),
+
+    // Folders (name + optional ascendancy icon)
+    setFolder: (name, asc) =>
+      update("folders", (list) => [...list.filter((f) => f.name !== name), { name, asc: asc || null }]),
+    removeFolder: (name) => update("folders", (list) => list.filter((f) => f.name !== name)),
+    async renameFolder(from, to) {
+      await update("searches", (list) => list.map((s) => (s.folder === from ? { ...s, folder: to } : s)));
+      await update("folders", (list) => list.filter((f) => f.name !== from));
+    },
 
     // Seller blacklist (account names compared case-insensitively)
     normalize: (name) => (name || "").trim().toLowerCase(),

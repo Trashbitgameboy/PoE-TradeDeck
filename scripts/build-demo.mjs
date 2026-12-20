@@ -48,4 +48,12 @@ const popup = readFileSync(popupPath, "utf8")
   );
 writeFileSync(popupPath, popup);
 
+// The folder window opens as an overlay frame (see windows.create in stub.js).
+const folderPath = join(out, "popup", "folder.html");
+const folder = readFileSync(folderPath, "utf8").replace(
+  "<script",
+  `<script>window.chrome=parent.demoChrome;window.close=()=>parent.demoChrome._closeDialog();</script>\n    <style>body{width:auto}</style>\n    <script`
+);
+writeFileSync(folderPath, folder);
+
 console.log(`✓ Demo gebaut: dist/demo/index.html (v${version})`);

@@ -33,27 +33,73 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
   })
 );
 
+// ---------- folders (dialog window: popup/folder.html) ----------
+const Asc = globalThis.TDAsc;
+
+// The side panel is too narrow for the portraits, so creating and editing a
+// folder happens in a separate small window.
+function openFolderDialog(name = "", { thenSave = false } = {}) {
+  const params = new URLSearchParams();
+  if (name) params.set("edit", name);
+  if (thenSave) params.set("save", "1"); // put the pending search into the new folder
+  const query = params.toString();
+  const url = chrome.runtime.getURL(`popup/folder.html${query ? `?${query}` : ""}`);
+  chrome.windows.create({ url, type: "popup", width: 600, height: 680 });
+}
+$("#folder-new").addEventListener("click", () => openFolderDialog());
+
+// "PoB importieren" sits next to "+ Neuer Ordner" and opens the import box below.
+$("#pob-toggle").addEventListener("click", () => ($("#pob").open = !$("#pob").open));
+$("#pob").addEventListener("toggle", () => {
+  $("#pob-toggle").setAttribute("aria-expanded", $("#pob").open);
+  if ($("#pob").open) $("#pob-input").focus();
+});
+
 // ---------- saved searches ----------
 async function renderSearches() {
-  const game = $("#search-game").value;
-  const all = await Store.get("searches");
-  const list = all.filter((s) => !game || s.game === game);
+  const [all, folders] = await Promise.all([Store.get("searches"), Store.get("folders")]);
+  const list = all;
   const box = $("#search-list");
   box.replaceChildren();
+  const meta = new Map(folders.map((f) => [f.name, f]));
 
-  $("#folders").replaceChildren(
-    ...[...new Set(all.map((s) => s.folder).filter(Boolean))].map((f) => el("option", { value: f }))
-  );
+  if (!list.length && !folders.length) return box.append(empty("Noch keine gespeicherten Suchen."));
 
-  if (!list.length) return box.append(empty("Noch keine gespeicherten Suchen."));
-
-  const groups = new Map();
+  const groups = new Map(folders.map((f) => [f.name, []]));
   list.forEach((s) => groups.set(s.folder || "", [...(groups.get(s.folder || "") || []), s]));
   [...groups.keys()]
     .sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
     .forEach((folder) => {
-      box.append(el("div", { className: "folder", textContent: folder || "Ohne Ordner" }));
-      groups.get(folder).forEach((s) => {
+      const items = groups.get(folder);
+      const asc = meta.get(folder)?.asc || null;
+      const head = el("div", { className: "folder" });
+      if (folder) {
+        head.append(
+          el(
+            "button",
+            { type: "button", className: "asc-btn", title: "Ordner bearbeiten", onclick: () => openFolderDialog(folder) },
+            Asc.icon(asc)
+          )
+        );
+      }
+      head.append(el("span", { textContent: `${folder || "Ohne Ordner"} (${items.length})` }));
+      if (folder && !items.length) {
+        head.append(
+          el("button", {
+            type: "button",
+            className: "del tiny",
+            textContent: "✕",
+            title: "Leeren Ordner löschen",
+            onclick: async () => {
+              await Store.removeFolder(folder);
+              renderSearches();
+            }
+          })
+        );
+      }
+      box.append(head);
+      if (folder && !items.length) box.append(el("p", { className: "hint small folder-empty", textContent: "Leer. Beim Speichern einer Suche diesen Ordner wählen." }));
+      items.forEach((s) => {
         const open = (live) => chrome.tabs.create({ url: live ? `${s.url}/live` : s.url });
         box.append(
           el(
@@ -85,20 +131,63 @@ async function renderSearches() {
     });
 }
 
-$("#search-game").addEventListener("change", renderSearches);
 
-$("#save-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+// ---------- "★ Aktuelle Suche speichern": choose a folder ----------
+let suggestedName = "";
+
+const currentSearch = () => ({
+  name: $("#save-name").value.trim() || suggestedName || "Suche",
+  url: activePage.canonical,
+  game: activePage.game,
+  league: activePage.league
+});
+
+async function saveTo(folder) {
   if (!activePage?.queryId) return;
-  await Store.addSearch({
-    name: $("#save-name").value.trim(),
-    folder: $("#save-folder").value.trim(),
-    url: activePage.canonical,
-    game: activePage.game,
-    league: activePage.league
-  });
-  $("#save-name").value = "";
+  await Store.addSearch({ ...currentSearch(), folder });
+  closeSaveDialog();
   renderSearches();
+}
+
+async function openSaveDialog() {
+  if (!activePage?.queryId) return;
+  const [folders, searches] = await Promise.all([Store.get("folders"), Store.get("searches")]);
+  const meta = new Map(folders.map((f) => [f.name, f]));
+  const names = [...new Set([...folders.map((f) => f.name), ...searches.map((s) => s.folder).filter(Boolean)])].sort(
+    (a, b) => a.localeCompare(b)
+  );
+  const count = (name) => searches.filter((s) => (s.folder || "") === name).length;
+  const row = (name, icon) =>
+    el(
+      "button",
+      { type: "button", className: "save-folder", onclick: () => saveTo(name) },
+      icon,
+      el("span", { className: "save-folder-name", textContent: name || "Ohne Ordner" }),
+      el("span", { className: "save-folder-count", textContent: String(count(name)) })
+    );
+  $("#save-folders").replaceChildren(
+    ...names.map((n) => row(n, Asc.icon(meta.get(n)?.asc || null, 30))),
+    row("", el("span", { className: "asc-icon none", textContent: "—", style: "width:30px;height:30px" }))
+  );
+  $("#save-name").value = suggestedName;
+  $("#save-dlg").hidden = false;
+  $("#save-name").select();
+}
+
+function closeSaveDialog() {
+  $("#save-dlg").hidden = true;
+}
+
+$("#save-open").addEventListener("click", openSaveDialog);
+$("#save-cancel").addEventListener("click", closeSaveDialog);
+$("#save-dlg").addEventListener("click", (e) => e.target === $("#save-dlg") && closeSaveDialog());
+document.addEventListener("keydown", (e) => e.key === "Escape" && !$("#save-dlg").hidden && closeSaveDialog());
+$("#save-new-folder").addEventListener("click", async () => {
+  if (!activePage?.queryId) return;
+  // The folder window stores the search once the folder exists.
+  await chrome.storage.local.set({ pendingSave: currentSearch() });
+  closeSaveDialog();
+  openFolderDialog("", { thenSave: true });
 });
 
 // ---------- Path of Building import ----------
@@ -167,9 +256,17 @@ $("#pob-load").addEventListener("click", async () => {
   }
 });
 
+// The trade URL needs a league: take the open trade tab's league, else the one
+// of the newest saved search for the same game, else "Standard".
+async function pobLeague(game) {
+  if (activePage?.game === game && activePage.league) return activePage.league;
+  const recent = (await Store.get("searches")).find((s) => s.game === game && s.league);
+  return recent?.league || "Standard";
+}
+
 $("#pob-save").addEventListener("click", async () => {
   if (!pobBuild) return;
-  const league = $("#pob-league").value.trim() || "Standard";
+  const league = await pobLeague(pobBuild.game);
   const picked = [...$("#pob-items").querySelectorAll("input:checked")].map((c) => pobBuild.items[Number(c.value)]);
   let statIndex = null;
   if (Pob.needsStats(picked)) {
@@ -192,7 +289,12 @@ $("#pob-save").addEventListener("click", async () => {
       league
     });
   }
-  pobStatus(`${picked.length} Suchen in „${folder}“ gespeichert – sortiert nach Preis (günstigste zuerst).`);
+  // Folder icon: the build's ascendancy, else its base class.
+  const pick = (n) => n && (Asc.LIST[pobBuild.game] || []).find((a) => a.name === n || a.id === n);
+  const ascEntry = pick(pobBuild.ascendancy) || pick(pobBuild.className);
+  const known = (await Store.get("folders")).find((f) => f.name === folder);
+  if (ascEntry && !known?.asc) await Store.setFolder(folder, { game: pobBuild.game, id: ascEntry.id });
+  pobStatus(`${picked.length} Suchen in „${folder}“ gespeichert (Liga ${league}) – sortiert nach Preis (günstigste zuerst).`);
   $("#pob-preview").hidden = true;
   $("#pob-input").value = "";
   renderSearches();
@@ -203,6 +305,7 @@ async function renderBlacklist() {
   const list = await Store.get("blacklist");
   const box = $("#block-list");
   box.replaceChildren();
+  $("#blocked-count").textContent = `(${list.length})`;
   if (!list.length) return box.append(empty("Niemand geblockt. Tipp: ⛔ neben dem Seller auf der Trade-Seite."));
 
   list.forEach((b) =>
@@ -240,13 +343,17 @@ $("#block-form").addEventListener("submit", async (e) => {
 // ---------- skins ----------
 const { SKINS, resolve: resolveSkin } = globalThis.TDSkins;
 
+// Side panel: the tab bar sticks right below the header. The header's height
+// changes with the skin, late-loading fonts and the page badge, so keep
+// measuring it instead of reading it once.
+const headerEl = document.querySelector(".top");
+new ResizeObserver(() =>
+  document.body.style.setProperty("--panel-top", `${headerEl.offsetHeight}px`)
+).observe(headerEl);
+
 function applySkin(id) {
   const skin = resolveSkin(id);
   document.body.dataset.skin = skin;
-  // Side panel: the tab bar sticks right below the (skin-dependent) header.
-  requestAnimationFrame(() =>
-    document.body.style.setProperty("--panel-top", `${document.querySelector(".top").offsetHeight}px`)
-  );
   const meta = SKINS.find((s) => s.id === skin);
   $("#skin-hint").textContent = meta ? meta.hint : "";
 }
@@ -327,7 +434,7 @@ $("#import").addEventListener("change", async (e) => {
 // Keep the lists in sync when the trade page changes data while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.searches) renderSearches();
+  if (changes.searches || changes.folders) renderSearches();
   if (changes.blacklist) renderBlacklist();
 });
 
@@ -347,19 +454,19 @@ async function refreshActivePage() {
       "Aktuell: ",
       el("b", { textContent: `${GAME_LABEL[activePage.game]} · ${activePage.league}` })
     );
-    if (!$("#pob-league").value) $("#pob-league").value = activePage.league;
     $("#pob-game").value = activePage.game;
   }
 
   const canSave = Boolean(activePage?.queryId);
-  $("#save-form").hidden = !canSave;
+  $("#save-open").hidden = !canSave;
   $("#save-hint").hidden = canSave;
-  if (canSave && document.activeElement !== $("#save-name")) {
-    $("#save-name").value = (tab.title || "").replace(/\s*[-|–].*$/, "");
+  if (!canSave) closeSaveDialog();
+  if (canSave) {
+    suggestedName = (tab.title || "").replace(/\s*[-|–].*$/, "");
     // Prefer the item name from the page's search bar, if the content script answers.
     try {
       const res = await chrome.tabs.sendMessage(tab.id, { type: "get-search-name" });
-      if (res?.name) $("#save-name").value = res.name;
+      if (res?.name) suggestedName = res.name;
     } catch {
       /* page not ready or content script missing – keep the title */
     }

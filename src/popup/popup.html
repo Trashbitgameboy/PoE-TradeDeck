@@ -37,20 +37,18 @@
 
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="searches" aria-selected="true">Suchen</button>
-      <button role="tab" data-tab="blacklist">Blacklist</button>
       <button role="tab" data-tab="settings">⚙</button>
     </nav>
 
     <main>
       <!-- Saved searches -->
       <section id="tab-searches" class="panel">
-        <form id="save-form" class="row-form" hidden>
-          <input id="save-name" placeholder="Name der Suche" required maxlength="80" />
-          <input id="save-folder" placeholder="Ordner" maxlength="40" list="folders" />
-          <datalist id="folders"></datalist>
-          <button type="submit" class="primary">★ Speichern</button>
-        </form>
+        <button type="button" id="save-open" class="primary save-open" hidden>★ Aktuelle Suche speichern</button>
         <p id="save-hint" class="hint">Öffne eine Suche auf der Trade-Seite, um sie hier zu speichern.</p>
+        <div class="tool-row">
+          <button type="button" id="folder-new" class="ghost">+ Neuer Ordner</button>
+          <button type="button" id="pob-toggle" class="ghost" aria-expanded="false">PoB importieren</button>
+        </div>
         <details id="pob">
           <summary>PoB importieren</summary>
           <textarea id="pob-input" rows="2" spellcheck="false" placeholder="pobb.in-, pastebin- oder poe.ninja-Link oder PoB-Code"></textarea>
@@ -60,7 +58,6 @@
               <option value="poe1">PoE 1</option>
               <option value="poe2">PoE 2</option>
             </select>
-            <input id="pob-league" placeholder="Liga" maxlength="40" aria-label="Liga" />
             <button type="button" id="pob-load" class="primary">Laden</button>
           </div>
           <p id="pob-status" class="hint small" role="status"></p>
@@ -70,25 +67,7 @@
             <button type="button" id="pob-save" class="primary">Suchen speichern</button>
           </div>
         </details>
-        <div class="filter">
-          <select id="search-game">
-            <option value="">Alle Spiele</option>
-            <option value="poe1">PoE 1</option>
-            <option value="poe2">PoE 2</option>
-          </select>
-        </div>
         <div id="search-list" class="list"></div>
-      </section>
-
-
-      <!-- Blacklist -->
-      <section id="tab-blacklist" class="panel" hidden>
-        <form id="block-form" class="row-form">
-          <input id="block-name" placeholder="Accountname" required maxlength="60" />
-          <input id="block-note" placeholder="Notiz (optional)" maxlength="80" />
-          <button type="submit" class="primary">Blocken</button>
-        </form>
-        <div id="block-list" class="list"></div>
       </section>
 
       <!-- Settings -->
@@ -108,13 +87,23 @@
         <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei Live-Treffern</label>
         <label class="check"><input type="checkbox" id="set-sound" /> Ton bei Live-Treffern</label>
         <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
-        <label class="select">
-          Geblockte Seller
-          <select id="set-mode">
-            <option value="hide">ausblenden</option>
-            <option value="dim">abdunkeln</option>
-          </select>
-        </label>
+        <!-- Blacklist: opens on click -->
+        <details id="blocked">
+          <summary>Geblockte Spieler <span id="blocked-count" class="count"></span></summary>
+          <label class="select">
+            Auf der Trade-Seite
+            <select id="set-mode">
+              <option value="hide">ausblenden</option>
+              <option value="dim">abdunkeln</option>
+            </select>
+          </label>
+          <form id="block-form" class="row-form">
+            <input id="block-name" placeholder="Accountname" required maxlength="60" />
+            <input id="block-note" placeholder="Notiz (optional)" maxlength="80" />
+            <button type="submit" class="primary">Blocken</button>
+          </form>
+          <div id="block-list" class="list"></div>
+        </details>
         <hr />
         <div class="update-settings">
           <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen (GitHub-Releases)</label>
@@ -134,6 +123,20 @@
       </section>
     </main>
 
+    <!-- "Save current search": pick a folder or create one -->
+    <div id="save-dlg" class="modal" hidden>
+      <div class="modal-card" role="dialog" aria-labelledby="save-dlg-title">
+        <h2 id="save-dlg-title" class="modal-title">Suche speichern</h2>
+        <input id="save-name" placeholder="Name der Suche" maxlength="80" />
+        <p class="hint small">In welchen Ordner?</p>
+        <div id="save-folders" class="save-folders"></div>
+        <div class="modal-actions">
+          <button type="button" id="save-new-folder">+ Neuer Ordner</button>
+          <button type="button" id="save-cancel" class="ghost">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+
     <template id="empty">
       <p class="empty"></p>
     </template>
@@ -142,6 +145,7 @@
     <script src="../lib/update.js"></script>
     <script src="../lib/skins.js"></script>
     <script src="../lib/pob.js"></script>
+    <script src="../lib/ascendancy.js"></script>
     <script src="../lib/trade-site.js"></script>
     <script src="popup.js"></script>
   </body>
