@@ -45,14 +45,14 @@
   margin: 4px 0;
   padding: 2px 8px 1px;
   border: 1px solid #6b4a26;
-  background: #1a120a;
+  background: rgba(14, 11, 8, 0.72);
   color: #d9c19a;
   font: 13px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
 }
 
 .td-mod-count--all {
   border-color: #b8913f;
-  background: #2b2010;
+  background: rgba(34, 24, 12, 0.78);
   color: #ffe3a3;
 }
 
@@ -232,7 +232,7 @@
   padding: 4px 8px;
   border: 1px solid #4a3924;
   border-radius: 3px;
-  background: rgba(16, 13, 10, 0.85);
+  background: rgba(10, 9, 8, 0.72);
   color: #d9c19a;
   text-align: center;
   line-height: 1.2;
@@ -295,7 +295,7 @@
   z-index: 5;
   padding: 2px 8px 1px;
   border: 1px solid #b8913f;
-  background: #2b2010;
+  background: rgba(28, 20, 10, 0.78);
   color: #ffe3a3;
   font: 12px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
   white-space: nowrap;
@@ -321,7 +321,8 @@
   width: min(300px, calc(100vw - 16px));
   padding: 0 12px 10px;
   border: 1px solid #6b4a26;
-  background: #0d0b09;
+  background: rgba(10, 9, 8, 0.84);
+  backdrop-filter: blur(4px);
   box-shadow: 0 0 0 1px #000, 0 14px 40px rgba(0, 0, 0, 0.85);
   color: #a38d6d;
   font: 14px/1.4 "Fontin", "TD Sans", Georgia, serif;
@@ -423,7 +424,8 @@
   border: 1px solid #6b4a26;
   border-right: 0;
   border-radius: 6px 0 0 6px;
-  background: linear-gradient(180deg, #1d150e, #0e0b08);
+  background: linear-gradient(180deg, rgba(24, 18, 12, 0.76), rgba(10, 8, 6, 0.74));
+  backdrop-filter: blur(4px);
   box-shadow: -3px 0 14px rgba(0, 0, 0, 0.7);
   cursor: pointer;
   opacity: 0.88;

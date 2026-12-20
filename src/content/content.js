@@ -573,10 +573,50 @@
     document.body.appendChild(btn);
   }
 
+  // ---------- sync active trade-site background artwork for the classic skin ----------
+  let lastTradeBgUrl = "";
+  function detectTradeBackground() {
+    const ALLOWED_HOST = /^https:\/\/([a-z0-9-]+\.)?(poecdn\.com|pathofexile2?\.com)\//i;
+    const candidates = [
+      document.body,
+      document.documentElement,
+      document.querySelector(".wrapper, #app, #trade, .trade-wrapper, main, body > div")
+    ].filter(Boolean);
+
+    let found = "";
+    for (const el of candidates) {
+      for (const pseudo of [null, "::before", "::after"]) {
+        const bg = getComputedStyle(el, pseudo).backgroundImage || "";
+        const matches = bg.matchAll(/url\((["']?)(.*?)\1\)/gi);
+        for (const m of matches) {
+          const raw = (m[2] || "").trim();
+          if (!raw || raw.startsWith("data:")) continue;
+          try {
+            const abs = new URL(raw, location.href).href;
+            if (ALLOWED_HOST.test(abs) && !/(sprite|icon|favicon|cursor)/i.test(abs)) {
+              found = abs;
+              break;
+            }
+          } catch {
+            /* ignore invalid URL */
+          }
+        }
+        if (found) break;
+      }
+      if (found) break;
+    }
+    if (found && found !== lastTradeBgUrl) {
+      lastTradeBgUrl = found;
+      chrome.storage.local.set({ tradeBgUrl: found }).catch?.(() => {});
+    }
+  }
+
   // ---------- boot ----------
   async function init() {
     await loadState();
     ensureDockHandle();
+    detectTradeBackground();
+    setTimeout(detectTradeBackground, 1500);
     scanRows();
     const arm = () => {
       const target = info()?.canonical ?? null;

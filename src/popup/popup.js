@@ -1340,14 +1340,28 @@ $("#update-check").addEventListener("click", async (e) => {
   renderUpdate();
 });
 
+function applyTradeBackground(url) {
+  const clean =
+    typeof url === "string" &&
+    /^https:\/\/([a-z0-9-]+\.)?(poecdn\.com|pathofexile2?\.com)\//i.test(url)
+      ? url.replace(/["'()\\\r\n]/g, "")
+      : "";
+  document.documentElement.style.setProperty("--trade-bg", clean ? `url("${clean}")` : "none");
+}
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.update) renderUpdate();
+  if (area === "local" && changes.tradeBgUrl) applyTradeBackground(changes.tradeBgUrl.newValue);
 });
 
 // ---------- boot ----------
 (async () => {
   const verEl = $("#app-ver");
   if (verEl) verEl.textContent = `v${Update.current()}`;
+  chrome.storage.local
+    .get("tradeBgUrl")
+    .then(({ tradeBgUrl }) => applyTradeBackground(tradeBgUrl))
+    .catch(() => {});
   await refreshActivePage();
   await Promise.all([renderSearches(), renderActiveLive(), renderLive(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");

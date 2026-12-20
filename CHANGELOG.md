@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.20] – 2026-12-20
+
+### Geändert
+- **Klassischer Skin mit Trade-Site-Transparenz (72 %):** Der klassische Skin übernimmt jetzt den Live-Hintergrund der PoE-1-/PoE-2-Trade-Webseite (mit atmosphärischem Wraeclast-Fallback) hinter demselben halbtransparenten dunklen Schleier (`rgba(0, 0, 0, 0.72)`) wie auf `pathofexile.com/trade` – sowohl in der Seitenleiste als auch auf den eingeblendeten Trade-Page-Badges (`✓ Mods`, `◆ Günstigstes Angebot`, `poe.ninja`-Box & Logo-Tab)
+
 ## [0.6.19] – 2026-12-20
 
 ### Hinzugefügt

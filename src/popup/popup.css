@@ -2570,29 +2570,43 @@ body[data-skin="decker"] {
   display: none;
 }
 
-/* ---------- skin: classic (PoE 2 trade site: black, slate fields, brown accents) ---------- */
+/* ---------- skin: classic (PoE 2 trade site: translucent dark veil over trade bg, slate fields, brown accents) ---------- */
 body[data-skin="classic"] {
-  --bg: #000;
-  --panel: #0e0f10;
-  --panel-2: #1f2124;
-  --line: #2a2e33;
+  --bg: rgba(0, 0, 0, 0.72);
+  --panel: rgba(14, 15, 16, 0.68);
+  --panel-2: rgba(31, 33, 36, 0.74);
+  --line: rgba(42, 46, 51, 0.85);
   --line-hi: #634928;
-  --divider: #455260;
+  --divider: rgba(69, 82, 96, 0.8);
   --text: #d9d2bf;
   --bright: #fff8e1;
   --muted: #999;
   --gold: #ad9564;
   --gold-dim: #837053;
-  --field: #1f2124;
+  --field: rgba(31, 33, 36, 0.78);
   --field-text: #e2e2e2;
-  background: var(--bg);
+  background-color: #0b0907;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)),
+    var(--trade-bg, none),
+    radial-gradient(120% 70% at 10% 18%, rgba(168, 92, 48, 0.48) 0%, rgba(64, 32, 18, 0.35) 45%, transparent 78%),
+    linear-gradient(160deg, #3b2217 0%, #1d120c 45%, #0c0a09 100%);
+  background-size: cover, cover, cover, cover;
+  background-position: center, right top, center, center;
+  background-attachment: fixed;
   color: var(--text);
 }
 
-/* header: dark strip with the gold title, like the site's main navigation */
+[data-skin="classic"] #panel-collapse {
+  background: rgba(14, 12, 10, 0.74);
+  backdrop-filter: blur(4px);
+}
+
+/* header: dark translucent strip with the gold title, like the site's main navigation */
 [data-skin="classic"] .top {
-  background: linear-gradient(#17130b, #0b0905);
-  border-bottom: 1px solid #2a2114;
+  background: linear-gradient(rgba(23, 19, 11, 0.8), rgba(11, 9, 5, 0.74));
+  border-bottom: 1px solid rgba(42, 33, 20, 0.9);
+  backdrop-filter: blur(4px);
 }
 [data-skin="classic"] .item-head {
   margin: 0 10px;
@@ -2634,8 +2648,9 @@ body[data-skin="classic"] {
 [data-skin="classic"] .tabs {
   margin: 0;
   padding: 0 12px;
-  border-bottom: 1px solid #1a1a1a;
-  background: #0b0905;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.9);
+  background: rgba(11, 9, 5, 0.74);
+  backdrop-filter: blur(4px);
 }
 [data-skin="classic"] .tabs button {
   padding: 10px 0 9px;
@@ -2689,17 +2704,17 @@ body[data-skin="classic"] {
 [data-skin="classic"] button:hover,
 [data-skin="classic"] .file:hover {
   border-color: var(--line-hi);
-  background: #2a2d31;
+  background: rgba(42, 45, 49, 0.86);
   color: var(--bright);
 }
 [data-skin="classic"] .primary {
   border-color: #8a6a3e;
-  background: linear-gradient(#7a5a32, #4d3820);
+  background: linear-gradient(rgba(122, 90, 50, 0.9), rgba(77, 56, 32, 0.9));
   color: var(--bright);
   text-shadow: 0 1px 1px #000;
 }
 [data-skin="classic"] .primary:hover {
-  background: linear-gradient(#8c693b, #5a4226);
+  background: linear-gradient(rgba(140, 105, 59, 0.95), rgba(90, 66, 38, 0.95));
 }
 [data-skin="classic"] .ghost {
   border-color: #2c3036;
@@ -2728,7 +2743,7 @@ body[data-skin="classic"] {
   background: var(--panel);
 }
 [data-skin="classic"] .item:hover {
-  background: #15171a;
+  background: rgba(24, 26, 29, 0.78);
 }
 [data-skin="classic"] .item .title {
   color: var(--bright);
@@ -2753,7 +2768,8 @@ body[data-skin="classic"] {
 }
 [data-skin="classic"] .modal-card {
   border: 1px solid var(--divider);
-  background: #050505;
+  background: rgba(8, 8, 9, 0.88);
+  backdrop-filter: blur(6px);
 }
 [data-skin="classic"] .modal-title,
 [data-skin="classic"] .asc-sub-head {
@@ -2761,7 +2777,7 @@ body[data-skin="classic"] {
 }
 [data-skin="classic"] .update {
   border: 1px solid var(--line-hi);
-  background: linear-gradient(#17130b, var(--panel));
+  background: linear-gradient(rgba(23, 19, 11, 0.82), rgba(14, 15, 16, 0.74));
 }
 [data-skin="classic"] .update-head b {
   color: var(--gold);
