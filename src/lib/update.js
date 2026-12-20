@@ -1,0 +1,64 @@
+/*
+ * PoE TradeDeck – update check against GitHub releases.
+ * An unpacked extension cannot replace its own files, so this only finds out
+ * whether a newer release exists and remembers it in chrome.storage.local
+ * ("update"). The side panel shows the notice, the service worker sets the
+ * badge on the toolbar icon. Classic script (globalThis), like storage.js.
+ */
+(() => {
+  const REPO = "Trashbitgameboy/PoE-TradeDeck";
+  const API = `https://api.github.com/repos/${REPO}/releases/latest`;
+  const RELEASES = `https://github.com/${REPO}/releases`;
+  const MAX_AGE = 6 * 3600e3; // ask GitHub at most every 6 hours (limit: 60 requests/hour without login)
+
+  // "v0.10.0" > "0.9.3": compare numerically, part by part.
+  function compare(a, b) {
+    const pa = String(a).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const pb = String(b).replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return Math.sign(d);
+    }
+    return 0;
+  }
+
+  const current = () => chrome.runtime.getManifest().version;
+
+  async function state() {
+    const { update } = await chrome.storage.local.get("update");
+    const s = update || { checkedAt: 0, latest: null, error: null };
+    return { ...s, current: current(), available: Boolean(s.latest && compare(s.latest.version, current()) > 0) };
+  }
+
+  // Ask GitHub for the latest release; cached for MAX_AGE unless force is set.
+  async function check({ force = false } = {}) {
+    const prev = await state();
+    if (!force && Date.now() - prev.checkedAt < MAX_AGE) return prev;
+    let next;
+    try {
+      const res = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(res.status === 404 ? "Noch kein Release vorhanden." : `GitHub antwortet mit HTTP ${res.status}.`);
+      const r = await res.json();
+      const zip = (r.assets || []).find((a) => /\.zip$/i.test(a.name));
+      next = {
+        checkedAt: Date.now(),
+        error: null,
+        latest: {
+          version: String(r.tag_name || "").replace(/^v/, ""),
+          name: r.name || r.tag_name,
+          notes: r.body || "",
+          publishedAt: r.published_at,
+          pageUrl: r.html_url || RELEASES,
+          zipUrl: zip?.browser_download_url || null
+        }
+      };
+    } catch (err) {
+      // Keep the last known release, remember the error for the settings tab.
+      next = { checkedAt: Date.now(), latest: prev.latest, error: String(err.message || err) };
+    }
+    await chrome.storage.local.set({ update: next });
+    return state();
+  }
+
+  globalThis.TDUpdate = { REPO, RELEASES, compare, current, state, check };
+})();

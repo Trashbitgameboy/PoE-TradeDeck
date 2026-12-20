@@ -30,6 +30,7 @@
 | ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 📌 | **Seitenleiste** | TradeDeck läuft in der Seitenleiste des Browsers. Ein Klick auf das Icon öffnet sie. Sie bleibt beim Browsen offen und folgt dem aktiven Tab. Das braucht die Side-Panel-API (Chrome ab 114). Browser ohne diese API zeigen dieselbe Oberfläche ersatzweise als Popup. |
+| ⬆ | **Update-Hinweis** | TradeDeck prüft regelmäßig, ob es ein neues [Release](../../releases) gibt. Dann zeigt das Icon ein „↑“, und die Seitenleiste zeigt die Neuerungen, einen Download-Link und den Button **Neu laden**. Installieren musst du das Update selbst: ZIP über den alten Ordner entpacken oder `git pull`. Abschaltbar in den Einstellungen. |
 | 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
 
 Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile2.com/trade` (PoE 2), inklusive Subdomains wie `de.pathofexile.com`. Die alte PoE-2-Adresse `pathofexile.com/trade2` wird weiterhin erkannt.

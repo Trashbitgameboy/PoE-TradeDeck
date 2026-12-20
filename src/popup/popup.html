@@ -11,6 +11,30 @@
       <p id="page-badge" class="badge" hidden></p>
     </header>
 
+    <!-- Update notice (lib/update.js) -->
+    <section id="update" class="update" hidden>
+      <div class="update-head">
+        <b id="update-title"></b>
+        <button type="button" id="update-dismiss" class="ghost tiny" title="Bis zum nächsten Release ausblenden">✕</button>
+      </div>
+      <details id="update-notes-box">
+        <summary>Was ist neu?</summary>
+        <div id="update-notes" class="update-notes"></div>
+      </details>
+      <details id="update-howto">
+        <summary>So installierst du das Update</summary>
+        <ol class="update-steps">
+          <li><b>ZIP-Installation:</b> ZIP herunterladen und über den bisherigen Ordner entpacken (Dateien ersetzen).</li>
+          <li><b>Git-Klon:</b> im Ordner <code>git pull</code> ausführen.</li>
+          <li>Danach auf <b>Neu laden</b> klicken. Deine Suchen und Einstellungen bleiben erhalten.</li>
+        </ol>
+      </details>
+      <div class="update-actions">
+        <button type="button" id="update-download" class="primary">ZIP herunterladen</button>
+        <button type="button" id="update-reload">↻ Neu laden</button>
+      </div>
+    </section>
+
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="searches" aria-selected="true">Suchen</button>
       <button role="tab" data-tab="blacklist">Blacklist</button>
@@ -92,6 +116,15 @@
           </select>
         </label>
         <hr />
+        <div class="update-settings">
+          <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen (GitHub-Releases)</label>
+          <p id="update-status" class="hint small" role="status"></p>
+          <div class="backup">
+            <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
+            <button type="button" id="update-reload-2" class="ghost">↻ Erweiterung neu laden</button>
+          </div>
+        </div>
+        <hr />
         <div class="backup">
           <button id="export" class="ghost">Sicherung exportieren</button>
           <label class="ghost file">Sicherung importieren<input type="file" id="import" accept="application/json" hidden /></label>
@@ -106,6 +139,7 @@
     </template>
 
     <script src="../lib/storage.js"></script>
+    <script src="../lib/update.js"></script>
     <script src="../lib/skins.js"></script>
     <script src="../lib/pob.js"></script>
     <script src="../lib/trade-site.js"></script>

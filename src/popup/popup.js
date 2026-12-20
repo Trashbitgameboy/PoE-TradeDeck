@@ -270,6 +270,7 @@ async function renderSettings() {
   $("#set-highlight").checked = s.highlightMods;
   $("#set-ninja").checked = s.ninjaPrices;
   $("#set-fuzzy").checked = s.fuzzySearch;
+  $("#set-update").checked = s.updateCheck;
   $("#set-terms").value = (s.highlightTerms || []).join("\n");
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
@@ -281,6 +282,11 @@ const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [ke
 $("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
 $("#set-ninja").addEventListener("change", (e) => saveSetting("ninjaPrices", e.target.checked));
 $("#set-fuzzy").addEventListener("change", (e) => saveSetting("fuzzySearch", e.target.checked));
+$("#set-update").addEventListener("change", async (e) => {
+  await saveSetting("updateCheck", e.target.checked);
+  if (e.target.checked) await Update.check();
+  renderUpdate();
+});
 $("#set-terms").addEventListener("change", (e) =>
   saveSetting(
     "highlightTerms",
@@ -368,8 +374,85 @@ if (IS_PANEL) {
   });
 }
 
+// ---------- updates (lib/update.js) ----------
+// The extension cannot install updates itself: it shows the new release, a
+// download link and a button that reloads the extension after the files were
+// replaced (new ZIP unpacked over the old folder, or `git pull`).
+const Update = globalThis.TDUpdate;
+
+// Release notes come as Markdown from CHANGELOG.md: show headings and bullets as text.
+function renderNotes(md) {
+  const box = $("#update-notes");
+  box.replaceChildren();
+  let ul = null;
+  md.split(/\r?\n/).forEach((line) => {
+    const t = line.trim();
+    if (!t) return;
+    if (t.startsWith("#")) {
+      ul = null;
+      return box.append(el("div", { className: "notes-head", textContent: t.replace(/^#+\s*/, "") }));
+    }
+    if (/^[-*]\s/.test(t)) {
+      if (!ul) box.append((ul = el("ul")));
+      return ul.append(el("li", { textContent: t.replace(/^[-*]\s+/, "") }));
+    }
+    ul = null;
+    box.append(el("p", { textContent: t }));
+  });
+}
+
+async function renderUpdate() {
+  const [u, settings, { updateDismissed }] = await Promise.all([
+    Update.state(),
+    Store.get("settings"),
+    chrome.storage.local.get("updateDismissed")
+  ]);
+  const show = settings.updateCheck && u.available && updateDismissed !== u.latest.version;
+  $("#update").hidden = !show;
+  if (u.available) {
+    $("#update-title").textContent = `Update verfügbar: v${u.latest.version} (du hast v${u.current})`;
+    renderNotes(u.latest.notes || "Keine Release-Notes.");
+    $("#update-download").textContent = u.latest.zipUrl ? "ZIP herunterladen" : "Release öffnen";
+  }
+
+  const checked = u.checkedAt ? `zuletzt geprüft ${fmtDate(u.checkedAt)}` : "noch nicht geprüft";
+  $("#update-status").textContent = u.error
+    ? `Installiert: v${u.current} · Prüfung fehlgeschlagen: ${u.error}`
+    : u.available
+      ? `Installiert: v${u.current} · neu: v${u.latest.version} · ${checked}`
+      : `Installiert: v${u.current} · aktuell · ${checked}`;
+}
+
+$("#update-download").addEventListener("click", async () => {
+  const { latest } = await Update.state();
+  chrome.tabs.create({ url: latest?.zipUrl || latest?.pageUrl || Update.RELEASES });
+});
+$("#update-dismiss").addEventListener("click", async () => {
+  const { latest } = await Update.state();
+  await chrome.storage.local.set({ updateDismissed: latest?.version });
+  renderUpdate();
+});
+const reloadExtension = () => chrome.runtime.reload();
+$("#update-reload").addEventListener("click", reloadExtension);
+$("#update-reload-2").addEventListener("click", reloadExtension);
+$("#update-check").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  $("#update-status").textContent = "Prüfe GitHub …";
+  await Update.check({ force: true });
+  await chrome.storage.local.remove?.("updateDismissed");
+  e.target.disabled = false;
+  renderUpdate();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.update) renderUpdate();
+});
+
 // ---------- boot ----------
 (async () => {
   await refreshActivePage();
   await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
+  const { updateCheck } = await Store.get("settings");
+  if (updateCheck) await Update.check(); // cached: asks GitHub at most every 6 hours
+  renderUpdate();
 })();

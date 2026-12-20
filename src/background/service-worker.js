@@ -1,5 +1,5 @@
 /* PoE TradeDeck – service worker: live-search notifications. */
-importScripts("../lib/storage.js", "ninja.js");
+importScripts("../lib/storage.js", "../lib/update.js", "ninja.js");
 
 const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
 
@@ -58,4 +58,29 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") {
     await chrome.storage.local.set({ settings: TDStore.DEFAULTS.settings });
   }
+});
+
+// ---------- updates ----------
+// Checks GitHub for a newer release (at most every 6 hours) and marks the
+// toolbar icon. Installing stays manual: see the notice in the side panel.
+async function showUpdateBadge() {
+  const { available } = await TDUpdate.state();
+  const { updateCheck } = await TDStore.get("settings");
+  await chrome.action.setBadgeText({ text: available && updateCheck ? "↑" : "" });
+  await chrome.action.setBadgeBackgroundColor({ color: "#af6025" });
+  await chrome.action.setTitle({ title: available && updateCheck ? "PoE TradeDeck – Update verfügbar" : "PoE TradeDeck öffnen" });
+}
+
+async function checkForUpdate(force = false) {
+  const { updateCheck } = await TDStore.get("settings");
+  if (updateCheck) await TDUpdate.check({ force });
+  await showUpdateBadge();
+}
+
+chrome.alarms.create("td-update", { periodInMinutes: 360 });
+chrome.alarms.onAlarm.addListener((a) => a.name === "td-update" && checkForUpdate());
+chrome.runtime.onStartup.addListener(() => checkForUpdate());
+chrome.runtime.onInstalled.addListener(() => checkForUpdate(true)); // also right after an update
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && (changes.update || changes.settings)) showUpdateBadge();
 });

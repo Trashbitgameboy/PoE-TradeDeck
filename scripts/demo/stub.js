@@ -62,6 +62,16 @@
     ]
   };
 
+  // Made-up GitHub release, newer than the demo's version, so the update notice shows.
+  const RELEASE_SAMPLE = {
+    tag_name: "v0.4.0",
+    name: "PoE TradeDeck v0.4.0",
+    html_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/tag/v0.4.0",
+    published_at: new Date(now - 2 * 3600e3).toISOString(),
+    body: "### Hinzugefügt\n- (Beispiel) Update-Hinweis in der Seitenleiste\n- (Beispiel) Button „Neu laden“\n\n### Behoben\n- (Beispiel) Kleinere Fehler auf der Trade-Seite",
+    assets: [{ name: "poe-tradedeck-0.4.0.zip", browser_download_url: "https://github.com/Trashbitgameboy/PoE-TradeDeck/releases/download/v0.4.0/poe-tradedeck-0.4.0.zip" }]
+  };
+
   const listeners = [];
   const messageListeners = [];
   const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
@@ -73,6 +83,7 @@
       await new Promise((r) => setTimeout(r, 250));
       if (/pobb\.in|pastebin|poe\.ninja\/pob/.test(u)) return new Response(POB_SAMPLE);
       if (/api\/trade2?\/data\/stats/.test(u)) return new Response(JSON.stringify(STATS_SAMPLE));
+      if (/api\.github\.com\/repos\/.+\/releases\/latest/.test(u)) return new Response(JSON.stringify(RELEASE_SAMPLE));
       return new Response("not found", { status: 404 });
     },
     _data: data,
@@ -99,6 +110,9 @@
               /* listener from a reloaded popup frame */
             }
           });
+        },
+        async remove(key) {
+          (Array.isArray(key) ? key : [key]).forEach((k) => delete data[k]);
         }
       },
       onChanged: { addListener: (fn) => listeners.push(fn) }
@@ -112,6 +126,14 @@
         return demo._onNotify(msg);
       },
       getURL: (p) => p,
+      getManifest: () => ({ version: window.DEMO_VERSION || "0.3.0" }),
+      // Demo: "reload the extension" = reload the side panel frame.
+      reload: () => {
+        const t = Object.assign(document.createElement("div"), { className: "td-toast", textContent: "↻ Erweiterung neu geladen" });
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+        document.getElementById("popup")?.contentWindow.location.reload();
+      },
       onMessage: { addListener: (fn) => messageListeners.push(fn) }
     },
     sidePanel: {
