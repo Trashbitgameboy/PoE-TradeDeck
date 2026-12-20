@@ -13,7 +13,6 @@
 
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="searches" aria-selected="true">Suchen</button>
-      <button role="tab" data-tab="whispers">Whispers</button>
       <button role="tab" data-tab="blacklist">Blacklist</button>
       <button role="tab" data-tab="settings">⚙</button>
     </nav>
@@ -57,14 +56,6 @@
         <div id="search-list" class="list"></div>
       </section>
 
-      <!-- Whisper history -->
-      <section id="tab-whispers" class="panel" hidden>
-        <div class="filter">
-          <input id="whisper-filter" type="search" placeholder="Filtern nach Item, Seller …" />
-          <button id="whisper-clear" class="ghost" title="Verlauf leeren">Leeren</button>
-        </div>
-        <div id="whisper-list" class="list"></div>
-      </section>
 
       <!-- Blacklist -->
       <section id="tab-blacklist" class="panel" hidden>
@@ -98,14 +89,6 @@
           <select id="set-mode">
             <option value="hide">ausblenden</option>
             <option value="dim">abdunkeln</option>
-          </select>
-        </label>
-        <label class="select">
-          Whisper-Verlauf behalten
-          <select id="set-max">
-            <option value="50">50</option>
-            <option value="200">200</option>
-            <option value="500">500</option>
           </select>
         </label>
         <hr />

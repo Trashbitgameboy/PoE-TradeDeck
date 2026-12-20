@@ -1,7 +1,7 @@
 /*
  * PoE TradeDeck – content script for pathofexile.com/trade and /trade2.
- * Features: seller blacklist on result rows, whisper capture, live-search alerts,
- * and a small "save search" button on the page.
+ * Features: seller blacklist, live-search alerts, mod highlighting,
+ * poe.ninja prices, fuzzy search and a "save search" button on the page.
  */
 (() => {
   const {
@@ -22,7 +22,6 @@
     blacklist: new Set(),
     settings: Store.DEFAULTS.settings,
     seenRows: new Set(),
-    lastRow: null, // row whose whisper button was clicked most recently
     ninja: null, // poe.ninja snapshot for the current game + league
     ninjaKey: "",
     ninjaError: "",
@@ -430,31 +429,6 @@
     },
     true
   );
-
-  // ---------- whisper capture ----------
-  document.addEventListener(
-    "click",
-    (e) => {
-      const btn = e.target.closest?.(SELECTORS.whisperButton);
-      if (btn) state.lastRow = btn.closest(".row[data-id]");
-    },
-    true
-  );
-
-  window.addEventListener("message", (e) => {
-    if (e.source !== window || e.data?.source !== "poe-tradedeck" || e.data.type !== "whisper") return;
-    const row = state.lastRow;
-    const page = info();
-    Store.addWhisper({
-      text: e.data.text,
-      seller: row ? getSeller(row) : e.data.text.match(/^@(\S+)/)?.[1] || "",
-      item: row ? getItem(row) : "",
-      price: row ? getPrice(row) : "",
-      game: page?.game || "poe1",
-      url: location.href
-    });
-    state.lastRow = null;
-  });
 
   // ---------- floating "save search" button ----------
   /** Search-bar text first, then the page title. */

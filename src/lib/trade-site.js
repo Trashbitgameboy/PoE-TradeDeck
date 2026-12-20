@@ -12,7 +12,6 @@
     itemName: ".itemName, .itemHeader .itemName",
     typeLine: ".typeLine, .itemHeader .typeLine",
     price: "[data-field='price'], .price",
-    whisperButton: "button.whisper-btn, button[class*='whisper'], .btn.direct-btn",
     // Mod lines inside a result item.
     modLine:
       ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod",

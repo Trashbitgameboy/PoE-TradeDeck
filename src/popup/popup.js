@@ -198,64 +198,6 @@ $("#pob-save").addEventListener("click", async () => {
   renderSearches();
 });
 
-// ---------- whispers ----------
-async function renderWhispers() {
-  const q = $("#whisper-filter").value.trim().toLowerCase();
-  const list = (await Store.get("whispers")).filter(
-    (w) => !q || [w.item, w.seller, w.price, w.text].join(" ").toLowerCase().includes(q)
-  );
-  const box = $("#whisper-list");
-  box.replaceChildren();
-  if (!list.length) return box.append(empty(q ? "Keine Treffer." : "Noch keine Whispers kopiert."));
-
-  list.forEach((w) => {
-    const copy = el("button", {
-      className: "primary",
-      textContent: "Kopieren",
-      title: w.text,
-      onclick: async () => {
-        await navigator.clipboard.writeText(w.text);
-        copy.textContent = "✓";
-        setTimeout(() => (copy.textContent = "Kopieren"), 1200);
-      }
-    });
-    box.append(
-      el(
-        "div",
-        { className: "item" },
-        gameTag(w.game),
-        el(
-          "div",
-          { className: "main" },
-          el("div", { className: "title", textContent: w.item || w.text, title: w.text }),
-          el("div", {
-            className: "sub",
-            textContent: [w.price, w.seller && `@${w.seller}`, fmtDate(w.createdAt)].filter(Boolean).join(" · ")
-          })
-        ),
-        copy,
-        el("button", {
-          className: "del",
-          textContent: "✕",
-          title: "Entfernen",
-          onclick: async () => {
-            await Store.removeWhisper(w.id);
-            renderWhispers();
-          }
-        })
-      )
-    );
-  });
-}
-
-$("#whisper-filter").addEventListener("input", renderWhispers);
-$("#whisper-clear").addEventListener("click", async () => {
-  if (confirm("Gesamten Whisper-Verlauf löschen?")) {
-    await Store.clearWhispers();
-    renderWhispers();
-  }
-});
-
 // ---------- blacklist ----------
 async function renderBlacklist() {
   const list = await Store.get("blacklist");
@@ -333,7 +275,6 @@ async function renderSettings() {
   $("#set-sound").checked = s.liveSound;
   $("#set-volume").value = s.soundVolume;
   $("#set-mode").value = s.blacklistMode;
-  $("#set-max").value = String(s.maxWhispers);
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
@@ -353,7 +294,6 @@ $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotification
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
 $("#set-mode").addEventListener("change", (e) => saveSetting("blacklistMode", e.target.value));
-$("#set-max").addEventListener("change", (e) => saveSetting("maxWhispers", Number(e.target.value)));
 
 $("#export").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(await Store.exportAll(), null, 2)], { type: "application/json" });
@@ -370,7 +310,7 @@ $("#import").addEventListener("change", async (e) => {
   if (!file) return;
   try {
     await Store.importAll(JSON.parse(await file.text()));
-    await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);
+    await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
     alert("Sicherung importiert.");
   } catch (err) {
     alert(`Import fehlgeschlagen: ${err.message}`);
@@ -382,7 +322,6 @@ $("#import").addEventListener("change", async (e) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.searches) renderSearches();
-  if (changes.whispers) renderWhispers();
   if (changes.blacklist) renderBlacklist();
 });
 
@@ -432,5 +371,5 @@ if (IS_PANEL) {
 // ---------- boot ----------
 (async () => {
   await refreshActivePage();
-  await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);
+  await Promise.all([renderSearches(), renderBlacklist(), renderSettings()]);
 })();

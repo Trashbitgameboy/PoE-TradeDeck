@@ -3,7 +3,7 @@
   "name": "PoE TradeDeck",
   "short_name": "TradeDeck",
   "version": "0.2.0",
-  "description": "Toolkit für die Path of Exile 1 & 2 Trade-Seite: gespeicherte Suchen, Whisper-Verlauf, Seller-Blacklist und Live-Search-Alarme.",
+  "description": "Toolkit für die Path of Exile 1 & 2 Trade-Seite: gespeicherte Suchen, poe.ninja-Preise, Mod-Highlighting, Seller-Blacklist und Live-Search-Alarme.",
   "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/icon16.png",
@@ -27,12 +27,6 @@
   "permissions": ["storage", "notifications", "sidePanel"],
   "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*", "https://pobb.in/*", "https://pastebin.com/*", "https://www.pathofexile.com/api/trade*"],
   "content_scripts": [
-    {
-      "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
-      "js": ["content/main-world.js"],
-      "run_at": "document_start",
-      "world": "MAIN"
-    },
     {
       "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
       "js": ["lib/storage.js", "lib/trade-site.js", "lib/pricing.js", "content/content.js"],

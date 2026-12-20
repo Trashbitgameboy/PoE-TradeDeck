@@ -6,14 +6,12 @@
 (() => {
   const DEFAULTS = {
     searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt }
-    whispers: [], // { id, text, seller, item, price, game, url, createdAt }
     blacklist: [], // { account, note, createdAt }
     settings: {
       liveNotifications: true,
       liveSound: true,
       soundVolume: 0.5,
       blacklistMode: "hide", // "hide" | "dim"
-      maxWhispers: 200,
       highlightMods: true,
       highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
@@ -49,18 +47,6 @@
     // Saved searches
     addSearch: (s) => update("searches", (list) => [{ id: uid(), createdAt: Date.now(), folder: "", ...s }, ...list]),
     removeSearch: (id) => update("searches", (list) => list.filter((s) => s.id !== id)),
-
-    // Whisper history
-    async addWhisper(w) {
-      const { maxWhispers } = await get("settings");
-      return update("whispers", (list) => {
-        // Ignore exact duplicates within 5 seconds (site sometimes copies twice).
-        if (list[0] && list[0].text === w.text && Date.now() - list[0].createdAt < 5000) return list;
-        return [{ id: uid(), createdAt: Date.now(), ...w }, ...list].slice(0, maxWhispers);
-      });
-    },
-    removeWhisper: (id) => update("whispers", (list) => list.filter((w) => w.id !== id)),
-    clearWhispers: () => set("whispers", []),
 
     // Seller blacklist (account names compared case-insensitively)
     normalize: (name) => (name || "").trim().toLowerCase(),
