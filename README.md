@@ -1,1 +1,100 @@
-# PoE-TradeDeck
+<p align="center">
+  <img src="src/icons/icon128.png" width="96" alt="PoE TradeDeck" />
+</p>
+
+<h1 align="center">PoE TradeDeck</h1>
+
+<p align="center">
+  Ein Toolkit für die <b>Path of Exile 1 &amp; 2</b> Trade-Seite.<br />
+  Für Chrome, Brave, Edge, Opera, Vivaldi und alle anderen Chromium-Browser.
+</p>
+
+<p align="center">
+  <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Manifest-V3-e2b65c" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/PoE-1%20%26%202-8a6a2f" alt="PoE 1 & 2" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-blue" alt="MIT" /></a>
+</p>
+
+---
+
+## Features
+
+| | Funktion | Beschreibung |
+|---|---|---|
+| ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder im Popup speichern, in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
+| 💬 | **Whisper-Verlauf** | Jede kopierte Whisper-Nachricht wird mit Item, Preis und Seller gespeichert. Später durchsuchbar und mit einem Klick erneut kopierbar. |
+| ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ⛔-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
+| 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
+| 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
+
+Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile.com/trade2` (PoE 2), inklusive der Länder-Subdomains wie `de.pathofexile.com`.
+
+## Installation
+
+### Aus einem Release (empfohlen)
+
+1. Die neueste `poe-tradedeck-x.y.z.zip` unter [Releases](../../releases) herunterladen und entpacken.
+2. `chrome://extensions` öffnen. In Brave heißt die Seite `brave://extensions`, in Edge `edge://extensions`.
+3. Oben rechts den **Entwicklermodus** aktivieren.
+4. Auf **Entpackte Erweiterung laden** klicken und den entpackten Ordner auswählen.
+
+### Aus dem Quellcode
+
+```bash
+git clone https://github.com/Trashbitgameboy/PoE-TradeDeck.git
+```
+
+Danach wie oben **Entpackte Erweiterung laden** wählen und den Ordner `src/` angeben.
+Nach Code-Änderungen reicht ein Klick auf ↻ bei der Erweiterung und ein Neuladen der Trade-Seite.
+
+## Entwicklung
+
+Du brauchst nur [Node.js](https://nodejs.org/) ab Version 18. Es gibt keine weiteren Abhängigkeiten und kein `npm install`.
+
+```bash
+npm run check   # prüft das Manifest und die Syntax aller JS-Dateien
+npm run build   # erzeugt dist/poe-tradedeck-<version>.zip
+```
+
+### Projektstruktur
+
+```
+src/
+├── manifest.json
+├── background/service-worker.js   # Desktop-Benachrichtigungen
+├── content/
+│   ├── main-world.js              # erkennt kopierte Whisper (läuft im Seitenkontext)
+│   ├── content.js                 # Blacklist, Live-Alarme, Speichern-Button
+│   └── content.css
+├── lib/
+│   ├── storage.js                 # gemeinsame Datenschicht (chrome.storage.local)
+│   └── trade-site.js              # alle Selektoren und URL-Parsing der Trade-Seite
+├── popup/                         # Popup-Oberfläche
+└── icons/
+scripts/                           # Build und Checks (ohne Abhängigkeiten)
+.github/workflows/                 # CI und automatische Releases
+```
+
+> **Wenn GGG die Trade-Seite ändert:** Die Selektoren stehen gesammelt in `src/lib/trade-site.js`. Meist muss nur diese Datei angepasst werden.
+
+### Release erstellen
+
+1. Die Version in `src/manifest.json` **und** in `package.json` erhöhen und `CHANGELOG.md` ergänzen.
+2. Committen und einen Tag pushen:
+   ```bash
+   git tag v0.2.0 && git push --tags
+   ```
+3. GitHub Actions baut die ZIP und hängt sie automatisch an ein neues Release.
+
+## Datenschutz
+
+TradeDeck speichert alles ausschließlich lokal in deinem Browser (`chrome.storage.local`).
+Es werden keine Daten gesendet und keine zusätzlichen Anfragen an die Trade-API gestellt. Die Erweiterung liest nur die Seite, die du ohnehin geöffnet hast, und belastet deshalb auch keine Rate-Limits.
+
+## Rechtliches
+
+PoE TradeDeck ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games.
+„Path of Exile“ ist eine Marke von Grinding Gear Games.
+
+Lizenz: [MIT](LICENSE)

@@ -1,0 +1,257 @@
+/* PoE TradeDeck – popup UI. */
+const Store = globalThis.TDStore;
+const { parseUrl } = globalThis.TDSite;
+
+const $ = (sel) => document.querySelector(sel);
+const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
+
+let activePage = null; // parsed URL of the active tab, if it is a trade page
+
+// ---------- small DOM helpers ----------
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((c) => c !== null && c !== undefined));
+  return node;
+}
+
+function empty(text) {
+  const p = $("#empty").content.firstElementChild.cloneNode(true);
+  p.textContent = text;
+  return p;
+}
+
+const fmtDate = (ts) =>
+  new Date(ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+const gameTag = (game) => el("span", { className: `tag ${game}`, textContent: GAME_LABEL[game] || "?" });
+
+// ---------- tabs ----------
+document.querySelectorAll(".tabs button").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b === btn));
+    document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== `tab-${btn.dataset.tab}`));
+  })
+);
+
+// ---------- saved searches ----------
+async function renderSearches() {
+  const game = $("#search-game").value;
+  const all = await Store.get("searches");
+  const list = all.filter((s) => !game || s.game === game);
+  const box = $("#search-list");
+  box.replaceChildren();
+
+  $("#folders").replaceChildren(
+    ...[...new Set(all.map((s) => s.folder).filter(Boolean))].map((f) => el("option", { value: f }))
+  );
+
+  if (!list.length) return box.append(empty("Noch keine gespeicherten Suchen."));
+
+  const groups = new Map();
+  list.forEach((s) => groups.set(s.folder || "", [...(groups.get(s.folder || "") || []), s]));
+  [...groups.keys()]
+    .sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
+    .forEach((folder) => {
+      box.append(el("div", { className: "folder", textContent: folder || "Ohne Ordner" }));
+      groups.get(folder).forEach((s) => {
+        const open = (live) => chrome.tabs.create({ url: live ? `${s.url}/live` : s.url });
+        box.append(
+          el(
+            "div",
+            { className: "item" },
+            gameTag(s.game),
+            el(
+              "div",
+              { className: "main" },
+              el("div", { className: "title", textContent: s.name, title: s.url }),
+              el("div", { className: "sub", textContent: s.league || "" })
+            ),
+            el("button", { textContent: "Öffnen", onclick: () => open(false) }),
+            el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
+            el("button", {
+              className: "del",
+              textContent: "✕",
+              title: "Löschen",
+              onclick: async () => {
+                await Store.removeSearch(s.id);
+                renderSearches();
+              }
+            })
+          )
+        );
+      });
+    });
+}
+
+$("#search-game").addEventListener("change", renderSearches);
+
+$("#save-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!activePage?.queryId) return;
+  await Store.addSearch({
+    name: $("#save-name").value.trim(),
+    folder: $("#save-folder").value.trim(),
+    url: activePage.canonical,
+    game: activePage.game,
+    league: activePage.league
+  });
+  $("#save-name").value = "";
+  renderSearches();
+});
+
+// ---------- whispers ----------
+async function renderWhispers() {
+  const q = $("#whisper-filter").value.trim().toLowerCase();
+  const list = (await Store.get("whispers")).filter(
+    (w) => !q || [w.item, w.seller, w.price, w.text].join(" ").toLowerCase().includes(q)
+  );
+  const box = $("#whisper-list");
+  box.replaceChildren();
+  if (!list.length) return box.append(empty(q ? "Keine Treffer." : "Noch keine Whispers kopiert."));
+
+  list.forEach((w) => {
+    const copy = el("button", {
+      className: "primary",
+      textContent: "Kopieren",
+      title: w.text,
+      onclick: async () => {
+        await navigator.clipboard.writeText(w.text);
+        copy.textContent = "✓";
+        setTimeout(() => (copy.textContent = "Kopieren"), 1200);
+      }
+    });
+    box.append(
+      el(
+        "div",
+        { className: "item" },
+        gameTag(w.game),
+        el(
+          "div",
+          { className: "main" },
+          el("div", { className: "title", textContent: w.item || w.text, title: w.text }),
+          el("div", {
+            className: "sub",
+            textContent: [w.price, w.seller && `@${w.seller}`, fmtDate(w.createdAt)].filter(Boolean).join(" · ")
+          })
+        ),
+        copy,
+        el("button", {
+          className: "del",
+          textContent: "✕",
+          title: "Entfernen",
+          onclick: async () => {
+            await Store.removeWhisper(w.id);
+            renderWhispers();
+          }
+        })
+      )
+    );
+  });
+}
+
+$("#whisper-filter").addEventListener("input", renderWhispers);
+$("#whisper-clear").addEventListener("click", async () => {
+  if (confirm("Gesamten Whisper-Verlauf löschen?")) {
+    await Store.clearWhispers();
+    renderWhispers();
+  }
+});
+
+// ---------- blacklist ----------
+async function renderBlacklist() {
+  const list = await Store.get("blacklist");
+  const box = $("#block-list");
+  box.replaceChildren();
+  if (!list.length) return box.append(empty("Niemand geblockt. Tipp: ⛔ neben dem Seller auf der Trade-Seite."));
+
+  list.forEach((b) =>
+    box.append(
+      el(
+        "div",
+        { className: "item" },
+        el(
+          "div",
+          { className: "main" },
+          el("div", { className: "title", textContent: b.account }),
+          el("div", { className: "sub", textContent: [b.note, fmtDate(b.createdAt)].filter(Boolean).join(" · ") })
+        ),
+        el("button", {
+          className: "del",
+          textContent: "Entblocken",
+          onclick: async () => {
+            await Store.removeFromBlacklist(b.account);
+            renderBlacklist();
+          }
+        })
+      )
+    )
+  );
+}
+
+$("#block-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await Store.addToBlacklist($("#block-name").value, $("#block-note").value.trim());
+  $("#block-name").value = "";
+  $("#block-note").value = "";
+  renderBlacklist();
+});
+
+// ---------- settings ----------
+async function renderSettings() {
+  const s = await Store.get("settings");
+  $("#set-notify").checked = s.liveNotifications;
+  $("#set-sound").checked = s.liveSound;
+  $("#set-volume").value = s.soundVolume;
+  $("#set-mode").value = s.blacklistMode;
+  $("#set-max").value = String(s.maxWhispers);
+}
+
+const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
+$("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
+$("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
+$("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
+$("#set-mode").addEventListener("change", (e) => saveSetting("blacklistMode", e.target.value));
+$("#set-max").addEventListener("change", (e) => saveSetting("maxWhispers", Number(e.target.value)));
+
+$("#export").addEventListener("click", async () => {
+  const blob = new Blob([JSON.stringify(await Store.exportAll(), null, 2)], { type: "application/json" });
+  const a = el("a", {
+    href: URL.createObjectURL(blob),
+    download: `tradedeck-backup-${new Date().toISOString().slice(0, 10)}.json`
+  });
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$("#import").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    await Store.importAll(JSON.parse(await file.text()));
+    await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);
+    alert("Sicherung importiert.");
+  } catch (err) {
+    alert(`Import fehlgeschlagen: ${err.message}`);
+  }
+  e.target.value = "";
+});
+
+// ---------- boot ----------
+(async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  activePage = tab?.url ? parseUrl(tab.url) : null;
+
+  if (activePage) {
+    const badge = $("#page-badge");
+    badge.hidden = false;
+    badge.className = `badge ${activePage.game}`;
+    badge.textContent = `${GAME_LABEL[activePage.game]} · ${activePage.league}`;
+  }
+  if (activePage?.queryId) {
+    $("#save-form").hidden = false;
+    $("#save-hint").hidden = true;
+    $("#save-name").value = (tab.title || "").replace(/\s*[-|–].*$/, "");
+  }
+
+  await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);
+})();

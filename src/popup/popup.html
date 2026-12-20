@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>PoE TradeDeck</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../icons/icon32.png" alt="" width="22" height="22" />
+      <h1>TradeDeck</h1>
+      <span id="page-badge" class="badge" hidden></span>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="searches" aria-selected="true">Suchen</button>
+      <button role="tab" data-tab="whispers">Whispers</button>
+      <button role="tab" data-tab="blacklist">Blacklist</button>
+      <button role="tab" data-tab="settings">⚙</button>
+    </nav>
+
+    <main>
+      <!-- Saved searches -->
+      <section id="tab-searches" class="panel">
+        <form id="save-form" class="row-form" hidden>
+          <input id="save-name" placeholder="Name der Suche" required maxlength="80" />
+          <input id="save-folder" placeholder="Ordner" maxlength="40" list="folders" />
+          <datalist id="folders"></datalist>
+          <button type="submit" class="primary">★ Speichern</button>
+        </form>
+        <p id="save-hint" class="hint">Öffne eine Suche auf der Trade-Seite, um sie hier zu speichern.</p>
+        <div class="filter">
+          <select id="search-game">
+            <option value="">Alle Spiele</option>
+            <option value="poe1">PoE 1</option>
+            <option value="poe2">PoE 2</option>
+          </select>
+        </div>
+        <div id="search-list" class="list"></div>
+      </section>
+
+      <!-- Whisper history -->
+      <section id="tab-whispers" class="panel" hidden>
+        <div class="filter">
+          <input id="whisper-filter" type="search" placeholder="Filtern nach Item, Seller …" />
+          <button id="whisper-clear" class="ghost" title="Verlauf leeren">Leeren</button>
+        </div>
+        <div id="whisper-list" class="list"></div>
+      </section>
+
+      <!-- Blacklist -->
+      <section id="tab-blacklist" class="panel" hidden>
+        <form id="block-form" class="row-form">
+          <input id="block-name" placeholder="Accountname" required maxlength="60" />
+          <input id="block-note" placeholder="Notiz (optional)" maxlength="80" />
+          <button type="submit" class="primary">Blocken</button>
+        </form>
+        <div id="block-list" class="list"></div>
+      </section>
+
+      <!-- Settings -->
+      <section id="tab-settings" class="panel" hidden>
+        <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei Live-Treffern</label>
+        <label class="check"><input type="checkbox" id="set-sound" /> Ton bei Live-Treffern</label>
+        <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
+        <label class="select">
+          Geblockte Seller
+          <select id="set-mode">
+            <option value="hide">ausblenden</option>
+            <option value="dim">abdunkeln</option>
+          </select>
+        </label>
+        <label class="select">
+          Whisper-Verlauf behalten
+          <select id="set-max">
+            <option value="50">50</option>
+            <option value="200">200</option>
+            <option value="500">500</option>
+          </select>
+        </label>
+        <hr />
+        <div class="backup">
+          <button id="export" class="ghost">Sicherung exportieren</button>
+          <label class="ghost file">Sicherung importieren<input type="file" id="import" accept="application/json" hidden /></label>
+        </div>
+        <p class="hint small">PoE TradeDeck ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games.</p>
+      </section>
+    </main>
+
+    <template id="empty">
+      <p class="empty"></p>
+    </template>
+
+    <script src="../lib/storage.js"></script>
+    <script src="../lib/trade-site.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

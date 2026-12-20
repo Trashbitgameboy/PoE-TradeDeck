@@ -1,0 +1,198 @@
+/*
+ * PoE TradeDeck – content script for pathofexile.com/trade and /trade2.
+ * Features: seller blacklist on result rows, whisper capture, live-search alerts,
+ * and a small "save search" button on the page.
+ */
+(() => {
+  const { SELECTORS, parseUrl, getSeller, getItem, getPrice } = globalThis.TDSite;
+  const Store = globalThis.TDStore;
+
+  const state = {
+    blacklist: new Set(),
+    settings: Store.DEFAULTS.settings,
+    seenRows: new Set(),
+    lastRow: null, // row whose whisper button was clicked most recently
+    liveArmed: false // ignore the first batch of rows when a live search opens
+  };
+
+  // ---------- helpers ----------
+  const info = () => parseUrl(location.href);
+
+  async function loadState() {
+    const [blacklist, settings] = await Promise.all([Store.get("blacklist"), Store.get("settings")]);
+    state.blacklist = new Set(blacklist.map((b) => Store.normalize(b.account)));
+    state.settings = settings;
+  }
+
+  function toast(msg) {
+    const el = document.createElement("div");
+    el.className = "td-toast";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add("td-toast--out"), 1800);
+    setTimeout(() => el.remove(), 2300);
+  }
+
+  let audioCtx;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new AudioContext();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.09);
+      gain.gain.setValueAtTime(state.settings.soundVolume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    } catch {
+      /* audio blocked until the user interacts with the page */
+    }
+  }
+
+  // ---------- result rows ----------
+  function decorateRow(row) {
+    const seller = getSeller(row);
+    row.dataset.tdSeller = seller;
+
+    if (seller && !row.querySelector(".td-block-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "td-block-btn";
+      btn.title = `${seller} auf die TradeDeck-Blacklist setzen`;
+      btn.textContent = "⛔";
+      btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await Store.addToBlacklist(seller);
+        toast(`${seller} geblockt`);
+      });
+      const anchor = row.querySelector(SELECTORS.sellerLink) || row.querySelector(SELECTORS.sellerFallback);
+      (anchor?.parentElement || row).appendChild(btn);
+    }
+    applyBlacklist(row);
+  }
+
+  function applyBlacklist(row) {
+    const blocked = state.blacklist.has(Store.normalize(row.dataset.tdSeller));
+    row.classList.toggle("td-blocked", blocked);
+    row.classList.toggle("td-blocked--dim", blocked && state.settings.blacklistMode === "dim");
+    return blocked;
+  }
+
+  function handleNewRow(row) {
+    const id = row.dataset.id;
+    if (!id || state.seenRows.has(id)) return;
+    state.seenRows.add(id);
+    decorateRow(row);
+
+    const page = info();
+    if (!page?.live || !state.liveArmed || row.classList.contains("td-blocked")) return;
+
+    row.classList.add("td-live-hit");
+    if (state.settings.liveSound) beep();
+    if (state.settings.liveNotifications) {
+      chrome.runtime.sendMessage({
+        type: "live-hit",
+        game: page.game,
+        item: getItem(row) || "Neues Angebot",
+        price: getPrice(row),
+        seller: row.dataset.tdSeller
+      });
+    }
+  }
+
+  function scanRows() {
+    document.querySelectorAll(SELECTORS.resultRow).forEach(handleNewRow);
+  }
+
+  // ---------- whisper capture ----------
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest?.(SELECTORS.whisperButton);
+      if (btn) state.lastRow = btn.closest(".row[data-id]");
+    },
+    true
+  );
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window || e.data?.source !== "poe-tradedeck" || e.data.type !== "whisper") return;
+    const row = state.lastRow;
+    const page = info();
+    Store.addWhisper({
+      text: e.data.text,
+      seller: row ? getSeller(row) : e.data.text.match(/^@(\S+)/)?.[1] || "",
+      item: row ? getItem(row) : "",
+      price: row ? getPrice(row) : "",
+      game: page?.game || "poe1",
+      url: location.href
+    });
+    state.lastRow = null;
+  });
+
+  // ---------- floating "save search" button ----------
+  function ensureSaveButton() {
+    const page = info();
+    let btn = document.getElementById("td-save-btn");
+    if (!page?.queryId) {
+      btn?.remove();
+      return;
+    }
+    if (btn) return;
+    btn = document.createElement("button");
+    btn.id = "td-save-btn";
+    btn.type = "button";
+    btn.textContent = "★ Suche speichern";
+    btn.addEventListener("click", async () => {
+      const current = info();
+      if (!current?.queryId) return;
+      const name = prompt("Name für diese Suche:", document.title.replace(/\s*[-|–].*$/, "") || current.queryId);
+      if (name === null) return;
+      const folder = prompt("Ordner (optional):", "") ?? "";
+      await Store.addSearch({
+        name: name.trim() || current.queryId,
+        folder: folder.trim(),
+        url: current.canonical,
+        game: current.game,
+        league: current.league
+      });
+      toast("Suche gespeichert");
+    });
+    document.body.appendChild(btn);
+  }
+
+  // ---------- boot ----------
+  async function init() {
+    await loadState();
+    scanRows();
+    ensureSaveButton();
+    // Rows present at load time are not "new" – only alert for later arrivals.
+    setTimeout(() => (state.liveArmed = true), 1500);
+
+    new MutationObserver(() => {
+      scanRows();
+      ensureSaveButton();
+    }).observe(document.body, { childList: true, subtree: true });
+
+    // The trade site is a SPA; reset live arming when the URL changes.
+    let lastHref = location.href;
+    setInterval(() => {
+      if (location.href !== lastHref) {
+        lastHref = location.href;
+        state.liveArmed = false;
+        setTimeout(() => (state.liveArmed = true), 1500);
+      }
+    }, 500);
+
+    chrome.storage.onChanged.addListener(async (changes, area) => {
+      if (area !== "local" || !(changes.blacklist || changes.settings)) return;
+      await loadState();
+      document.querySelectorAll(SELECTORS.resultRow).forEach(applyBlacklist);
+    });
+  }
+
+  init();
+})();
