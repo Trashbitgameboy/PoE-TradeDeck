@@ -1,28 +1,78 @@
 name: Release
 
-# Push a tag like v0.2.0 -> builds the zip and attaches it to a GitHub release.
+# Automatic releases:
+# every push to main checks the version in src/manifest.json. If there is no
+# release for that version yet, the zip is built, tag vX.Y.Z is created and a
+# GitHub release is published with the matching section of CHANGELOG.md.
+# To release: raise the version (manifest.json + package.json), move the
+# "Unreleased" notes in CHANGELOG.md under the new version, push to main.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tag muss zur Manifest-Version passen
+
+      - name: Version lesen
+        id: version
         run: |
           v=$(node -p "require('./src/manifest.json').version")
-          test "v$v" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} ≠ manifest v$v"; exit 1; }
-      - run: npm run check
-      - run: npm run build
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.zip
-          generate_release_notes: true
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+
+      - name: Gibt es das Release schon?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.version.outputs.tag }} existiert bereits – nichts zu tun."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prüfen und bauen
+        if: steps.exists.outputs.exists == 'false'
+        run: |
+          npm run check
+          npm run build
+
+      - name: Release-Notes aus dem CHANGELOG
+        if: steps.exists.outputs.exists == 'false'
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          awk -v v="$v" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Keine Einträge für $v im CHANGELOG gefunden." > notes.md
+          fi
+          cat notes.md
+
+      - name: Release erstellen
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" dist/*.zip \
+            --target "${{ github.sha }}" \
+            --title "PoE TradeDeck ${{ steps.version.outputs.tag }}" \
+            --notes-file notes.md

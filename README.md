@@ -91,14 +91,15 @@ In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch**, *
 
 > **Wenn GGG die Trade-Seite ändert:** Die Selektoren stehen gesammelt in `src/lib/trade-site.js`. Meist muss nur diese Datei angepasst werden.
 
-### Release erstellen
+### Releases
 
-1. Die Version in `src/manifest.json` **und** in `package.json` erhöhen und `CHANGELOG.md` ergänzen.
-2. Committen und einen Tag pushen:
-   ```bash
-   git tag v0.2.0 && git push --tags
-   ```
-3. GitHub Actions baut die ZIP und hängt sie automatisch an ein neues Release.
+Releases entstehen **automatisch**. Bei jedem Push auf `main` prüft GitHub Actions die Version in `src/manifest.json`. Gibt es dafür noch kein Release, baut der Workflow die ZIP, setzt den Tag `vX.Y.Z` und veröffentlicht das Release. Die Release-Notes übernimmt er aus dem passenden Abschnitt im `CHANGELOG.md`.
+
+Für ein neues Release:
+
+1. Die Version in `src/manifest.json` **und** in `package.json` erhöhen.
+2. In `CHANGELOG.md` die Einträge unter „Unreleased“ unter eine neue Überschrift `## [X.Y.Z] – Datum` verschieben.
+3. Committen und auf `main` pushen. Den Rest erledigt der Workflow.
 
 ## Datenschutz
 
