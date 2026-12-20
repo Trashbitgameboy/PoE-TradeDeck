@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="150" viewBox="0 0 320 150">
+  <rect width="320" height="150" rx="6" fill="#0d0b09" stroke="#4a3924"/>
+  <rect x="12" y="12" width="296" height="72" rx="3" fill="#17120d" stroke="#b8913f"/>
+  <text x="22" y="30" fill="#ffe3a3" font-family="Georgia,serif" font-size="12" font-weight="700">⬆ Update verfügbar: v0.6.11</text>
+  <text x="22" y="46" fill="#a38d6d" font-family="sans-serif" font-size="10">Update-Helfer verbunden ✓ · Auto-Reload aktiv</text>
+  <rect x="22" y="55" width="144" height="22" rx="2" fill="#4a250c" stroke="#af6025"/>
+  <text x="94" y="70" text-anchor="middle" fill="#ffe3a3" font-family="sans-serif" font-size="10" font-weight="700">⬇ Jetzt installieren</text>
+  <rect x="172" y="55" width="126" height="22" rx="2" fill="#201912" stroke="#6b4a26"/>
+  <text x="235" y="70" text-anchor="middle" fill="#d9c19a" font-family="sans-serif" font-size="10">Changelog ↗</text>
+  <rect x="12" y="96" width="142" height="22" rx="2" fill="#181410" stroke="#4a3924"/>
+  <text x="83" y="111" text-anchor="middle" fill="#d9c19a" font-family="sans-serif" font-size="10">Sicherung exportieren</text>
+  <rect x="166" y="96" width="142" height="22" rx="2" fill="#181410" stroke="#4a3924"/>
+  <text x="237" y="111" text-anchor="middle" fill="#d9c19a" font-family="sans-serif" font-size="10">Sicherung importieren</text>
+  <rect x="12" y="124" width="296" height="18" rx="2" fill="#221210" stroke="#a84435"/>
+  <text x="160" y="136" text-anchor="middle" fill="#e0705a" font-family="sans-serif" font-size="10">App zurücksetzen</text>
+</svg>

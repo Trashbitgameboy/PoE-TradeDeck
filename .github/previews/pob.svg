@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="150" viewBox="0 0 320 150">
+  <rect width="320" height="150" rx="6" fill="#0d0b09" stroke="#4a3924"/>
+  <text x="14" y="24" fill="#e0a46a" font-family="Georgia,serif" font-size="12" font-weight="700">PoB importieren</text>
+  <rect x="14" y="32" width="224" height="22" rx="2" fill="#14110e" stroke="#6b4a26"/>
+  <text x="20" y="46" fill="#d9c19a" font-family="monospace" font-size="10">https://pobb.in/Deadeye95</text>
+  <rect x="244" y="32" width="62" height="22" rx="2" fill="#4a250c" stroke="#af6025"/>
+  <text x="275" y="46" text-anchor="middle" fill="#ffe3a3" font-family="sans-serif" font-size="10" font-weight="700">Laden</text>
+  <text x="14" y="68" fill="#8a7a63" font-family="sans-serif" font-size="10">11 Items gefunden · PoE 2 · Deadeye Lv 95</text>
+  <rect x="14" y="75" width="292" height="42" rx="2" fill="#14110e" stroke="#2d241b"/>
+  <text x="22" y="90" fill="#6fd16f" font-family="sans-serif" font-size="10">☑ <tspan fill="#8a7a63">Helm:</tspan> <tspan fill="#e0a46a">Blood Price</tspan></text>
+  <text x="22" y="106" fill="#6fd16f" font-family="sans-serif" font-size="10">☑ <tspan fill="#8a7a63">Waffe:</tspan> <tspan fill="#ffe37a">Gemini Bow (Rare · ~80 % Mods)</tspan></text>
+  <rect x="14" y="122" width="292" height="20" rx="2" fill="#4a250c" stroke="#b8913f"/>
+  <text x="160" y="135" text-anchor="middle" fill="#ffe3a3" font-family="sans-serif" font-size="10" font-weight="700">11 Suchlinks auf der Trade-Seite erstellen</text>
+</svg>

@@ -63,6 +63,28 @@
 /* ---------- save dialog ---------- */
 
 /* ---------- poe.ninja prices ---------- */
+.td-price-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid rgba(163, 141, 109, 0.35);
+  border-radius: 3px;
+  background: rgba(16, 13, 10, 0.65);
+  color: #d9c19a;
+  font: 12px/1.2 "Fontin", "TD Sans", Georgia, serif;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.td-cur-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 .td-price {
   display: flex;
   flex-direction: column;
@@ -266,10 +288,17 @@
 
 /* minimal: flat, clean system-ui, soft rounded corners */
 [data-td-skin="minimal"] .td-price,
+[data-td-skin="minimal"] .td-price-inline,
 [data-td-skin="minimal"] #td-ninja-pop,
 [data-td-skin="minimal"] .td-cheapest-tag,
 [data-td-skin="minimal"] .td-mod-count {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[data-td-skin="minimal"] .td-price-inline {
+  border-color: #343434;
+  border-radius: 5px;
+  background: #1b1b1b;
+  color: #e2e2e2;
 }
 [data-td-skin="minimal"] .td-price-ninja {
   border-color: #2f2f2f;
@@ -329,10 +358,17 @@
 
 /* pob: sharp black/gray boxes, Liberation Sans / Arial, PoB colors */
 [data-td-skin="pob"] .td-price,
+[data-td-skin="pob"] .td-price-inline,
 [data-td-skin="pob"] #td-ninja-pop,
 [data-td-skin="pob"] .td-cheapest-tag,
 [data-td-skin="pob"] .td-mod-count {
   font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+}
+[data-td-skin="pob"] .td-price-inline {
+  border-color: #5a5a5a;
+  border-radius: 0;
+  background: #0d0d0d;
+  color: #e0e0e0;
 }
 [data-td-skin="pob"] .td-price-ninja {
   border: 1px solid #5a5a5a;
@@ -400,11 +436,18 @@
 
 /* pixel: 8-bit RPG dialog frame (white border, dark outline, blue fill) */
 [data-td-skin="pixel"] .td-price,
+[data-td-skin="pixel"] .td-price-inline,
 [data-td-skin="pixel"] #td-ninja-pop,
 [data-td-skin="pixel"] .td-cheapest-tag,
 [data-td-skin="pixel"] .td-mod-count {
   font-family: "Courier New", monospace;
   -webkit-font-smoothing: none;
+}
+[data-td-skin="pixel"] .td-price-inline {
+  border: 2px solid #f4f4f4;
+  border-radius: 0;
+  background: #29366f;
+  color: #f4f4f4;
 }
 [data-td-skin="pixel"] .td-price-ninja {
   border: 2px solid #f4f4f4;
@@ -464,10 +507,17 @@
 
 /* decker: Cyberdeck neon terminal */
 [data-td-skin="decker"] .td-price,
+[data-td-skin="decker"] .td-price-inline,
 [data-td-skin="decker"] #td-ninja-pop,
 [data-td-skin="decker"] .td-cheapest-tag,
 [data-td-skin="decker"] .td-mod-count {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+[data-td-skin="decker"] .td-price-inline {
+  border-color: #00e5ff;
+  border-radius: 0;
+  background: rgba(10, 17, 25, 0.92);
+  color: #d8f8ff;
 }
 [data-td-skin="decker"] .td-price-ninja {
   border: 1px solid #00e5ff;

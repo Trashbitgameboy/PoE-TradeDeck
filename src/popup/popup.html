@@ -78,42 +78,59 @@
 
       <!-- Settings -->
       <section id="tab-settings" class="panel" hidden>
-        <label class="select">
-          Skin
-          <select id="set-skin"></select>
-        </label>
-        <p id="skin-hint" class="hint small skin-hint"></p>
-        <hr />
-        <label class="check"><input type="checkbox" id="set-highlight" /> Gesuchte Mods in Ergebnissen hervorheben</label>
-        <label class="check"><input type="checkbox" id="set-fuzzy" /> Volltextsuche (Fuzzy): automatisch „~“ in Suchfelder der Trade-Seite setzen</label>
-        <label class="check"><input type="checkbox" id="set-ninja" /> Preise mit poe.ninja vergleichen &amp; günstigstes Angebot markieren</label>
-        <label class="stack-label" for="set-terms">Eigene Highlight-Begriffe <span class="hint small">(einer pro Zeile, z. B. „maximum Life“)</span></label>
-        <textarea id="set-terms" rows="3" spellcheck="false" placeholder="maximum Life&#10;Fire Resistance"></textarea>
-        <hr />
-        <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei Live-Treffern</label>
-        <label class="check"><input type="checkbox" id="set-sound" /> Ton bei Live-Treffern</label>
-        <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
-        <hr />
-        <div class="update-settings">
-          <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen (GitHub-Releases)</label>
-          <p id="update-status" class="hint small" role="status"></p>
-          <label class="check"><input type="checkbox" id="set-autoinstall" /> Updates automatisch installieren (braucht den Update-Helfer)</label>
-          <p id="helper-status" class="hint small helper-status"></p>
+        <div class="set-card">
+          <h2 class="set-title">Aussehen</h2>
+          <label class="select">
+            Skin
+            <select id="set-skin"></select>
+          </label>
+          <p id="skin-hint" class="hint small skin-hint"></p>
+        </div>
+
+        <div class="set-card">
+          <h2 class="set-title">Trade-Seite</h2>
+          <label class="check"><input type="checkbox" id="set-highlight" /> Gesuchte Mods hervorheben</label>
+          <label class="check"><input type="checkbox" id="set-fuzzy" /> Volltextsuche („~“ automatisch voranstellen)</label>
+          <label class="check"><input type="checkbox" id="set-ninja" /> poe.ninja-Preise &amp; Marktwert-Box anzeigen</label>
+          <label class="stack-label" for="set-terms">Eigene Highlight-Begriffe <span class="hint small">(einer pro Zeile)</span></label>
+          <textarea id="set-terms" rows="2" spellcheck="false" placeholder="maximum Life&#10;Fire Resistance"></textarea>
+        </div>
+
+        <div class="set-card">
+          <h2 class="set-title">Live-Alarme</h2>
+          <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei neuen Treffern</label>
+          <label class="check"><input type="checkbox" id="set-sound" /> Signalton abspielen</label>
+          <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
+        </div>
+
+        <details class="set-card set-collapse" open>
+          <summary class="set-title">Updates</summary>
+          <div class="update-settings">
+            <label class="check"><input type="checkbox" id="set-update" /> Automatisch nach Updates suchen</label>
+            <p id="update-status" class="hint small" role="status"></p>
+            <label class="check"><input type="checkbox" id="set-autoinstall" /> Updates automatisch installieren (Helfer)</label>
+            <p id="helper-status" class="hint small helper-status"></p>
+            <div class="backup">
+              <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
+              <button type="button" id="update-reload-2" class="ghost">↻ Neu laden</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="set-card">
+          <h2 class="set-title">Daten &amp; Sicherung</h2>
           <div class="backup">
-            <button type="button" id="update-check" class="ghost">Jetzt prüfen</button>
-            <button type="button" id="update-reload-2" class="ghost">↻ Erweiterung neu laden</button>
+            <button id="export" class="ghost">Exportieren</button>
+            <label class="ghost file">Importieren<input type="file" id="import" accept="application/json" hidden /></label>
+          </div>
+          <div class="backup">
+            <button type="button" id="reset-app" class="ghost danger">App zurücksetzen</button>
           </div>
         </div>
-        <hr />
-        <div class="backup">
-          <button id="export" class="ghost">Sicherung exportieren</button>
-          <label class="ghost file">Sicherung importieren<input type="file" id="import" accept="application/json" hidden /></label>
-        </div>
-        <div class="backup">
-          <button type="button" id="reset-app" class="ghost danger">App zurücksetzen</button>
-        </div>
-        <p class="hint small">Preisdaten: <a href="https://poe.ninja" target="_blank" rel="noopener">poe.ninja</a> (zwischengespeichert, PoE 1 alle 15 Min., PoE 2 stündlich).</p>
-        <p class="hint small">PoE TradeDeck ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games.</p>
+
+        <p class="hint small set-foot">
+          Preisdaten: <a href="https://poe.ninja" target="_blank" rel="noopener">poe.ninja</a> · Fan-Projekt, keine Verbindung zu Grinding Gear Games.
+        </p>
       </section>
     </main>
 

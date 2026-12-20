@@ -474,13 +474,108 @@ button:hover,
 }
 
 /* ---------- settings ---------- */
+.set-card {
+  margin: 0 0 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+.set-title {
+  margin: 0 0 8px;
+  padding: 0 0 5px;
+  border-bottom: 1px solid var(--line);
+  color: var(--bright);
+  font: 600 12px/1 var(--sc);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.set-collapse > summary.set-title {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.set-collapse > summary.set-title::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.set-collapse:not([open]) > summary.set-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.set-collapse:not([open]) > summary.set-title::after {
+  content: "▸";
+}
+
+.set-card .check:first-of-type,
+.set-card .select:first-of-type {
+  margin-top: 2px;
+}
+
+.set-card > :last-child,
+.set-card .update-settings > :last-child {
+  margin-bottom: 0;
+}
+
+.set-foot {
+  margin: 4px 2px 0;
+  text-align: center;
+  opacity: 0.8;
+}
+
+[data-skin="minimal"] .set-card {
+  border-radius: 8px;
+}
+
+[data-skin="pob"] .set-card {
+  border-radius: 0;
+}
+
+[data-skin="pixel"] .set-card {
+  border: 2px solid #f4f4f4;
+  border-radius: 0;
+  background: rgba(26, 28, 44, 0.55);
+}
+
+[data-skin="pixel"] .set-title {
+  border-bottom-color: rgba(244, 244, 244, 0.35);
+  color: var(--gold);
+}
+
+[data-skin="decker"] .set-card {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(10, 17, 25, 0.85);
+}
+
+[data-skin="decker"] .set-title {
+  border-bottom: 1px dashed var(--line);
+  color: var(--neon);
+}
+
+[data-skin="classic"] .set-card {
+  border: 0;
+  border-left: 2px solid var(--line-hi);
+  border-radius: 0;
+  background: var(--panel);
+}
+
 .check,
 .range,
 .select {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 0;
+  margin: 8px 0;
   color: var(--text);
 }
 

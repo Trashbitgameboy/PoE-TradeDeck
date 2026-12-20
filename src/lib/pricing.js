@@ -78,8 +78,8 @@
   }
 
   function round(v) {
-    if (v >= 100) return Math.round(v).toString();
-    if (v >= 10) return v.toFixed(1).replace(/\.0$/, "");
+    if (v >= 1) return Math.round(v).toString();
+    if (v >= 0.1) return v.toFixed(1).replace(/\.0$/, "");
     return v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "");
   }
 
@@ -121,7 +121,33 @@
     return formatUnit(value, baseUnit(snap), snap);
   }
 
-  /** Value in all major currencies available in the snapshot, e.g. ["5.08 c", "70 ex", "0.23 div"]. */
+  /** Rounded conversion target for a listing: { amountText, unit, label, name, icon } or null. */
+  function conversionInfo(value, listedId, snap) {
+    if (value === null || value === undefined || !snap) return null;
+    const baseId = baseUnit(snap);
+    const listedInBase = listedId === baseId;
+    const listedInBig = listedId && !listedInBase && (listedId === snap.primary || listedId === snap.secondary);
+    let unit;
+    if (listedInBig) {
+      unit = baseId;
+    } else {
+      const units = sortedUnits(snap);
+      unit = units.find((u) => value >= snap.values[u]) || units[units.length - 1];
+    }
+    if (!unit || unit === listedId || !(snap.values?.[unit] > 0)) return null;
+    const raw = value / snap.values[unit];
+    const amountText =
+      raw >= 10000 ? `${(raw / 1000).toFixed(raw >= 100000 ? 0 : 1).replace(/\.0$/, "")}k` : round(raw);
+    return {
+      unit,
+      amountText,
+      label: snap.labels?.[unit] || unit,
+      name: snap.names?.[unit] || snap.labels?.[unit] || unit,
+      icon: snap.icons?.[unit] || ""
+    };
+  }
+
+  /** Value in all major currencies available in the snapshot, e.g. ["5 c", "70 ex", "0.2 div"]. */
   function formatAll(value, snap) {
     if (value === null || value === undefined || !snap) return [];
     const order = ["chaos", "exalted", "divine", snap.primary, snap.secondary];
@@ -155,6 +181,7 @@
     formatPrimary,
     formatBase,
     formatAll,
+    conversionInfo,
     uniqueValue,
     deviation
   };

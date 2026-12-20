@@ -157,6 +157,39 @@
     return badge;
   }
 
+  function renderInlineConversion(row, conv) {
+    const existing = row.querySelector(".td-price-inline");
+    if (!conv) {
+      existing?.remove();
+      return;
+    }
+    const priceEl = row.querySelector(SELECTORS.price);
+    if (!priceEl) return;
+    const key = `${conv.amountText}|${conv.unit}|${conv.icon}`;
+    let el = existing;
+    if (!el) {
+      el = document.createElement("span");
+      el.className = "td-price-inline";
+      // Place directly beside the Asking/Exact Price (before any "Fee:" line if inside priceEl).
+      const feeNode = [...priceEl.children].find((c) => /\b(?:fee|gebühr|item is|in demand)\b/i.test(c.textContent));
+      if (feeNode) feeNode.before(el);
+      else priceEl.append(el);
+    }
+    if (el.dataset.key !== key) {
+      el.dataset.key = key;
+      el.replaceChildren();
+      el.append(`(≈ ${conv.amountText}× `);
+      if (conv.icon) {
+        const img = document.createElement("img");
+        img.className = "td-cur-icon";
+        img.src = conv.icon;
+        img.alt = conv.name;
+        el.append(img, " ");
+      }
+      el.append(`${conv.name})`);
+    }
+  }
+
   function priceAll(rows) {
     const snap = state.ninja;
     const on = state.settings.ninjaPrices && snap;
@@ -166,6 +199,7 @@
       const old = row.querySelector(".td-price");
       if (!on) {
         row.classList.remove("td-cheapest");
+        renderInlineConversion(row, null);
         // Prices switched on but poe.ninja failed: say so once, at the first listing.
         if (i === 0 && state.settings.ninjaPrices && state.ninjaError) {
           const badge = priceBadge(row);
@@ -185,20 +219,11 @@
       const value = Pricing.toPrimary(price, snap);
       row.dataset.tdValue = value ?? "";
 
-      // Each part: { text, ninja?: true }. Every listing gets a comparable value:
-      // listed in the small base currency (chaos) -> show div if >= 1 div;
-      // listed in the big currency (div) -> show small base currency;
-      // listed in anything else (e.g. exalted in PoE 2) -> show natural unit (c or div).
-      const parts = [];
       const listedId = price ? Pricing.resolveCurrency(price.currency, snap) : null;
-      if (value !== null) {
-        const baseId = Pricing.baseUnit(snap);
-        const listedInBase = listedId === baseId;
-        const listedInBig = listedId && !listedInBase && (listedId === snap.primary || listedId === snap.secondary);
-        const label = listedInBig ? Pricing.formatBase(value, snap) : Pricing.formatPrimary(value, snap);
-        if (!listedInBase || label !== Pricing.formatBase(value, snap)) parts.push({ text: `≈ ${label}` });
-      }
+      const conv = value !== null ? Pricing.conversionInfo(value, listedId, snap) : null;
+      renderInlineConversion(row, conv);
 
+      const parts = [];
       const name = text(row.querySelector(SELECTORS.itemName));
       const baseType = text(row.querySelector(SELECTORS.typeLine));
       const ninjaValue = Pricing.uniqueValue(name, snap, baseType);

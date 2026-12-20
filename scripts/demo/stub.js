@@ -21,6 +21,12 @@
       game: "poe1", league: "Settlers", fetchedAt: now, primary: "chaos", secondary: "divine",
       values: { chaos: 1, divine: 780, exalted: 12 },
       labels: { chaos: "c", divine: "div", exalted: "ex" },
+      names: { chaos: "Chaos Orb", divine: "Divine Orb", exalted: "Exalted Orb" },
+      icons: {
+        chaos: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp",
+        divine: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp",
+        exalted: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp"
+      },
       aliases: { "chaos orb": "chaos", "divine orb": "divine" },
       uniques: {
         headhunter: 190 * 780, mageblood: 170 * 780, "aegis aurora": 8 * 780,
@@ -31,6 +37,12 @@
       game: "poe2", league: "Conquerors of Wraeclast", fetchedAt: now, primary: "divine", secondary: "chaos",
       values: { divine: 1, chaos: 1 / 22.34, exalted: 1 / 306.3 },
       labels: { divine: "div", chaos: "c", exalted: "ex" },
+      names: { chaos: "Chaos Orb", divine: "Divine Orb", exalted: "Exalted Orb" },
+      icons: {
+        chaos: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp",
+        divine: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp",
+        exalted: "https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp"
+      },
       aliases: { "exalted orb": "exalted", "divine orb": "divine", "chaos orb": "chaos" },
       uniques: {
         "blood price": 0.2276,

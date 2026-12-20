@@ -6,7 +6,7 @@
  * chrome.storage.local and only refreshed after the TTL.
  */
 const NINJA = "https://poe.ninja";
-const SNAP_VERSION = 2;
+const SNAP_VERSION = 3;
 const TTL = { poe1: 15 * 60e3, poe2: 60 * 60e3 };
 const RETRY_TTL = 2 * 60e3;
 const UNIQUE_TYPES = {
@@ -71,13 +71,21 @@ async function buildSnapshot(game, league) {
   }
 
   const labels = {};
+  const names = {};
+  const icons = {};
   const aliases = {};
-  for (const item of core.items || []) {
+  for (const item of [...(core.items || []), ...(exchange.items || [])]) {
     // PoE 2 items carry an id; PoE 1 items may only have detailsId ("divine-orb").
     const cid = item?.id || (item?.detailsId || "").replace(/-orb$/, "");
     if (!cid) continue;
-    labels[cid] = SHORT[cid] || item.name || cid;
-    if (item.name) aliases[item.name.toLowerCase()] = cid;
+    labels[cid] = labels[cid] || SHORT[cid] || item.name || cid;
+    if (item.name) {
+      names[cid] = names[cid] || item.name;
+      aliases[item.name.toLowerCase()] = cid;
+    }
+    if (item.image && !icons[cid]) {
+      icons[cid] = item.image.startsWith("http") ? item.image : `${NINJA}${item.image}`;
+    }
   }
   for (const cid of Object.keys(values)) labels[cid] = labels[cid] || SHORT[cid] || cid;
 
@@ -109,6 +117,8 @@ async function buildSnapshot(game, league) {
     secondary: core.secondary || null,
     values,
     labels,
+    names,
+    icons,
     aliases,
     uniques: Object.fromEntries([...uniques].map(([k, v]) => [k, v.value]))
   };

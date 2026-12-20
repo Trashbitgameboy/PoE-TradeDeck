@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.11] – 2026-12-20
+
+### Geändert
+- Preisumrechnung wird ab `1` immer auf ganze Zahlen gerundet (z. B. `6 c` statt `5.95 c`) und direkt als kompakte Pill mit offiziellem Währungs-Icon neben dem Asking/Exact Price angezeigt (für alle 5 Skins gestaltet); die kleine doppelte Zeile darunter entfällt
+- Einstellungen-Tab (⚙) in 5 übersichtliche Karten gegliedert (*Aussehen*, *Trade-Seite*, *Live-Alarme*, *Updates* einklappbar, *Daten & Sicherung*) mit eigenen Styles für alle 5 Skins
+
+### Hinzugefügt
+- 8 Demo-Vorschaubilder (`.github/previews/*.svg`) direkt in der Feature-Tabelle der `README.md`
+
 ## [0.6.10] – 2026-12-20
 
 ### Behoben
