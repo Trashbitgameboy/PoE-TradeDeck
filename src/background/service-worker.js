@@ -177,6 +177,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
     return true;
   }
+  if (msg?.type === "relay-live-sound") {
+    for (const p of [...openPanels]) {
+      try {
+        p.port.postMessage({ type: "play-live-sound" });
+        break;
+      } catch {
+        openPanels.delete(p);
+      }
+    }
+    return;
+  }
   if (msg?.type === "detach-panel") {
     openDetachedWindow().catch(() => {});
     return;

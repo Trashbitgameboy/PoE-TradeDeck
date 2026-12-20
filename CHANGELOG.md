@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.21] – 2026-12-20
+
+### Behoben
+- **Geheime Live-Sounds (MP3-Wiedergabe):** MP3-Clips werden jetzt primär über die Web Audio API (`fetch` + `AudioContext.decodeAudioData` mit Cache) statt nur über `new Audio()` abgespielt (mit automatischem `Audio`-Fallback), Hintergrund-Live-Tabs leiten blockierte Sounds an die offene Seitenleiste weiter und echte Wiedergabefehler werden im Einstellungen-Tab angezeigt statt stumm verschluckt zu werden
+
 ## [0.6.20] – 2026-12-20
 
 ### Geändert

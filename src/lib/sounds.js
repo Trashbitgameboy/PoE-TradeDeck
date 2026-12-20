@@ -43,11 +43,34 @@
 
   let audioCtx;
   let activeAudio;
+  let activeSource;
+  let playSeq = 0;
+  const bufferCache = new Map();
 
   function ctx() {
-    audioCtx = audioCtx || new AudioContext();
+    audioCtx = audioCtx || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     return audioCtx;
+  }
+
+  function stopActive() {
+    if (activeSource) {
+      try {
+        activeSource.stop();
+      } catch {
+        /* already ended */
+      }
+      activeSource = null;
+    }
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+      activeAudio = null;
+    }
   }
 
   function tone(c, { type = "sine", freq, freqEnd, start = 0, dur = 0.2, vol = 0.4 }) {
@@ -116,21 +139,72 @@
     return file;
   }
 
-  function play(id = DEFAULT_SOUND, volume = 0.5, includeSecret = true) {
+  async function play(id = DEFAULT_SOUND, volume = 0.5, includeSecret = true) {
     const vol = Math.min(1, Math.max(0, Number(volume) || 0));
-    if (vol <= 0) return;
+    if (vol <= 0) return { ok: true };
     const entry = resolve(id, includeSecret);
-    if (!entry.file) return playSynth(entry.synth || "beep", vol);
+    if (!entry.file) {
+      playSynth(entry.synth || "beep", vol);
+      return { ok: true, engine: "synth" };
+    }
+
+    const seq = ++playSeq;
+    const url = resolveUrl(entry.file);
+
+    // Unlock / resume AudioContext synchronously inside the user gesture before any await.
+    let c = null;
     try {
-      if (activeAudio) {
-        activeAudio.pause();
-        activeAudio.currentTime = 0;
-      }
-      activeAudio = new Audio(resolveUrl(entry.file));
-      activeAudio.volume = vol;
-      activeAudio.play().catch(() => {});
+      c = ctx();
     } catch {
-      playSynth("beep", vol);
+      c = null;
+    }
+
+    let webAudioErr = null;
+    if (c) {
+      try {
+        if (c.state === "suspended") await c.resume();
+        if (c.state !== "running") throw new Error(`AudioContext ${c.state}`);
+        let buffer = bufferCache.get(url);
+        if (!buffer) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${entry.file})`);
+          const raw = await res.arrayBuffer();
+          buffer = await c.decodeAudioData(raw.slice(0));
+          bufferCache.set(url, buffer);
+        }
+        if (seq !== playSeq) return { ok: true, cancelled: true };
+        stopActive();
+        const src = c.createBufferSource();
+        const gain = c.createGain();
+        src.buffer = buffer;
+        gain.gain.setValueAtTime(vol, c.currentTime);
+        src.connect(gain).connect(c.destination);
+        src.onended = () => {
+          if (activeSource === src) activeSource = null;
+        };
+        activeSource = src;
+        src.start(0);
+        return { ok: true, engine: "webaudio" };
+      } catch (err) {
+        webAudioErr = err;
+      }
+    }
+
+    // Fallback: HTMLAudioElement
+    try {
+      if (seq !== playSeq) return { ok: true, cancelled: true };
+      stopActive();
+      const audio = new Audio(url);
+      audio.volume = vol;
+      activeAudio = audio;
+      await audio.play();
+      return { ok: true, engine: "audio" };
+    } catch (audioErr) {
+      console.warn("TradeDeck: Sound konnte nicht abgespielt werden:", url, webAudioErr, audioErr);
+      return {
+        ok: false,
+        error: String(audioErr?.message || webAudioErr?.message || audioErr || webAudioErr || "Wiedergabe fehlgeschlagen")
+      };
     }
   }
 

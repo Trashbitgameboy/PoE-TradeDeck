@@ -41,8 +41,20 @@
     document.documentElement.dataset.tdDock = state.settings.panelPosition || "right";
   }
 
-  const playAlertSound = () =>
-    Sounds?.play(state.settings.liveSoundId, state.settings.soundVolume, Boolean(state.settings.secretSounds));
+  const playAlertSound = () => {
+    const p = Sounds?.play(
+      state.settings.liveSoundId,
+      state.settings.soundVolume,
+      Boolean(state.settings.secretSounds)
+    );
+    Promise.resolve(p)
+      .then((res) => {
+        if (res && res.ok === false) {
+          chrome.runtime.sendMessage({ type: "relay-live-sound" })?.catch?.(() => {});
+        }
+      })
+      .catch(() => {});
+  };
 
   // ---------- result rows ----------
   function handleNewRow(row) {

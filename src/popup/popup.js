@@ -991,13 +991,24 @@ document.addEventListener("click", (e) => {
 
 $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
+async function previewSound(id) {
+  const errEl = $("#sound-error");
+  if (errEl) {
+    errEl.hidden = true;
+    errEl.textContent = "";
+  }
+  const res = await Sounds.play(id, Number($("#set-volume").value), true);
+  if (res && res.ok === false && errEl) {
+    errEl.textContent = `Sound konnte nicht abgespielt werden: ${res.error}`;
+    errEl.hidden = false;
+  }
+}
+
 $("#set-sound-id").addEventListener("change", (e) => {
   saveSetting("liveSoundId", e.target.value);
-  Sounds.play(e.target.value, Number($("#set-volume").value));
+  previewSound(e.target.value);
 });
-$("#set-sound-test").addEventListener("click", () =>
-  Sounds.play($("#set-sound-id").value, Number($("#set-volume").value))
-);
+$("#set-sound-test").addEventListener("click", () => previewSound($("#set-sound-id").value));
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
 $("#set-tracker-expire").addEventListener("change", async (e) => {
   const min = Number(e.target.value) || 0;
@@ -1095,6 +1106,13 @@ function connectPanelPort() {
   }
   panelPort.onMessage.addListener((msg) => {
     if (msg?.type === "close-panel") closeThisPanel();
+    if (msg?.type === "play-live-sound") {
+      Store.get("settings")
+        .then((s) => {
+          if (s.liveSound) Sounds.play(s.liveSoundId, s.soundVolume, Boolean(s.secretSounds));
+        })
+        .catch(() => {});
+    }
   });
   panelPort.onDisconnect.addListener(() => {
     panelPort = null;
