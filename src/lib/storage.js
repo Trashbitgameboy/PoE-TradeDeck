@@ -50,6 +50,40 @@
     return next;
   }
 
+  // Rough chaos-equivalent value of a Live-Tracker hit (for "cheapest offer" pinning).
+  function hitPriceValue(hit) {
+    if (typeof hit?.priceVal === "number" && Number.isFinite(hit.priceVal) && hit.priceVal > 0) {
+      return hit.priceVal;
+    }
+    const raw = (hit?.price || "").replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "").trim();
+    const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:×|x)?\s*([a-z][a-z\s'-]*)/i);
+    if (!m) return null;
+    const amount = parseFloat(m[1].replace(",", "."));
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+    const cur = m[2].toLowerCase().trim();
+    if (/mirror/.test(cur)) return amount * 50000;
+    if (/divine|\bdiv\b/.test(cur)) return amount * 200;
+    if (/chaos|\bc\b/.test(cur)) return amount * 1;
+    if (/exalt|\bex\b/.test(cur)) return amount * (hit?.game === "poe2" ? 0.08 : 12);
+    if (/alch|regal|vaal|chance|aug/.test(cur)) return amount * 0.05;
+    return amount;
+  }
+
+  // The strictly cheapest hit (oldest wins on ties). It stays pinned – and is never
+  // auto-expired or trimmed – until a cheaper offer replaces it.
+  function cheapestLiveHit(list) {
+    let cheapest = null;
+    let cheapestVal = Infinity;
+    for (const h of [...(list || [])].reverse()) {
+      const v = hitPriceValue(h);
+      if (v !== null && v < cheapestVal) {
+        cheapestVal = v;
+        cheapest = h;
+      }
+    }
+    return cheapest;
+  }
+
   const TDStore = {
     DEFAULTS,
     uid,
@@ -104,12 +138,23 @@
       }),
 
     // Live-Tracker hit log (keeps newest 50 hits)
+    hitPriceValue,
+    cheapestLiveHit,
     addLiveHit: (hit) =>
-      update("liveHits", (list) => [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])].slice(0, 50)),
+      update("liveHits", (list) => {
+        const all = [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])];
+        const pinned = cheapestLiveHit(all);
+        const kept = all.slice(0, 50);
+        if (pinned && !kept.some((h) => h.id === pinned.id)) kept.splice(49, 1, pinned);
+        return kept;
+      }),
     pruneLiveHits: (maxAgeSec) => {
       if (!(maxAgeSec > 0)) return Promise.resolve();
       const cutoff = Date.now() - maxAgeSec * 1000;
-      return update("liveHits", (list) => (list || []).filter((h) => (h.time || 0) >= cutoff));
+      return update("liveHits", (list) => {
+        const pinned = cheapestLiveHit(list);
+        return (list || []).filter((h) => (h.time || 0) >= cutoff || h.id === pinned?.id);
+      });
     },
     clearLiveHits: () => set("liveHits", []),
 

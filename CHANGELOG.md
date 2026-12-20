@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Geändert
+- **Live-Tracker: Angepinntes günstigstes Angebot bleibt erhalten:** Das mit `📌 Günstigstes Angebot` fixierte Angebot wird nicht mehr durch die automatische Löschzeit oder das 50-Treffer-Limit entfernt – es verschwindet nur, wenn ein günstigeres Angebot es ersetzt (oder der Tracker manuell geleert wird)
+
 ## [0.6.31] – 2026-12-20
 
 ### Hinzugefügt / Geändert

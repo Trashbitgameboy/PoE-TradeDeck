@@ -672,30 +672,14 @@ function resolveExpireSec(settings) {
   return Math.max(0, Math.round((Number(settings?.trackerExpireMin) || 0) * 60));
 }
 
-function hitPriceValue(hit) {
-  if (typeof hit?.priceVal === "number" && Number.isFinite(hit.priceVal) && hit.priceVal > 0) {
-    return hit.priceVal;
-  }
-  const raw = (hit?.price || "").replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "").trim();
-  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:×|x)?\s*([a-z][a-z\s'-]*)/i);
-  if (!m) return null;
-  const amount = parseFloat(m[1].replace(",", "."));
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-  const cur = m[2].toLowerCase().trim();
-  if (/mirror/.test(cur)) return amount * 50000;
-  if (/divine|\bdiv\b/.test(cur)) return amount * 200;
-  if (/chaos|\bc\b/.test(cur)) return amount * 1;
-  if (/exalt|\bex\b/.test(cur)) return amount * (hit?.game === "poe2" ? 0.08 : 12);
-  if (/alch|regal|vaal|chance|aug/.test(cur)) return amount * 0.05;
-  return amount;
-}
-
 async function renderLive() {
   const [rawHits, settings] = await Promise.all([Store.get("liveHits"), Store.get("settings")]);
   const expireSec = resolveExpireSec(settings);
   const cutoff = expireSec > 0 ? Date.now() - expireSec * 1000 : 0;
   const allHits = rawHits || [];
-  const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff) : allHits;
+  // The cheapest offer is never auto-expired – only a cheaper one replaces it.
+  const cheapest = Store.cheapestLiveHit(allHits);
+  const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff || h.id === cheapest?.id) : allHits;
   if (cutoff && hits.length !== allHits.length) {
     Store.pruneLiveHits(expireSec).catch(() => {});
   }
@@ -723,16 +707,7 @@ async function renderLive() {
   if (!hits.length) {
     return box.append(empty("Neue Treffer aus offenen Live-Suchen erscheinen hier in Echtzeit."));
   }
-  // Pin the strictly cheapest active hit to the very top until a cheaper one arrives.
-  let cheapest = null;
-  let cheapestVal = Infinity;
-  for (const h of [...hits].reverse()) {
-    const v = hitPriceValue(h);
-    if (v !== null && v < cheapestVal) {
-      cheapestVal = v;
-      cheapest = h;
-    }
-  }
+  // Pin the strictly cheapest hit to the very top until a cheaper one arrives.
   const ordered = cheapest ? [cheapest, ...hits.filter((h) => h.id !== cheapest.id)] : hits;
 
   ordered.forEach((h) => {
