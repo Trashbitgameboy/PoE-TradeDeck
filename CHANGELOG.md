@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.30] – 2026-12-20
+
+### Hinzugefügt / Behoben
+- **Tracker-Sounds (inkl. Hintergrund-Live-Suchen):** Jeder neue Live-Tracker-Treffer spielt den gewählten Sound (Synth & geheime MP3s) jetzt zentral über ein Chrome-Offscreen-Audio-Dokument ab – funktioniert zuverlässig ohne Autoplay-Blockade auch bei Hintergrund-Tabs, eingeklapptem Overlay oder im Spiel (mit Fallback für Firefox), plus neuer **`🔊 Ton` / `🔇 Stumm`**-Schnellschalter direkt im Tracker-Tab
+
 ## [0.6.29] – 2026-12-20
 
 ### Hinzugefügt

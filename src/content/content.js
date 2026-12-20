@@ -74,23 +74,23 @@
     if (state.settings.forceInstantBuyout && isNonInstantRow(row)) return;
 
     row.classList.add("td-live-hit");
-    if (state.settings.liveSound) playAlertSound();
-    if (state.settings.liveNotifications || state.settings.liveSound) {
-      let ninja = null;
-      const snap = state.ninja;
-      if (snap) {
-        const name = text(row.querySelector(SELECTORS.itemName));
-        const baseType = text(row.querySelector(SELECTORS.typeLine));
-        const nv = Pricing.uniqueValue(name, snap, baseType);
-        if (nv !== null) {
-          const val = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
-          const dev = Pricing.deviation(val, nv);
-          const pct = dev !== null ? Math.round(dev * 100) : null;
-          const cls =
-            dev === null ? "fair" : dev <= -0.1 ? "good" : dev >= 0.25 ? "bad" : dev >= 0.1 ? "warn" : "fair";
-          ninja = { price: Pricing.formatPrimary(nv, snap), pct, cls };
-        }
+    let ninja = null;
+    const snap = state.ninja;
+    if (snap) {
+      const name = text(row.querySelector(SELECTORS.itemName));
+      const baseType = text(row.querySelector(SELECTORS.typeLine));
+      const nv = Pricing.uniqueValue(name, snap, baseType);
+      if (nv !== null) {
+        const val = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
+        const dev = Pricing.deviation(val, nv);
+        const pct = dev !== null ? Math.round(dev * 100) : null;
+        const cls =
+          dev === null ? "fair" : dev <= -0.1 ? "good" : dev >= 0.25 ? "bad" : dev >= 0.1 ? "warn" : "fair";
+        ninja = { price: Pricing.formatPrimary(nv, snap), pct, cls };
       }
+    }
+    const wantSound = Boolean(state.settings.liveSound);
+    Promise.resolve(
       chrome.runtime.sendMessage({
         type: "live-hit",
         game: page.game,
@@ -100,9 +100,17 @@
         seller: getSeller(row),
         url: location.href,
         ninja,
-        notify: Boolean(state.settings.liveNotifications)
+        notify: Boolean(state.settings.liveNotifications),
+        sound: wantSound
+      })
+    )
+      .then((res) => {
+        // Fallback: if neither offscreen audio nor an open panel played the sound, play locally in this tab.
+        if (wantSound && !res?.soundPlayed) playAlertSound();
+      })
+      .catch(() => {
+        if (wantSound) playAlertSound();
       });
-    }
   }
 
   function scanRows() {

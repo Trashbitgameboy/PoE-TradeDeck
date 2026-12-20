@@ -127,7 +127,7 @@ function firefoxManifest(base) {
   const ff = structuredClone(base);
   delete ff.minimum_chrome_version;
   delete ff.side_panel;
-  ff.permissions = (ff.permissions || []).filter((p) => p !== "sidePanel");
+  ff.permissions = (ff.permissions || []).filter((p) => p !== "sidePanel" && p !== "offscreen");
   ff.background = {
     scripts: ["lib/storage.js", "lib/update.js", "background/ninja.js", "background/service-worker.js"]
   };

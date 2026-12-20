@@ -92,7 +92,10 @@
       <section id="tab-live" class="panel" hidden>
         <div class="live-head">
           <span id="live-summary" class="hint small" style="margin:0">Live-Tracker bereit</span>
-          <button type="button" id="live-clear" class="ghost tiny">Leeren</button>
+          <div style="display:flex;gap:5px;align-items:center">
+            <button type="button" id="live-sound-toggle" class="ghost tiny" title="Tracker-Sound ein-/ausschalten">🔊 Ton</button>
+            <button type="button" id="live-clear" class="ghost tiny">Leeren</button>
+          </div>
         </div>
         <div id="live-list" class="list"></div>
       </section>

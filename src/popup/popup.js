@@ -685,6 +685,13 @@ async function renderLive() {
       : "Noch keine Live-Treffer – öffne eine Suche als „Live“.";
   }
   $("#live-clear").disabled = hits.length === 0;
+  const soundBtn = $("#live-sound-toggle");
+  if (soundBtn) {
+    const on = Boolean(settings.liveSound);
+    soundBtn.textContent = on ? "🔊 Ton" : "🔇 Stumm";
+    soundBtn.setAttribute("aria-pressed", String(on));
+    soundBtn.title = on ? "Tracker-Sound aktiv – klicken zum Stummschalten" : "Tracker-Sound stumm – klicken zum Aktivieren";
+  }
   const box = $("#live-list");
   box.replaceChildren();
   if (!hits.length) {
@@ -762,6 +769,14 @@ async function renderLive() {
 $("#live-clear").addEventListener("click", async () => {
   await Store.clearLiveHits();
   renderLive();
+});
+$("#live-sound-toggle")?.addEventListener("click", async () => {
+  const s = await Store.get("settings");
+  const next = !s.liveSound;
+  await saveSetting("liveSound", next);
+  $("#set-sound").checked = next;
+  renderLive();
+  if (next) previewSound(s.liveSoundId);
 });
 
 // ---------- skins ----------

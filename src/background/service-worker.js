@@ -14,7 +14,60 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 let detachedWinId = null;
 let cachedPanelPosition = "right";
+let offscreenCreating = null;
 const openPanels = new Set();
+
+async function ensureOffscreenAudio() {
+  if (!chrome.offscreen?.createDocument) return false;
+  try {
+    if (chrome.offscreen.hasDocument && (await chrome.offscreen.hasDocument())) return true;
+    if (offscreenCreating) {
+      await offscreenCreating;
+      return true;
+    }
+    offscreenCreating = chrome.offscreen
+      .createDocument({
+        url: "background/offscreen.html",
+        reasons: ["AUDIO_PLAYBACK"],
+        justification: "Play PoE TradeDeck Live Tracker alert sounds in the background"
+      })
+      .finally(() => {
+        offscreenCreating = null;
+      });
+    await offscreenCreating;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function playTrackerSound() {
+  const s = await TDStore.get("settings");
+  if (!s.liveSound) return false;
+  if (await ensureOffscreenAudio()) {
+    try {
+      const res = await chrome.runtime.sendMessage({
+        target: "offscreen",
+        type: "play-sound",
+        soundId: s.liveSoundId,
+        volume: s.soundVolume,
+        includeSecret: Boolean(s.secretSounds)
+      });
+      if (res?.ok) return true;
+    } catch {
+      /* fall through to open panel */
+    }
+  }
+  for (const p of [...openPanels]) {
+    try {
+      p.port.postMessage({ type: "play-live-sound" });
+      return true;
+    } catch {
+      openPanels.delete(p);
+    }
+  }
+  return false;
+}
 
 chrome.runtime.onConnect?.addListener((port) => {
   if (port.name !== "td-panel") return;
@@ -178,14 +231,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg?.type === "relay-live-sound") {
-    for (const p of [...openPanels]) {
-      try {
-        p.port.postMessage({ type: "play-live-sound" });
-        break;
-      } catch {
-        openPanels.delete(p);
-      }
-    }
+    playTrackerSound().catch(() => {});
     return;
   }
   if (msg?.type === "detach-panel") {
@@ -270,15 +316,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     ninja: msg.ninja || null,
     tabId
   }).catch(() => {});
-  if (msg.notify === false) return;
-  chrome.notifications.create(`td-live-${tabId ?? "x"}-${Date.now()}`, {
-    type: "basic",
-    iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-    title: `Live-Treffer · ${GAME_LABEL[msg.game] || "PoE"}`,
-    message: [msg.item, msg.price].filter(Boolean).join(" — "),
-    contextMessage: msg.seller ? `Seller: ${msg.seller}` : undefined,
-    priority: 2
-  });
+  if (msg.notify !== false) {
+    chrome.notifications.create(`td-live-${tabId ?? "x"}-${Date.now()}`, {
+      type: "basic",
+      iconUrl: chrome.runtime.getURL("icons/icon128.png"),
+      title: `Live-Treffer · ${GAME_LABEL[msg.game] || "PoE"}`,
+      message: [msg.item, msg.price].filter(Boolean).join(" — "),
+      contextMessage: msg.seller ? `Seller: ${msg.seller}` : undefined,
+      priority: 2
+    });
+  }
+  if (msg.sound !== false) {
+    playTrackerSound()
+      .then((played) => sendResponse({ ok: true, soundPlayed: played }))
+      .catch(() => sendResponse({ ok: true, soundPlayed: false }));
+    return true;
+  }
+  sendResponse({ ok: true, soundPlayed: false });
 });
 
 // Clicking a notification focuses the trade tab that produced it.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PoE TradeDeck",
   "short_name": "TradeDeck",
-  "version": "0.6.29",
+  "version": "0.6.30",
   "description": "Toolkit für die Path of Exile 1 & 2 Trade-Seite: gespeicherte Suchen, poe.ninja-Preise, Mod-Highlighting und Live-Search-Alarme.",
   "minimum_chrome_version": "111",
   "icons": {
@@ -24,7 +24,7 @@
   "side_panel": {
     "default_path": "popup/popup.html"
   },
-  "permissions": ["storage", "notifications", "sidePanel", "alarms", "nativeMessaging"],
+  "permissions": ["storage", "notifications", "sidePanel", "alarms", "nativeMessaging", "offscreen"],
   "host_permissions": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*", "https://poe.ninja/*", "https://pobb.in/*", "https://pastebin.com/*", "https://www.pathofexile.com/api/trade*", "https://api.github.com/repos/Trashbitgameboy/PoE-TradeDeck/*", "https://github.com/Trashbitgameboy/PoE-TradeDeck/*"],
   "content_scripts": [
     {

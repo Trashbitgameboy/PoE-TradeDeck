@@ -87,9 +87,11 @@
     osc.stop(t0 + dur + 0.02);
   }
 
-  function playSynth(preset, vol) {
+  async function playSynth(preset, vol) {
     try {
       const c = ctx();
+      if (c.state === "suspended") await c.resume();
+      if (c.state !== "running") return { ok: false, error: `AudioContext ${c.state}` };
       if (preset === "classic") {
         // Warm PoE orb-drop metallic chime (fundamental + fifth + shimmer)
         tone(c, { type: "triangle", freq: 587.33, start: 0, dur: 0.42, vol: vol * 0.65 });
@@ -125,8 +127,10 @@
         osc.start(t0);
         osc.stop(t0 + 0.3);
       }
-    } catch {
+      return { ok: true, engine: "synth" };
+    } catch (err) {
       /* audio blocked until the user interacts with the page */
+      return { ok: false, error: String(err?.message || err || "Audio blockiert") };
     }
   }
 
@@ -144,8 +148,7 @@
     if (vol <= 0) return { ok: true };
     const entry = resolve(id, includeSecret);
     if (!entry.file) {
-      playSynth(entry.synth || "beep", vol);
-      return { ok: true, engine: "synth" };
+      return playSynth(entry.synth || "beep", vol);
     }
 
     const seq = ++playSeq;
