@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PoE TradeDeck",
   "short_name": "TradeDeck",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Toolkit für die Path of Exile 1 & 2 Trade-Seite: gespeicherte Suchen, poe.ninja-Preise, Mod-Highlighting, Seller-Blacklist und Live-Search-Alarme.",
   "minimum_chrome_version": "111",
   "icons": {
