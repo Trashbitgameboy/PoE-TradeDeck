@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * Packs src/ into dist/poe-tradedeck-<version>.zip for the Chrome Web Store.
+ * Packs src/ (plus the update helper in tools/updater/) into dist/poe-tradedeck-<version>.zip.
+ * `node scripts/build.mjs --store` leaves the helper out, for the Chrome Web Store.
  * Zero dependencies: writes a standard ZIP (deflate) with Node's built-in zlib,
  * so it runs the same on Windows, macOS and Linux.
  *
@@ -72,8 +73,20 @@ const locals = [];
 const centrals = [];
 let offset = 0;
 
-for (const file of walk(src).sort()) {
-  const name = Buffer.from(relative(src, file).split(sep).join("/"));
+// The extension itself (src/) plus the update helper under tools/updater/, so a
+// ZIP install has it too. `--store` leaves the helper out (Chrome Web Store).
+const HELPER = ["install.py", "tradedeck_updater.py"].map((f) => join(root, "tools", "updater", f));
+const entries = [
+  ...walk(src)
+    .sort()
+    .map((file) => ({ file, path: relative(src, file).split(sep).join("/") })),
+  ...(process.argv.includes("--store")
+    ? []
+    : HELPER.map((file) => ({ file, path: relative(root, file).split(sep).join("/") })))
+];
+
+for (const { file, path } of entries) {
+  const name = Buffer.from(path);
   const data = readFileSync(file);
   const packed = deflateRawSync(data, { level: 9 });
   const crc = crc32(data);

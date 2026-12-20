@@ -5,7 +5,8 @@
     python3 tools/updater/install.py --uninstall
 
 --id   the ID shown in chrome://extensions (TradeDeck's settings show the full command)
---dir  the folder loaded as unpacked extension; default: src/ of this repository
+--dir  the folder loaded as unpacked extension; default: found next to this script
+       (release ZIP: the folder two levels up; git clone: src/ of the repository)
 """
 import argparse
 import json
@@ -41,6 +42,15 @@ WIN_KEYS = {
     "Edge": r"Software\Microsoft\Edge\NativeMessagingHosts",
     "Vivaldi": r"Software\Vivaldi\NativeMessagingHosts",
 }
+
+
+def default_dir():
+    """Release ZIP: <extension>/tools/updater/ -> <extension>. Git clone: <repo>/src."""
+    top = os.path.normpath(os.path.join(HERE, "..", ".."))
+    for candidate in (top, os.path.join(top, "src")):
+        if os.path.isfile(os.path.join(candidate, "manifest.json")):
+            return candidate
+    return os.path.join(top, "src")
 
 
 def host_manifest(ext_id, path):
@@ -112,7 +122,7 @@ def uninstall():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="TradeDeck-Update-Helfer einrichten")
     ap.add_argument("--id", help="Erweiterungs-ID aus chrome://extensions")
-    ap.add_argument("--dir", default=os.path.join(HERE, "..", "..", "src"), help="geladener Erweiterungsordner")
+    ap.add_argument("--dir", default=default_dir(), help="geladener Erweiterungsordner")
     ap.add_argument("--uninstall", action="store_true")
     args = ap.parse_args()
     if args.uninstall:

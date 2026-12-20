@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Behoben
+- Der Update-Helfer fehlte in der Release-ZIP. Er liegt jetzt darin unter `tools/updater/`, und `install.py` findet den Erweiterungsordner bei ZIP-Installation und Git-Klon von selbst
+
 ## [0.6.1] – 2026-12-20
 
 ### Behoben
