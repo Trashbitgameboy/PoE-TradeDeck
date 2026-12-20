@@ -34,20 +34,35 @@
     "mirror of kalandra": "mirror"
   };
 
-  /** "Exact Price: 1.5 × Divine Orb" -> { amount: 1.5, currency: "divine orb" } */
+  /** "1,234.5" / "1.234,5" / "11925" / "1,5" -> number */
+  function parseAmount(raw) {
+    let s = String(raw).replace(/\s/g, "");
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ""); // only thousands separators: 11,925
+    else if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); // decimal comma: 1.234,5
+    else s = s.replace(/,/g, ""); // decimal point: 1,234.5
+    return parseFloat(s);
+  }
+
+  /**
+   * "Exact Price: 1.5 × Divine Orb" -> { amount: 1.5, currency: "divine orb" }
+   * Also "Asking Price: 11925× Chaos Orb Fee: 20,136 Item is in demand": everything
+   * from "Fee"/"Gebühr"/"Item is" on belongs to other lines of the price box.
+   */
   function parsePrice(text) {
     const t = (text || "")
       .replace(/^(?:exact|asking|fixed|genauer)?\s*(?:price|preis):?\s*/i, "")
       .replace(/\s+/g, " ")
+      .replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "")
       .trim();
-    const m = t.match(/^~?\s*(?:b\/o|price)?\s*([\d.,]+)\s*[×x]?\s*(.+)$/i);
+    const m = t.match(/^~?\s*(?:b\/o|price)?\s*(\d[\d.,\s]*?)\s*[×x]?\s*([a-zäöüß].*)$/i);
     if (!m) return null;
-    const amount = parseFloat(m[1].replace(",", "."));
+    const amount = parseAmount(m[1]);
     if (!Number.isFinite(amount) || amount <= 0) return null;
     return { amount, currency: m[2].trim().toLowerCase() };
   }
 
   function resolveCurrency(name, snap) {
+    name = String(name || "").replace(/^[×x]\s*/, "");
     const n = (name || "").toLowerCase().trim();
     if (!n) return null;
     if (snap?.values?.[n] !== undefined) return n;

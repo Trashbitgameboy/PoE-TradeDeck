@@ -71,7 +71,23 @@
     return [name, type].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" ");
   }
 
-  const getPrice = (row) => text(row.querySelector(SELECTORS.price)).replace(/^(?:exact|asking|fixed|genauer)?\s*(?:price|preis):?\s*/i, "");
+  // Price box text. Currency icons count with their name (alt/title), TradeDeck's
+  // own badges are left out; "Fee: …" lines are cut off later by the parser.
+  function getPrice(row) {
+    const el = row.querySelector(SELECTORS.price);
+    if (!el) return "";
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll("[class^='td-'], [class*=' td-']").forEach((n) => n.remove());
+    // Line breaks and nested boxes separate words ("Chaos Orb" / "Fee: …").
+    copy.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+    copy.querySelectorAll("*").forEach((n) => n.after(" "));
+    copy.querySelectorAll("img").forEach((img) => {
+      const label = img.getAttribute("alt") || img.getAttribute("title") || "";
+      // only if the name is not written next to the icon anyway
+      img.replaceWith(label && !copy.textContent.toLowerCase().includes(label.toLowerCase()) ? ` ${label} ` : " ");
+    });
+    return text(copy).replace(/^(?:exact|asking|fixed|genauer)?\s*(?:price|preis):?\s*/i, "");
+  }
 
   // ---------- searched mods ----------
   const MOD_TYPES = /^(explicit|implicit|pseudo|crafted|fractured|enchant|rune|desecrated|sanctum|veiled|scourge)\s+/i;

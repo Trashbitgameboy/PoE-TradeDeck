@@ -208,7 +208,13 @@
       // Each part: { text, ninja?: true }. Every listing gets its value in the base
       // currency, so rows in chaos, exalted and divine compare at a glance.
       const parts = [];
-      if (value !== null) parts.push({ text: `≈ ${Pricing.formatBase(value, snap)}` });
+      if (value !== null) {
+        // Listed in the base currency already (e.g. 11925 chaos): the bigger unit
+        // says more ("≈ 15.3 div"); otherwise convert to the base currency.
+        const listedInBase = Pricing.resolveCurrency(price.currency, snap) === snap.primary;
+        const label = listedInBase ? Pricing.formatPrimary(value, snap) : Pricing.formatBase(value, snap);
+        if (!listedInBase || label !== Pricing.formatBase(value, snap)) parts.push({ text: `≈ ${label}` });
+      }
 
       const name = text(row.querySelector(SELECTORS.itemName));
       const ninjaValue = Pricing.uniqueValue(name, snap);

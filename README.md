@@ -20,12 +20,12 @@
 
 | | Funktion | Beschreibung |
 |---|---|---|
-| ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder in der Seitenleiste speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. In der Seitenleiste fragt **★ Aktuelle Suche speichern** nach dem Ordner oder legt einen neuen an. Mit einem Klick normal oder als **Live-Search** öffnen. |
+| ★ | **Gespeicherte Suchen** | Suchen in der Seitenleiste speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. In der Seitenleiste fragt **★ Aktuelle Suche speichern** nach dem Ordner oder legt einen neuen an. Mit einem Klick normal oder als **Live-Search** öffnen. |
 | 🗂 | **Ordner mit Klassenbildern** | Ordner bekommen das Bild einer Klasse oder Ascendancy aus PoE 1 oder PoE 2. Das Fenster „+ Neuer Ordner“ zeigt zuerst die Klassen, ein Klick blendet deren Ascendancys ein. Ein Klick auf das Bild eines Ordners öffnet ihn zum Bearbeiten und Umbenennen. |
 | 🧩 | **PoB-Import** | Einen Path-of-Building-Link (pobb.in, pastebin, poe.ninja) oder Code einfügen. Für jedes ausgerüstete Item wird eine Suche gespeichert, in einem Ordner mit dem Bild der Ascendancy des Builds. Die Liga kommt automatisch vom offenen Trade-Tab oder der zuletzt gespeicherten Suche. Die Suchen sind nach Preis aufsteigend sortiert. Uniques werden nach Name gesucht. Rares nach Basistyp und ihren Mods mit etwa 80 % der Werte, wobei mindestens die Hälfte der Mods passen muss. |
 | 🔎 | **Volltextsuche (Fuzzy)** | Setzt in den Suchfeldern der Trade-Seite automatisch ein `~` voran. So findet z. B. „cold fire res“ den Mod „+#% to Fire and Cold Resistances“. Beginnt die Eingabe mit einem Leerzeichen, wird für diese Suche exakt gesucht. Lässt sich in den Einstellungen abschalten. |
 | ◆ | **Gesuchte Mods hervorheben** | Mods, die zu den Stat-Filtern deiner Suche passen, leuchten in den Ergebnissen. Jedes Angebot zeigt dazu an, wie viele der gesuchten Mods es hat, z. B. „✓ 2/3“. Eigene Begriffe aus den Einstellungen werden immer in Blau markiert. |
-| 💰 | **poe.ninja-Preise** | Jedes Angebot zeigt seinen Wert in der Basiswährung: Chaos in PoE 1, Exalted in PoE 2, z. B. „≈ 38 ex“. So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis in derselben Währung daneben, gekennzeichnet mit einem kleinen Ninja-Symbol. Ein Klick darauf zeigt, woher der Preis stammt, wie aktuell er ist und wie die Abweichung zustande kommt, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. |
+| 💰 | **poe.ninja-Preise** | Jedes Angebot zeigt seinen Wert in der Basiswährung: Chaos in PoE 1, Exalted in PoE 2, z. B. „≈ 38 ex“. Steht der Preis schon in der Basiswährung, wird er in Divine umgerechnet, z. B. „11925× Chaos Orb“ → „≈ 15.3 div“. So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis in derselben Währung daneben, gekennzeichnet mit einem kleinen Ninja-Symbol. Ein Klick darauf zeigt, woher der Preis stammt, wie aktuell er ist und wie die Abweichung zustande kommt, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. |
 | ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. Die Liste steht in den Einstellungen unter „Geblockte Spieler“. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
 | 📌 | **Seitenleiste** | TradeDeck läuft in der Seitenleiste des Browsers. Ein Klick auf das Icon öffnet sie. Sie erscheint nur auf Tabs mit der Trade-Seite und wird auf anderen Seiten ausgeblendet. Dort öffnet ein Klick auf das Icon TradeDeck als Popup. Das braucht die Side-Panel-API (Chrome ab 114). Browser ohne diese API zeigen dieselbe Oberfläche ersatzweise als Popup. |
@@ -81,7 +81,7 @@ src/
 ├── manifest.json
 ├── background/service-worker.js   # Desktop-Benachrichtigungen
 ├── content/
-│   ├── content.js                 # Blacklist, Live-Alarme, Speichern-Button
+│   ├── content.js                 # Blacklist, Live-Alarme, Preise, Mod-Highlighting
 │   └── content.css
 ├── lib/
 │   ├── storage.js                 # gemeinsame Datenschicht (chrome.storage.local)

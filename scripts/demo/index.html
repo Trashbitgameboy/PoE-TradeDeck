@@ -189,7 +189,8 @@ body.panel-mode .popup p{display:none}
       ["Mageblood", "Heavy Belt", ["+30 to Dexterity", "Magic Utility Flasks are always active"], "155 × divine", "PriceFixer99", "u"],
       ["Doom Grip", "Titan Gauntlets", ["+91 to maximum Life", "+42% to Fire Resistance", "+18% to Cold Resistance"], "45 × chaos", "Krangle_Sells", "r"],
       ["Aegis Aurora", "Champion Kite Shield", ["+4% to Fire Resistance", "+120% increased Armour and Energy Shield"], "9 × divine", "DivineDrip", "u"],
-      ["Storm Loop", "Two-Stone Ring", ["+38% to Lightning Resistance", "+67 to maximum Life", "+31% to Fire Resistance"], "3 × exalted", "MapDevice_Mike", "r"]
+      ["Storm Loop", "Two-Stone Ring", ["+38% to Lightning Resistance", "+67 to maximum Life", "+31% to Fire Resistance"], "3 × exalted", "MapDevice_Mike", "r"],
+      ["Mageblood", "Heavy Belt", ["+35 to Strength", "Magic Utility Flasks cannot be Used"], "11925 × chaos", "MerchantMara", "u", "asking"]
     ],
     poe2: [
       ["Death Song", "Gemini Bow", ["Bow Attacks fire 3 additional Arrows", "18% increased Attack Speed", "Adds 12 to 24 Physical Damage"], "12 × exalted", "Wraeclast_Wren", "r"],
@@ -213,7 +214,7 @@ body.panel-mode .popup p{display:none}
 
   let game = "poe1", n = 0, liveIdx = 0;
 
-  function rowHtml([name, type, mod, price, seller, rarity = "u"], g) {
+  function rowHtml([name, type, mod, price, seller, rarity = "u", kind], g) {
     n++;
     const ign = g === "poe2" ? `${seller}_PoE2` : seller;
     const whisper = `@${ign} Hi, I would like to buy your ${name} ${type} listed for ${price.replace(" × ", " ")} in ${g === "poe2" ? "Standard" : "Settlers"}`;
@@ -221,7 +222,9 @@ body.panel-mode .popup p{display:none}
       <div class="art" style="color:${rarity === "r" ? "var(--rare)" : "var(--unique)"}">${esc(name[0])}</div>
       <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${mod.map((m) => `<div class="explicitMod">${esc(m)}</div>`).join("")}</div></div>
       <div class="right">
-        <span class="price" data-field="price"><small>Exact Price:</small> ${esc(price)}</span>
+        ${kind === "asking"
+          ? `<span class="price" data-field="price"><small>Asking Price:</small><br>${esc(price.split(" × ")[0])}× <img alt="Chaos Orb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1"> Chaos Orb<br><small>Fee: 20,136</small><br><small style="color:#d6a33a">Item is in demand</small></span>`
+          : `<span class="price" data-field="price"><small>Exact Price:</small> ${esc(price)}</span>`}
         <span class="profile-link">IGN: <a href="/account/view-profile/${encodeURIComponent(seller)}">${esc(seller)}</a></span>
         <button class="btn whisper-btn" data-whisper="${esc(whisper)}">Direct Whisper</button>
       </div></div>`;
