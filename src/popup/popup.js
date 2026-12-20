@@ -297,6 +297,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
     $("#save-form").hidden = false;
     $("#save-hint").hidden = true;
     $("#save-name").value = (tab.title || "").replace(/\s*[-|–].*$/, "");
+    // Prefer the item name from the page's search bar, if the content script answers.
+    try {
+      const res = await chrome.tabs.sendMessage(tab.id, { type: "get-search-name" });
+      if (res?.name) $("#save-name").value = res.name;
+    } catch {
+      /* page not ready or content script missing – keep the title */
+    }
   }
 
   await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);

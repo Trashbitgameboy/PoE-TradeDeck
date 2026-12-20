@@ -4,8 +4,17 @@
  * and a small "save search" button on the page.
  */
 (() => {
-  const { SELECTORS, parseUrl, getSeller, getItem, getPrice, normalizeStat, getSearchedStats, getModLines } =
-    globalThis.TDSite;
+  const {
+    SELECTORS,
+    parseUrl,
+    getSeller,
+    getItem,
+    getPrice,
+    normalizeStat,
+    getSearchedStats,
+    getModLines,
+    getSearchName
+  } = globalThis.TDSite;
   const Store = globalThis.TDStore;
 
   const state = {
@@ -184,6 +193,14 @@
   });
 
   // ---------- floating "save search" button ----------
+  /** Search-bar text first, then the page title. */
+  const defaultSearchName = () => getSearchName() || document.title.replace(/\s*[-|–].*$/, "").trim();
+
+  // The popup asks for the name so its save form can be pre-filled too.
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg?.type === "get-search-name") sendResponse({ name: getSearchName() });
+  });
+
   function ensureSaveButton() {
     const page = info();
     let btn = document.getElementById("td-save-btn");
@@ -196,22 +213,70 @@
     btn.id = "td-save-btn";
     btn.type = "button";
     btn.textContent = "★ Suche speichern";
-    btn.addEventListener("click", async () => {
-      const current = info();
-      if (!current?.queryId) return;
-      const name = prompt("Name für diese Suche:", document.title.replace(/\s*[-|–].*$/, "") || current.queryId);
-      if (name === null) return;
-      const folder = prompt("Ordner (optional):", "") ?? "";
+    btn.addEventListener("click", openSaveDialog);
+    document.body.appendChild(btn);
+  }
+
+  // ---------- save dialog (editable name + folder before saving) ----------
+  function closeSaveDialog() {
+    document.getElementById("td-save-dialog")?.remove();
+  }
+
+  async function openSaveDialog() {
+    const current = info();
+    if (!current?.queryId) return;
+    if (document.getElementById("td-save-dialog")) {
+      document.getElementById("td-save-name").focus();
+      return;
+    }
+
+    const folders = [...new Set((await Store.get("searches")).map((s) => s.folder).filter(Boolean))].sort();
+
+    const box = document.createElement("form");
+    box.id = "td-save-dialog";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Suche speichern");
+    box.innerHTML = `
+      <div class="td-dlg-head">Suche speichern</div>
+      <label class="td-dlg-label" for="td-save-name">Name</label>
+      <input id="td-save-name" class="td-dlg-input" maxlength="80" autocomplete="off" required />
+      <label class="td-dlg-label" for="td-save-folder">Ordner <span>(optional)</span></label>
+      <input id="td-save-folder" class="td-dlg-input" maxlength="40" autocomplete="off" list="td-save-folders" />
+      <datalist id="td-save-folders"></datalist>
+      <div class="td-dlg-actions">
+        <button type="button" class="td-dlg-btn" data-act="cancel">Abbrechen</button>
+        <button type="submit" class="td-dlg-btn td-dlg-btn--primary">Speichern</button>
+      </div>`;
+
+    const nameInput = box.querySelector("#td-save-name");
+    nameInput.value = defaultSearchName() || current.queryId;
+    box.querySelector("#td-save-folders").append(
+      ...folders.map((f) => Object.assign(document.createElement("option"), { value: f }))
+    );
+
+    box.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const page = info();
+      if (!page?.queryId) return closeSaveDialog();
       await Store.addSearch({
-        name: name.trim() || current.queryId,
-        folder: folder.trim(),
-        url: current.canonical,
-        game: current.game,
-        league: current.league
+        name: nameInput.value.trim() || page.queryId,
+        folder: box.querySelector("#td-save-folder").value.trim(),
+        url: page.canonical,
+        game: page.game,
+        league: page.league
       });
+      closeSaveDialog();
       toast("Suche gespeichert");
     });
-    document.body.appendChild(btn);
+    box.querySelector('[data-act="cancel"]').addEventListener("click", closeSaveDialog);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSaveDialog();
+      e.stopPropagation(); // keep the trade site's shortcuts out of our inputs
+    });
+
+    document.body.appendChild(box);
+    nameInput.focus();
+    nameInput.setSelectionRange(nameInput.value.length, nameInput.value.length);
   }
 
   // ---------- boot ----------

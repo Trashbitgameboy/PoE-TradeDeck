@@ -19,6 +19,7 @@
   };
 
   const listeners = [];
+  const messageListeners = [];
   const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
   const demo = (window.demoChrome = {
@@ -53,10 +54,21 @@
     runtime: {
       sendMessage: async (msg) => demo._onNotify(msg),
       getURL: (p) => p,
-      onMessage: { addListener() {} }
+      onMessage: { addListener: (fn) => messageListeners.push(fn) }
     },
     tabs: {
-      query: async () => [{ url: demo._url, title: "Trade - Path of Exile" }],
+      query: async () => [{ id: 1, url: demo._url, title: "Trade - Path of Exile" }],
+      sendMessage: (_tabId, msg) =>
+        new Promise((resolve) => {
+          let answered = false;
+          messageListeners.forEach((fn) =>
+            fn(msg, { tab: { id: 1 } }, (res) => {
+              answered = true;
+              resolve(res);
+            })
+          );
+          if (!answered) resolve(undefined);
+        }),
       create: async ({ url }) => demo._onTabCreate(url)
     }
   });

@@ -16,6 +16,9 @@
     // Mod lines inside a result item.
     modLine:
       ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod",
+    // Item name chosen in the search bar ("Search Items...").
+    searchSelected: ".search-bar .multiselect__single, .search-select .multiselect__single",
+    searchInput: ".search-bar input, input.multiselect__input, input[placeholder*='Search Items' i]",
     // Titles of the stat filters in the search form ("+# to maximum Life").
     statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title"
   };
@@ -97,6 +100,17 @@
     return [...out].filter(Boolean);
   }
 
+  /** Name typed or picked in the trade site's search bar, or "" if empty. */
+  function getSearchName(root = document) {
+    const picked = text(root.querySelector(SELECTORS.searchSelected));
+    if (picked) return picked;
+    for (const input of root.querySelectorAll(SELECTORS.searchInput)) {
+      const v = (input.value || "").replace(/\s+/g, " ").trim();
+      if (v) return v;
+    }
+    return "";
+  }
+
   const getModLines = (row) => [...row.querySelectorAll(SELECTORS.modLine)];
 
   globalThis.TDSite = {
@@ -107,6 +121,7 @@
     getPrice,
     normalizeStat,
     getSearchedStats,
-    getModLines
+    getModLines,
+    getSearchName
   };
 })();

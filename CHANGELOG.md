@@ -7,6 +7,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ### Hinzugefügt
 - Gesuchte Mods hervorheben: Die Stat-Filter der aktuellen Suche werden in den Ergebnissen markiert, dazu zeigt jedes Angebot eine Anzeige wie „✓ 2/3 gesuchte Mods“
 - Eigene Highlight-Begriffe in den Einstellungen; diese Mods werden immer markiert, in Blau
+- Der Name in der Suchleiste der Trade-Seite wird automatisch als Name für gespeicherte Suchen vorgeschlagen, sowohl beim Button auf der Seite als auch im Popup
+- „★ Suche speichern“ öffnet ein eigenes Fenster mit editierbarem Namen und Ordnerauswahl statt des Browser-Dialogs. Enter speichert, Esc bricht ab
 - Skin-Auswahl in den Einstellungen: „Klassisch“ ist aktiv, weitere Skins sind als „bald“ vorbereitet
 - Neuer Skin „Minimal“: flach, Systemschrift, neutrale Grautöne mit Gold als Akzent
 - Neuer Skin „PoB-Stil“, angelehnt an Path of Building: schwarzer Hintergrund, eckige Rahmen, Gruppenboxen mit Titel und farbige Texte

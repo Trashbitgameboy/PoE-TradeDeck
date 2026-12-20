@@ -41,7 +41,7 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
     <button id="v-popup" aria-pressed="false">Popup</button>
   </div>
 </header>
-<p class="guide" style="margin:0">Probier: <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
+<p class="guide" style="margin:0">Probier: Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
@@ -56,7 +56,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .seg{display:flex;border:1px solid #3c3c3c}
 .seg button{min-height:40px;padding:0 14px;border:0;background:#050505;color:#8a8a8a;font:500 15px var(--sc)}
 .seg button[aria-pressed=true]{background:#1e1a15;color:var(--bright)}
-.fake-input{flex:1;min-width:140px;min-height:40px;display:flex;align-items:center;padding:0 10px;border:1px solid #3c3c3c;background:#050505;color:#5b5b5b;font-size:15px}
+.search-bar{flex:1;min-width:150px;display:flex}
+.search-bar input{flex:1;min-height:40px;padding:0 10px;border:1px solid #3c3c3c;background:#050505;color:#c8c8c8;font:16px "TD Sans",system-ui,sans-serif}
+.search-bar input::placeholder{color:#5b5b5b}
+.search-bar input:focus{outline:none;border-color:var(--line-hi)}
 .btn-search,.live{min-height:40px;padding:0 16px;border:1px solid #b06a2c;background:linear-gradient(#a2612a,#5a3013);color:#fff1d6;font:500 16px var(--sc);text-shadow:0 1px 1px #000}
 .live{border-color:#8a2c22;background:linear-gradient(#7a2a1e,#3a110b)}
 .btn-search:hover,.live:hover{filter:brightness(1.15)}
@@ -117,7 +120,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
         <button id="g1" aria-pressed="true">PoE 1</button>
         <button id="g2" aria-pressed="false">PoE 2</button>
       </div>
-      <span class="fake-input">Search Items...</span>
+      <div class="search-bar"><input class="multiselect__input" id="search-input" placeholder="Search Items..." value="Headhunter Leather Belt" aria-label="Search Items"></div>
       <button class="live" id="live">+ Live-Treffer</button>
       <span class="status"><i></i>Live Search aktiv · neue Treffer erscheinen oben</span>
     </div>
@@ -212,6 +215,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     $("g1").setAttribute("aria-pressed", g === "poe1");
     $("g2").setAttribute("aria-pressed", g === "poe2");
     filters = [...FILTERS[g]];
+    $("search-input").value = g === "poe2" ? "Death Song Gemini Bow" : "Headhunter Leather Belt";
     renderFilters();
     $("results").innerHTML = ITEMS[g].map((it) => rowHtml(it, g)).join("");
     $("popup").contentWindow?.location.reload();
@@ -231,6 +235,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
   $("presets").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-p]");
     if (b) { filters.push(b.dataset.p); renderFilters(); }
+  });
+
+  let nameTimer;
+  $("search-input").addEventListener("input", () => {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(() => $("popup").contentWindow?.location.reload(), 500);
   });
 
   $("g1").onclick = () => setGame("poe1");
