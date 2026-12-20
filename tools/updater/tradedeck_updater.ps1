@@ -2,7 +2,7 @@
 # Zero external dependencies - uses built-in Windows PowerShell 5.1+.
 $ErrorActionPreference = "Stop"
 
-$VERSION = "1.1"
+$VERSION = "1.2"
 $HERE = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CONFIG = Join-Path $HERE "config.json"
 $ZIP_HOSTS = @("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
@@ -104,7 +104,8 @@ try {
     Send-NativeMessage @{ ok = $true; version = $VERSION; method = $(if ($root) { "git" } else { "zip" }); dir = $target }
   } elseif ($msg.cmd -eq "update") {
     $log = if ($root) { Update-Git $root } else { Update-Zip $target $msg.zipUrl }
-    Send-NativeMessage @{ ok = $true; log = $log }
+    $logArr = if ($null -eq $log) { @() } else { @($log) }
+    Send-NativeMessage @{ ok = $true; log = $logArr }
   } else {
     Send-NativeMessage @{ ok = $false; error = "Unbekannter Befehl: $($msg.cmd)" }
   }

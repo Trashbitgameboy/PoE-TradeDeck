@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.18] – 2026-12-20
+
+### Behoben
+- **Windows-Updater (`tradedeck_updater.ps1` v1.2 & `popup.js`):** Fehler `(res.log || []).forEach is not a function` beim 1-Klick-Update behoben – PowerShell serialisiert einzeilige Log-Ausgaben jetzt garantiert als JSON-Array, und `popup.js` verarbeitet sowohl Arrays als auch einzelne Strings sicher
+
 ## [0.6.17] – 2026-12-20
 
 ### Behoben

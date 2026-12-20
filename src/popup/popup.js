@@ -1257,7 +1257,8 @@ async function installUpdate() {
   try {
     const res = await chrome.runtime.sendNativeMessage(HELPER, { cmd: "update", version: latest.version, zipUrl: latest.zipUrl });
     if (!res?.ok) throw new Error(res?.error || "unbekannter Fehler");
-    (res.log || []).forEach(step);
+    const logs = Array.isArray(res.log) ? res.log : res.log ? [String(res.log)] : [];
+    logs.forEach(step);
     step(`v${latest.version} installiert · lade TradeDeck neu …`);
     setTimeout(() => chrome.runtime.reload(), 1200);
   } catch (err) {
