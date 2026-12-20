@@ -196,9 +196,32 @@ $("#block-form").addEventListener("submit", async (e) => {
   renderBlacklist();
 });
 
+// ---------- skins ----------
+const { SKINS, resolve: resolveSkin } = globalThis.TDSkins;
+
+function applySkin(id) {
+  const skin = resolveSkin(id);
+  document.body.dataset.skin = skin;
+  const meta = SKINS.find((s) => s.id === skin);
+  $("#skin-hint").textContent = meta ? meta.hint : "";
+}
+
+$("#set-skin").replaceChildren(
+  ...SKINS.map((s) =>
+    el("option", { value: s.id, disabled: !s.available, textContent: s.available ? s.name : `${s.name} · bald` })
+  )
+);
+
+$("#set-skin").addEventListener("change", (e) => {
+  applySkin(e.target.value);
+  saveSetting("skin", e.target.value);
+});
+
 // ---------- settings ----------
 async function renderSettings() {
   const s = await Store.get("settings");
+  $("#set-skin").value = resolveSkin(s.skin);
+  applySkin(s.skin);
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
   $("#set-volume").value = s.soundVolume;

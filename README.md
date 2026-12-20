@@ -79,6 +79,13 @@ scripts/                           # Build und Checks (ohne Abhängigkeiten)
 .github/workflows/                 # CI und automatische Releases
 ```
 
+### Skins
+
+In den Einstellungen gibt es eine Skin-Auswahl. Bisher ist nur **Klassisch** verfügbar, weitere Skins sind schon eingetragen und als „bald“ markiert. Einen neuen Skin fügst du so hinzu:
+
+1. In `src/popup/popup.css` einen Block `body[data-skin="<id>"] { … }` ergänzen, der die CSS-Variablen überschreibt.
+2. In `src/lib/skins.js` beim passenden Eintrag `available: true` setzen.
+
 > **Wenn GGG die Trade-Seite ändert:** Die Selektoren stehen gesammelt in `src/lib/trade-site.js`. Meist muss nur diese Datei angepasst werden.
 
 ### Release erstellen

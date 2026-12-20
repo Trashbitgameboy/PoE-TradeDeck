@@ -365,6 +365,25 @@ hr {
   background: linear-gradient(90deg, transparent, #6b4a26, transparent);
 }
 
+.skin-hint {
+  margin: -4px 0 0;
+  text-align: right;
+}
+
+select option:disabled {
+  color: #5b5b5b;
+}
+
+/*
+ * Skins: each one overrides the variables at the top of this file.
+ * "classic" uses the defaults. Add new skins like this and enable them
+ * in lib/skins.js:
+ *
+ * body[data-skin="poe2"] {
+ *   --bg: ...; --panel: ...; --line: ...; --text: ...; --unique: ...;
+ * }
+ */
+
 .backup {
   display: flex;
   gap: 6px;

@@ -5,6 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- Skin-Auswahl in den Einstellungen: „Klassisch“ ist aktiv, weitere Skins sind als „bald“ vorbereitet
 - Klickbare Demo (`npm run demo`): echter Erweiterungs-Code auf einer nachgebauten Trade-Seite
 - Das Popup aktualisiert sich live, wenn sich Daten auf der Trade-Seite ändern
 - PoE 2 läuft jetzt über `pathofexile2.com/trade`; `pathofexile.com/trade2` wird weiterhin erkannt

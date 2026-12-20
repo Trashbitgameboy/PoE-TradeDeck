@@ -1,0 +1,19 @@
+/*
+ * PoE TradeDeck – skin registry.
+ * A skin is a set of CSS variables in popup.css: body[data-skin="<id>"] { ... }.
+ * To ship a new skin: add its CSS block, then set `available: true` here.
+ */
+(() => {
+  const SKINS = [
+    { id: "classic", name: "Klassisch", hint: "Trade-Seite, Gold & Braun", available: true },
+    { id: "poe2", name: "Wraeclast 2", hint: "kühler Stein, PoE-2-Blau", available: false },
+    { id: "midnight", name: "Mitternacht", hint: "fast schwarz, wenig Kontrast", available: false },
+    { id: "blood", name: "Blutopfer", hint: "Tiefrot, Kampagnen-Stil", available: false },
+    { id: "parchment", name: "Pergament", hint: "helles Design", available: false }
+  ];
+
+  const DEFAULT_SKIN = "classic";
+  const resolve = (id) => (SKINS.find((s) => s.id === id && s.available) || SKINS[0]).id;
+
+  globalThis.TDSkins = { SKINS, DEFAULT_SKIN, resolve };
+})();

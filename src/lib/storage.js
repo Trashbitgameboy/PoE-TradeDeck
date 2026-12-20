@@ -13,7 +13,8 @@
       liveSound: true,
       soundVolume: 0.5,
       blacklistMode: "hide", // "hide" | "dim"
-      maxWhispers: 200
+      maxWhispers: 200,
+      skin: "classic"
     }
   };
 
