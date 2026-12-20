@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-20
+
 ### Hinzugefügt
 - Ordner mit Bildern: „+ Neuer Ordner“ öffnet ein eigenes Fenster mit Name und Bild. Zuerst stehen die Basisklassen zur Wahl, ein Klick blendet darüber ihre Ascendancys ein (PoE 1 und PoE 2, Bilder von poe.ninja). Der Name folgt der Auswahl, bis man selbst einen eintippt. Ein Klick auf das Bild eines Ordners öffnet ihn zum Bearbeiten und Umbenennen, die Suchen ziehen mit
 - Leere Ordner bleiben stehen und lassen sich löschen
