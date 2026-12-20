@@ -98,7 +98,7 @@ scripts/                           # Build und Checks (ohne Abhängigkeiten)
 
 ### Skins
 
-In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch**, **Minimal**, **PoB-Stil** (angelehnt an Path of Building), **Pixel-RPG** und **Decker** (Cyberdeck-Terminal mit Neon und Matrix-Raster), weitere Skins sind schon eingetragen und als „bald“ markiert. Einen neuen Skin fügst du so hinzu:
+In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch** (angelehnt an die PoE-2-Trade-Seite), **Minimal**, **PoB-Stil** (angelehnt an Path of Building), **Pixel-RPG** und **Decker** (Cyberdeck-Terminal mit Neon und Matrix-Raster), weitere Skins sind schon eingetragen und als „bald“ markiert. Einen neuen Skin fügst du so hinzu:
 
 1. In `src/popup/popup.css` einen Block `body[data-skin="<id>"] { … }` ergänzen, der die CSS-Variablen überschreibt.
 2. In `src/lib/skins.js` beim passenden Eintrag `available: true` setzen.

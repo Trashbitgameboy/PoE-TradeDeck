@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Geändert
+- Der Skin „Klassisch“ ist jetzt der PoE-2-Trade-Seite nachempfunden: schwarzer Hintergrund, Felder in Schiefergrau, Filterzeilen mit brauner Kante, schieferblaue Trennlinien, goldener Titel und unterstrichener aktiver Reiter
+
 ### Hinzugefügt
 - Update-Helfer (`tools/updater/`): installiert neue Releases mit einem Klick auf „⬇ Jetzt installieren“ oder ganz automatisch. Bei einem Git-Klon per `git pull`, sonst durch Entpacken der Release-ZIP. Danach lädt sich TradeDeck selbst neu. Einrichtung einmalig mit dem Befehl aus den Einstellungen, ohne Admin-Rechte
 

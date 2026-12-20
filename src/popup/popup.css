@@ -2004,3 +2004,233 @@ body[data-skin="decker"] {
 #update-howto[hidden] {
   display: none;
 }
+
+/* ---------- skin: classic (PoE 2 trade site: black, slate fields, brown accents) ---------- */
+body[data-skin="classic"] {
+  --bg: #000;
+  --panel: #0e0f10;
+  --panel-2: #1f2124;
+  --line: #2a2e33;
+  --line-hi: #634928;
+  --divider: #455260;
+  --text: #d9d2bf;
+  --bright: #fff8e1;
+  --muted: #999;
+  --gold: #ad9564;
+  --gold-dim: #837053;
+  --field: #1f2124;
+  --field-text: #e2e2e2;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* header: dark strip with the gold title, like the site's main navigation */
+[data-skin="classic"] .top {
+  background: linear-gradient(#17130b, #0b0905);
+  border-bottom: 1px solid #2a2114;
+}
+[data-skin="classic"] .item-head {
+  margin: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 3px #000;
+}
+[data-skin="classic"] .item-head::before,
+[data-skin="classic"] .item-head::after {
+  top: auto;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  border-color: var(--gold-dim);
+  background: var(--gold-dim);
+}
+[data-skin="classic"] .item-head::before {
+  left: calc(50% - 26px);
+}
+[data-skin="classic"] .item-head::after {
+  right: calc(50% - 26px);
+}
+[data-skin="classic"] .item-head span {
+  display: inline-block;
+  padding-bottom: 6px;
+  background: linear-gradient(var(--gold-dim), var(--gold-dim)) 50% 100% / 34px 2px no-repeat;
+}
+[data-skin="classic"] .badge {
+  color: var(--muted);
+}
+[data-skin="classic"] .badge b {
+  color: var(--field-text);
+}
+
+/* tabs: sub navigation, active tab underlined */
+[data-skin="classic"] .tabs {
+  margin: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid #1a1a1a;
+  background: #0b0905;
+}
+[data-skin="classic"] .tabs button {
+  padding: 10px 0 9px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #b6b6b6;
+  font-size: 16px;
+}
+[data-skin="classic"] .tabs button:hover {
+  color: var(--bright);
+}
+[data-skin="classic"] .tabs button[aria-selected="true"] {
+  margin-bottom: 0;
+  border-color: var(--gold-dim);
+  background: none;
+  color: var(--bright);
+}
+
+/* fields: flat slate boxes */
+[data-skin="classic"] input,
+[data-skin="classic"] select,
+[data-skin="classic"] textarea {
+  border: 1px solid var(--field);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--field-text);
+  font-family: var(--sc);
+}
+[data-skin="classic"] input::placeholder,
+[data-skin="classic"] textarea::placeholder {
+  color: var(--muted);
+}
+[data-skin="classic"] input:focus,
+[data-skin="classic"] select:focus,
+[data-skin="classic"] textarea:focus {
+  border-color: var(--line-hi);
+  box-shadow: none;
+}
+
+/* buttons: slate by default, brown for the main action */
+[data-skin="classic"] button,
+[data-skin="classic"] .file {
+  border: 1px solid #2c3036;
+  border-radius: 0;
+  background: var(--field);
+  color: var(--field-text);
+  text-shadow: none;
+}
+[data-skin="classic"] button:hover,
+[data-skin="classic"] .file:hover {
+  border-color: var(--line-hi);
+  background: #2a2d31;
+  color: var(--bright);
+}
+[data-skin="classic"] .primary {
+  border-color: #8a6a3e;
+  background: linear-gradient(#7a5a32, #4d3820);
+  color: var(--bright);
+  text-shadow: 0 1px 1px #000;
+}
+[data-skin="classic"] .primary:hover {
+  background: linear-gradient(#8c693b, #5a4226);
+}
+[data-skin="classic"] .ghost {
+  border-color: #2c3036;
+  background: none;
+  color: #b6b6b6;
+}
+
+/* folder headings: like "Type Filters" – square marker, title, slate divider */
+[data-skin="classic"] .folder {
+  margin: 12px 0 4px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--divider);
+  color: var(--bright);
+  font-size: 15px;
+}
+[data-skin="classic"] .folder::before,
+[data-skin="classic"] .folder::after {
+  display: none;
+}
+
+/* saved searches: filter rows – near black with a brown edge */
+[data-skin="classic"] .item,
+[data-skin="classic"] #block-list .item {
+  margin-bottom: 4px;
+  border: 0;
+  border-left: 2px solid var(--line-hi);
+  background: var(--panel);
+}
+[data-skin="classic"] .item:hover {
+  background: #15171a;
+}
+[data-skin="classic"] .item .title {
+  color: var(--bright);
+}
+[data-skin="classic"] .item .sub {
+  color: var(--muted);
+}
+[data-skin="classic"] .item .del {
+  color: #b8695a;
+}
+
+/* boxes (PoB import, blocked players, dialogs) */
+[data-skin="classic"] #pob,
+[data-skin="classic"] #blocked,
+[data-skin="classic"] .save-folder,
+[data-skin="classic"] .asc-grid.big {
+  border: 0;
+  border-left: 2px solid var(--line-hi);
+  background: var(--panel);
+}
+[data-skin="classic"] #blocked summary,
+[data-skin="classic"] .update summary {
+  color: var(--bright);
+}
+[data-skin="classic"] #blocked summary::marker {
+  color: var(--line-hi);
+}
+[data-skin="classic"] #blocked[open] summary {
+  border-bottom: 2px solid var(--divider);
+}
+[data-skin="classic"] .modal-card {
+  border: 1px solid var(--divider);
+  background: #050505;
+}
+[data-skin="classic"] .modal-title,
+[data-skin="classic"] .asc-sub-head {
+  color: var(--bright);
+}
+[data-skin="classic"] .update {
+  border: 1px solid var(--line-hi);
+  background: linear-gradient(#17130b, var(--panel));
+}
+[data-skin="classic"] .update-head b {
+  color: var(--gold);
+}
+[data-skin="classic"] .save-folder:hover,
+[data-skin="classic"] .asc-opt:hover,
+[data-skin="classic"] .asc-opt.on {
+  border-color: var(--line-hi);
+  background: var(--field);
+}
+[data-skin="classic"] .asc-opt.on .asc-icon,
+[data-skin="classic"] .asc-opt.base.open {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+[data-skin="classic"] .asc-icon {
+  box-shadow: 0 0 0 1px var(--line-hi);
+}
+[data-skin="classic"] hr {
+  border: 0;
+  border-top: 2px solid var(--divider);
+}
+[data-skin="classic"] .check input {
+  accent-color: var(--line-hi);
+}
+[data-skin="classic"] .tool-row button[aria-expanded="true"] {
+  border-color: var(--line-hi);
+  color: var(--bright);
+}
