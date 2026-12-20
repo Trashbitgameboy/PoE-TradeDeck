@@ -11,7 +11,16 @@ const TTL = { poe1: 15 * 60e3, poe2: 60 * 60e3 };
 const RETRY_TTL = 2 * 60e3;
 const UNIQUE_TYPES = {
   poe1: ["UniqueWeapon", "UniqueArmour", "UniqueAccessory", "UniqueFlask", "UniqueJewel"],
-  poe2: ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueFlasks", "UniqueCharms", "UniqueJewels"]
+  poe2: [
+    "UniqueWeapons",
+    "UniqueArmours",
+    "UniqueAccessories",
+    "UniqueFlasks",
+    "UniqueCharms",
+    "UniqueJewels",
+    "UniqueSanctumRelics",
+    "UniqueTablets"
+  ]
 };
 const SHORT = { divine: "div", chaos: "c", exalted: "ex", mirror: "mirror" };
 

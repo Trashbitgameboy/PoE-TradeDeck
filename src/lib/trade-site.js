@@ -9,12 +9,13 @@
     resultContainer: ".resultset, .results",
     sellerLink: "a[href*='/account/view-profile/']",
     sellerFallback: ".profile-link, .character-name, [class*='seller']",
-    itemName: ".itemName:not(.typeLine), .itemHeader .itemName:not(.typeLine), .itemName",
-    typeLine: ".typeLine, .itemHeader .typeLine",
+    itemName:
+      ".item-popup__header-line:first-of-type, .itemName:not(.typeLine), .itemHeader .itemName:not(.typeLine), .itemName",
+    typeLine: ".item-popup__header-line:nth-of-type(2), .typeLine, .itemHeader .typeLine",
     price: "[data-field='price'], .price",
     // Mod lines inside a result item.
     modLine:
-      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod",
+      ".explicitMod, .implicitMod, .craftedMod, .fracturedMod, .enchantMod, .runeMod, .desecratedMod, .utilityMod, .item-popup__mod",
     // Item name chosen in the search bar ("Search Items...").
     searchSelected: ".search-bar .multiselect__single, .search-select .multiselect__single",
     searchInput: ".search-bar input, input.multiselect__input, input[placeholder*='Search Items' i]",

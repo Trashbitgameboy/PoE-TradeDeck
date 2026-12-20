@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.10] – 2026-12-20
+
+### Behoben
+- PoE-2-Trade-Seite (`pathofexile2.com/trade`): Neue BEM-Selektoren `.item-popup__header-line` für Item-Namen und Basistyp ergänzt – damit werden poe.ninja-Unique-Preise und Marktwert-Hinweise auf PoE-2-Angeboten jetzt zuverlässig angezeigt
+
+### Hinzugefügt
+- poe.ninja-Unique-Kategorien `UniqueSanctumRelics` und `UniqueTablets` für PoE 2 ergänzt
+
 ## [0.6.9] – 2026-12-20
 
 ### Hinzugefügt
