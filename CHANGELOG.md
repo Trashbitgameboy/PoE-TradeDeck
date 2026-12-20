@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.16] – 2026-12-20
+
+### Hinzugefügt
+- **Hintergrund-Live-Suchen (`● Live`):** Klick auf `Live` startet die Live-Suche lautlos in einem Hintergrund-Tab; erneuter Klick beendet sie sauber (Hard-Limit: maximal 50 parallele Live-Suchen mit deutlichem Warnhinweis)
+- **Eigener Reiter `Live`:** Zeigt alle aktuell laufenden Hintergrund-Live-Suchen (`X / 50 aktiv`) mit `Tab`-Sprung, einzelnem `■ Stop` und `Alle beenden`
+- **Reiter `Tracker` (umbenannt von `Live`):** Zeigt zu jedem eingehenden Treffer jetzt direkt den **`Hideout`**-Button („Travel to Hideout“ / Direct Whisper) sowie eine kompakte, farbig bewertete **poe.ninja-Preisbilanz** (z. B. `poe.ninja 5 c · −21 %`)
+- **Gesetzte Preisfilter bei Suchen:** Buyout-Preisfilter aus dem Trade-Formular (z. B. `≤ 50 c`, `1–5 div`) werden beim Speichern automatisch übernommen und in *Suchen* & *Live* als Badge angezeigt
+- **Auto-Ablauf für Tracker-Einträge:** Unter **⚙ → Live-Alarme** einstellbar, nach wie vielen Minuten alte Tracker-Treffer automatisch verschwinden (Nie / 2 / 5 / 10 / 15 / 30 / 60 Min.)
+
 ## [0.6.15] – 2026-12-20
 
 ### Hinzugefügt

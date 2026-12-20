@@ -32,7 +32,81 @@ async function openDetachedWindow() {
   detachedWinId = win?.id ?? null;
 }
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
+// ---------- background live searches (searchId -> tabId, max 50 parallel) ----------
+const MAX_LIVE = 50;
+
+async function getActiveLive() {
+  const { activeLive } = await chrome.storage.local.get("activeLive");
+  return activeLive && typeof activeLive === "object" ? { ...activeLive } : {};
+}
+
+async function toggleBackgroundLive(searchId, url) {
+  const map = await getActiveLive();
+  const existingTabId = map[searchId];
+  if (Number.isInteger(existingTabId)) {
+    delete map[searchId];
+    await chrome.storage.local.set({ activeLive: map });
+    try {
+      await chrome.tabs.remove(existingTabId);
+    } catch {
+      /* tab already closed */
+    }
+    return { active: false };
+  }
+  if (Object.keys(map).length >= MAX_LIVE) {
+    return {
+      limit: true,
+      error: `Maximal ${MAX_LIVE} Live-Suchen gleichzeitig möglich. Bitte zuerst eine aktive Live-Suche beenden.`
+    };
+  }
+  const liveUrl = url.endsWith("/live") ? url : `${url}/live`;
+  const tab = await chrome.tabs.create({ url: liveUrl, active: false });
+  if (tab?.id !== undefined) {
+    map[searchId] = tab.id;
+    await chrome.storage.local.set({ activeLive: map });
+  }
+  return { active: true, tabId: tab?.id };
+}
+
+chrome.tabs.onRemoved.addListener(async (closedId) => {
+  const map = await getActiveLive();
+  let changed = false;
+  for (const [sid, tid] of Object.entries(map)) {
+    if (tid === closedId) {
+      delete map[sid];
+      changed = true;
+    }
+  }
+  if (changed) await chrome.storage.local.set({ activeLive: map });
+});
+
+async function stopAllBackgroundLive() {
+  const map = await getActiveLive();
+  const ids = Object.values(map).filter((id) => Number.isInteger(id));
+  await chrome.storage.local.set({ activeLive: {} });
+  if (ids.length) {
+    try {
+      await chrome.tabs.remove(ids);
+    } catch {
+      /* some tabs may already be closed */
+    }
+  }
+  return { stopped: ids.length };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === "stop-all-live") {
+    stopAllBackgroundLive()
+      .then((res) => sendResponse({ ok: true, ...res }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+  if (msg?.type === "toggle-live" && msg.searchId && msg.url) {
+    toggleBackgroundLive(msg.searchId, msg.url)
+      .then((res) => sendResponse({ ok: true, ...res }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
   if (msg?.type === "detach-panel") {
     openDetachedWindow().catch(() => {});
     return;
@@ -57,10 +131,12 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   const tabId = sender.tab?.id;
   TDStore.addLiveHit({
     game: msg.game,
+    rowId: msg.rowId || "",
     item: msg.item || "Neues Angebot",
     price: msg.price || "",
     seller: msg.seller || "",
     url: msg.url || "",
+    ninja: msg.ninja || null,
     tabId
   }).catch(() => {});
   if (msg.notify === false) return;

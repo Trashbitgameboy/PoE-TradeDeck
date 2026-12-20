@@ -7,14 +7,14 @@
   const now = Date.now();
   const data = {
     searches: [
-      { id: "s1", name: "Mageblood 4 Flask", folder: "Chase", url: "https://www.pathofexile.com/trade/search/Settlers/Mb4F", game: "poe1", league: "Settlers", createdAt: now - 864e5 },
-      { id: "s2", name: "Cheap 6-Link Body", folder: "Leveling", url: "https://www.pathofexile.com/trade/search/Settlers/6Lnk", game: "poe1", league: "Settlers", createdAt: now - 3e6 },
-      { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
+      { id: "s1", name: "Mageblood 4 Flask", priceLimit: "≤ 160 div", folder: "Chase", url: "https://www.pathofexile.com/trade/search/Settlers/Mb4F", game: "poe1", league: "Settlers", createdAt: now - 864e5 },
+      { id: "s2", name: "Cheap 6-Link Body", priceLimit: "≤ 40 c", folder: "Leveling", url: "https://www.pathofexile.com/trade/search/Settlers/6Lnk", game: "poe1", league: "Settlers", createdAt: now - 3e6 },
+      { id: "s3", name: "Bow +3 Arrows", priceLimit: "≤ 5 div", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
     folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
     liveHits: [
-      { id: "lh1", item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", time: now - 120e3 },
-      { id: "lh2", item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", time: now - 420e3 }
+      { id: "lh1", rowId: "demo-2", tabId: 1, item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", ninja: { price: "5 c", pct: -21, cls: "good" }, time: now - 120e3 },
+      { id: "lh2", rowId: "demo-1", tabId: 1, item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", ninja: { price: "170 div", pct: -9, cls: "fair" }, time: now - 420e3 }
     ],
     settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["+# to Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
@@ -149,6 +149,30 @@
     },
     runtime: {
       sendMessage: async (msg) => {
+        if (msg?.type === "stop-all-live") {
+          await demo.storage.local.set({ activeLive: {} });
+          return { ok: true };
+        }
+        if (msg?.type === "toggle-live" && msg.searchId) {
+          const map = { ...(data.activeLive || {}) };
+          let active;
+          if (Number.isInteger(map[msg.searchId])) {
+            delete map[msg.searchId];
+            active = false;
+          } else {
+            if (Object.keys(map).length >= 50) {
+              return {
+                ok: true,
+                limit: true,
+                error: "Maximal 50 Live-Suchen gleichzeitig möglich. Bitte zuerst eine aktive Live-Suche beenden."
+              };
+            }
+            map[msg.searchId] = 99;
+            active = true;
+          }
+          await demo.storage.local.set({ activeLive: map });
+          return { ok: true, active };
+        }
         if (msg?.type === "detach-panel") {
           document.body.classList.remove("panel-collapsed");
           document.body.dataset.dock = "window";
@@ -163,7 +187,7 @@
           return { ok: true, snapshot: NINJA_SAMPLE[msg.game] };
         }
         if (msg?.type === "live-hit") {
-          const hit = { id: `lh-${Date.now()}`, time: Date.now(), ...msg };
+          const hit = { id: `lh-${Date.now()}`, tabId: 1, time: Date.now(), ...msg };
           demo.storage.local.set({ liveHits: [hit, ...(data.liveHits || [])].slice(0, 50) });
         }
         return demo._onNotify(msg);

@@ -14,6 +14,7 @@
       liveSoundId: "beep",
       secretSounds: false,
       soundVolume: 0.5,
+      trackerExpireMin: 0, // 0 = never auto-remove Tracker hits; else minutes
       highlightMods: true,
       highlightTerms: [], // selected stats/terms to highlight in blue
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
@@ -98,6 +99,11 @@
     // Live-Tracker hit log (keeps newest 50 hits)
     addLiveHit: (hit) =>
       update("liveHits", (list) => [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])].slice(0, 50)),
+    pruneLiveHits: (maxAgeMin) => {
+      if (!(maxAgeMin > 0)) return Promise.resolve();
+      const cutoff = Date.now() - maxAgeMin * 60e3;
+      return update("liveHits", (list) => (list || []).filter((h) => (h.time || 0) >= cutoff));
+    },
     clearLiveHits: () => set("liveHits", []),
 
     // Full reset: clear all local data, settings and caches back to defaults.

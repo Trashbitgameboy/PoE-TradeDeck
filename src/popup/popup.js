@@ -140,15 +140,28 @@ async function toggleFolderCollapsed(name) {
 }
 
 async function renderSearches() {
-  const [all, folders, collapsed] = await Promise.all([
+  const [all, folders, collapsed, { activeLive }] = await Promise.all([
     Store.get("searches"),
     Store.get("folders"),
-    getCollapsedFolders()
+    getCollapsedFolders(),
+    chrome.storage.local.get("activeLive")
   ]);
+  const liveMap = activeLive && typeof activeLive === "object" ? activeLive : {};
+  const activeLiveCount = Object.keys(liveMap).length;
   const list = all;
   const box = $("#search-list");
   box.replaceChildren();
   const meta = new Map(folders.map((f) => [f.name, f]));
+
+  if (activeLiveCount >= 50) {
+    box.append(
+      el("div", {
+        className: "live-limit-warn",
+        role: "alert",
+        textContent: "⚠ Limit erreicht: 50/50 Live-Suchen parallel aktiv. Beende zuerst eine Live-Suche, um eine weitere zu starten."
+      })
+    );
+  }
 
   if (!list.length && !folders.length) return box.append(empty("Noch keine gespeicherten Suchen."));
 
@@ -260,7 +273,21 @@ async function renderSearches() {
     }
 
     items.forEach((s) => {
-      const open = (live) => chrome.tabs.create({ url: live ? `${s.url}/live` : s.url });
+      const open = () => chrome.tabs.create({ url: s.url });
+      const isLive = Number.isInteger(liveMap[s.id]);
+      const toggleLive = async () => {
+        const res = await chrome.runtime.sendMessage({ type: "toggle-live", searchId: s.id, url: s.url });
+        if (res?.limit) {
+          let warn = box.querySelector(".live-limit-warn");
+          if (!warn) {
+            warn = el("div", { className: "live-limit-warn", role: "alert" });
+            box.prepend(warn);
+          }
+          warn.textContent = `⚠ ${res.error || "Maximal 50 Live-Suchen gleichzeitig möglich."}`;
+          return;
+        }
+        renderSearches();
+      };
       const row = el(
         "div",
         { className: `item ${s.game || ""}`.trim(), draggable: true },
@@ -270,12 +297,24 @@ async function renderSearches() {
           "div",
           { className: "main" },
           el("div", { className: "title", textContent: s.name, title: s.url }),
-          el("div", { className: "sub", textContent: [GAME_LABEL[s.game], s.league].filter(Boolean).join(" · ") })
+          el(
+            "div",
+            { className: "sub" },
+            [GAME_LABEL[s.game], s.league].filter(Boolean).join(" · "),
+            s.priceLimit ? el("span", { className: "price-cap", textContent: s.priceLimit, title: "Gesetzter Preisfilter" }) : null
+          )
         ),
-        el("button", { textContent: "Öffnen", onclick: () => open(false) }),
+        el("button", { textContent: "Öffnen", onclick: open }),
         s.url.includes("?q=")
           ? null
-          : el("button", { textContent: "Live", title: "Als Live-Search öffnen", onclick: () => open(true) }),
+          : el("button", {
+              className: isLive ? "is-live" : "",
+              textContent: isLive ? "● Live" : "Live",
+              title: isLive
+                ? "Live-Suche läuft im Hintergrund – klicken zum Beenden"
+                : "Live-Suche im Hintergrund starten",
+              onclick: toggleLive
+            }),
         el("button", {
           className: "icon-act",
           textContent: "✎",
@@ -332,9 +371,11 @@ async function renderSearches() {
 
 // ---------- "★ Aktuelle Suche speichern": choose a folder ----------
 let suggestedName = "";
+let suggestedPriceLimit = "";
 
 const currentSearch = () => ({
   name: $("#save-name").value.trim() || suggestedName || "Suche",
+  priceLimit: suggestedPriceLimit || "",
   url: activePage.canonical,
   game: activePage.game,
   league: activePage.league
@@ -537,6 +578,82 @@ $("#pob-save").addEventListener("click", async () => {
   renderSearches();
 });
 
+// ---------- active background live searches tab ----------
+async function renderActiveLive() {
+  const [searches, { activeLive }] = await Promise.all([
+    Store.get("searches"),
+    chrome.storage.local.get("activeLive")
+  ]);
+  const liveMap = activeLive && typeof activeLive === "object" ? activeLive : {};
+  const activeIds = Object.keys(liveMap).filter((id) => Number.isInteger(liveMap[id]));
+  const badge = $("#active-live-badge");
+  if (badge) {
+    badge.hidden = activeIds.length === 0;
+    badge.textContent = String(activeIds.length);
+  }
+  const summary = $("#active-live-summary");
+  if (summary) summary.textContent = `${activeIds.length} / 50 Live-Suchen im Hintergrund aktiv`;
+  $("#active-live-stop-all").disabled = activeIds.length === 0;
+
+  const box = $("#active-live-list");
+  box.replaceChildren();
+  const byId = new Map(searches.map((s) => [s.id, s]));
+  const activeSearches = activeIds.map((id) => byId.get(id)).filter(Boolean);
+  if (!activeSearches.length) {
+    return box.append(empty("Keine Live-Suche aktiv. Starte eine Suche im Tab „Suchen“ per „Live“-Button."));
+  }
+  activeSearches.forEach((s) => {
+    const tabId = liveMap[s.id];
+    const focusTab = async () => {
+      if (Number.isInteger(tabId)) {
+        try {
+          const tab = await chrome.tabs.update(tabId, { active: true });
+          if (tab?.windowId) await chrome.windows.update(tab.windowId, { focused: true });
+          return;
+        } catch {
+          /* tab closed */
+        }
+      }
+      chrome.tabs.create({ url: `${s.url}/live` });
+    };
+    box.append(
+      el(
+        "div",
+        { className: `item ${s.game || ""}`.trim() },
+        slotBadge(s),
+        el(
+          "div",
+          { className: "main" },
+          el("div", { className: "title", textContent: s.name, title: s.url }),
+          el(
+            "div",
+            { className: "sub" },
+            [GAME_LABEL[s.game], s.league, s.folder].filter(Boolean).join(" · "),
+            s.priceLimit ? el("span", { className: "price-cap", textContent: s.priceLimit, title: "Gesetzter Preisfilter" }) : null
+          )
+        ),
+        el("button", { textContent: "Tab", title: "Zum Hintergrund-Tab wechseln", onclick: focusTab }),
+        el("button", {
+          className: "is-live",
+          textContent: "■ Stop",
+          title: "Hintergrund-Live-Suche beenden",
+          onclick: async () => {
+            await chrome.runtime.sendMessage({ type: "toggle-live", searchId: s.id, url: s.url });
+            renderActiveLive();
+            renderSearches();
+          }
+        })
+      )
+    );
+  });
+}
+
+$("#active-live-stop-all").addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "stop-all-live" });
+  renderActiveLive();
+  renderSearches();
+});
+
 // ---------- live tracker ----------
 function fmtAgo(ts) {
   const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
@@ -548,7 +665,14 @@ function fmtAgo(ts) {
 }
 
 async function renderLive() {
-  const hits = (await Store.get("liveHits")) || [];
+  const [rawHits, settings] = await Promise.all([Store.get("liveHits"), Store.get("settings")]);
+  const expireMin = Number(settings.trackerExpireMin) || 0;
+  const cutoff = expireMin > 0 ? Date.now() - expireMin * 60e3 : 0;
+  const allHits = rawHits || [];
+  const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff) : allHits;
+  if (cutoff && hits.length !== allHits.length) {
+    Store.pruneLiveHits(expireMin).catch(() => {});
+  }
   const badge = $("#live-badge");
   if (badge) {
     badge.hidden = hits.length === 0;
@@ -579,7 +703,33 @@ async function renderLive() {
       }
       if (h.url) chrome.tabs.create({ url: h.url });
     };
+    const travelHideout = async (e) => {
+      const btn = e.currentTarget;
+      if (Number.isInteger(h.tabId) && h.rowId) {
+        try {
+          const res = await chrome.tabs.sendMessage(h.tabId, { type: "trigger-hideout", rowId: h.rowId });
+          if (res?.ok) {
+            btn.textContent = "Hideout ✓";
+            setTimeout(() => (btn.textContent = "Hideout"), 1600);
+            return;
+          }
+        } catch {
+          /* tab closed or reloaded -> fall back to opening the tab */
+        }
+      }
+      jump();
+    };
     const cleanPrice = (h.price || "").replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "").trim();
+    const ninjaPill = h.ninja
+      ? el("span", {
+          className: `live-ninja live-ninja--${h.ninja.cls || "fair"}`,
+          title: "poe.ninja Marktpreis & Abweichung",
+          textContent:
+            h.ninja.pct === null
+              ? `poe.ninja ${h.ninja.price}`
+              : `poe.ninja ${h.ninja.price} · ${h.ninja.pct > 0 ? "+" : h.ninja.pct < 0 ? "−" : "±"}${Math.abs(h.ninja.pct)} %`
+        })
+      : null;
     box.append(
       el(
         "div",
@@ -592,8 +742,15 @@ async function renderLive() {
           el("div", {
             className: "sub",
             textContent: [cleanPrice, h.seller, fmtAgo(h.time)].filter(Boolean).join(" · ")
-          })
+          }),
+          ninjaPill
         ),
+        el("button", {
+          className: "primary",
+          textContent: "Hideout",
+          title: "Direkt ins Hideout reisen (klickt „Travel to Hideout“ am Angebot)",
+          onclick: travelHideout
+        }),
         h.url || Number.isInteger(h.tabId)
           ? el("button", { textContent: "Tab", title: "Zum Trade-Tab springen", onclick: jump })
           : null
@@ -685,6 +842,7 @@ async function renderSettings() {
   $("#set-sound").checked = s.liveSound;
   renderSoundOptions(Boolean(s.secretSounds), s.liveSoundId);
   $("#set-volume").value = s.soundVolume;
+  $("#set-tracker-expire").value = String(Number(s.trackerExpireMin) || 0);
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
@@ -841,6 +999,15 @@ $("#set-sound-test").addEventListener("click", () =>
   Sounds.play($("#set-sound-id").value, Number($("#set-volume").value))
 );
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
+$("#set-tracker-expire").addEventListener("change", async (e) => {
+  const min = Number(e.target.value) || 0;
+  await saveSetting("trackerExpireMin", min);
+  if (min > 0) await Store.pruneLiveHits(min);
+  renderLive();
+});
+
+// Periodically expire old Tracker entries & refresh relative timestamps ("vor X Min.").
+setInterval(() => renderLive(), 15000);
 
 $("#export").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(await Store.exportAll(), null, 2)], { type: "application/json" });
@@ -880,7 +1047,10 @@ $("#reset-app").addEventListener("click", async (e) => {
 // Keep the lists in sync when the trade page changes data while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.searches || changes.folders) renderSearches();
+  if (changes.searches || changes.folders || changes.activeLive) {
+    renderSearches();
+    renderActiveLive();
+  }
   if (changes.liveHits) renderLive();
 });
 
@@ -913,10 +1083,12 @@ async function refreshActivePage() {
   if (!canSave) closeSaveDialog();
   if (canSave) {
     suggestedName = (tab.title || "").replace(/\s*[-|–].*$/, "");
-    // Prefer the item name from the page's search bar, if the content script answers.
+    suggestedPriceLimit = "";
+    // Prefer the item name and buyout price filter from the page, if the content script answers.
     try {
       const res = await chrome.tabs.sendMessage(tab.id, { type: "get-search-name" });
       if (res?.name) suggestedName = res.name;
+      if (res?.priceLimit) suggestedPriceLimit = res.priceLimit;
     } catch {
       /* page not ready or content script missing – keep the title */
     }
@@ -1119,7 +1291,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const verEl = $("#app-ver");
   if (verEl) verEl.textContent = `v${Update.current()}`;
   await refreshActivePage();
-  await Promise.all([renderSearches(), renderLive(), renderSettings()]);
+  await Promise.all([renderSearches(), renderActiveLive(), renderLive(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");
   if (updateCheck) await Update.check(); // cached: asks GitHub at most every 6 hours
   await pingHelper();

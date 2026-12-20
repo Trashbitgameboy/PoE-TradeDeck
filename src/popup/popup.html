@@ -44,7 +44,8 @@
 
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="searches" aria-selected="true">Suchen</button>
-      <button role="tab" data-tab="live" aria-selected="false">Live <span id="live-badge" class="tab-badge" hidden></span></button>
+      <button role="tab" data-tab="active-live" aria-selected="false">Live <span id="active-live-badge" class="tab-badge" hidden></span></button>
+      <button role="tab" data-tab="live" aria-selected="false">Tracker <span id="live-badge" class="tab-badge" hidden></span></button>
       <button role="tab" data-tab="settings" aria-selected="false">⚙</button>
     </nav>
 
@@ -76,6 +77,15 @@
           </div>
         </details>
         <div id="search-list" class="list"></div>
+      </section>
+
+      <!-- Active background Live-Searches -->
+      <section id="tab-active-live" class="panel" hidden>
+        <div class="live-head">
+          <span id="active-live-summary" class="hint small" style="margin:0">0 / 50 aktiv</span>
+          <button type="button" id="active-live-stop-all" class="ghost tiny danger">Alle beenden</button>
+        </div>
+        <div id="active-live-list" class="list"></div>
       </section>
 
       <!-- Live Tracker -->
@@ -132,6 +142,18 @@
             <button type="button" id="set-sound-test" class="ghost" title="Sound anhören">▶ Test</button>
           </div>
           <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
+          <label class="select">
+            Tracker ausblenden nach
+            <select id="set-tracker-expire">
+              <option value="0">Nie</option>
+              <option value="2">2 Min.</option>
+              <option value="5">5 Min.</option>
+              <option value="10">10 Min.</option>
+              <option value="15">15 Min.</option>
+              <option value="30">30 Min.</option>
+              <option value="60">60 Min.</option>
+            </select>
+          </label>
         </div>
 
         <details class="set-card set-collapse" open>

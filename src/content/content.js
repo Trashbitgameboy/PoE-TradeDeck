@@ -16,7 +16,8 @@
     getModText,
     addStatFilter,
     removeStatFilter,
-    getSearchName
+    getSearchName,
+    getSearchPriceFilter
   } = globalThis.TDSite;
   const Store = globalThis.TDStore;
   const Pricing = globalThis.TDPricing;
@@ -56,13 +57,30 @@
     row.classList.add("td-live-hit");
     if (state.settings.liveSound) playAlertSound();
     if (state.settings.liveNotifications || state.settings.liveSound) {
+      let ninja = null;
+      const snap = state.ninja;
+      if (snap) {
+        const name = text(row.querySelector(SELECTORS.itemName));
+        const baseType = text(row.querySelector(SELECTORS.typeLine));
+        const nv = Pricing.uniqueValue(name, snap, baseType);
+        if (nv !== null) {
+          const val = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
+          const dev = Pricing.deviation(val, nv);
+          const pct = dev !== null ? Math.round(dev * 100) : null;
+          const cls =
+            dev === null ? "fair" : dev <= -0.1 ? "good" : dev >= 0.25 ? "bad" : dev >= 0.1 ? "warn" : "fair";
+          ninja = { price: Pricing.formatPrimary(nv, snap), pct, cls };
+        }
+      }
       chrome.runtime.sendMessage({
         type: "live-hit",
         game: page.game,
+        rowId: id,
         item: getItem(row) || "Neues Angebot",
         price: getPrice(row),
         seller: getSeller(row),
         url: location.href,
+        ninja,
         notify: Boolean(state.settings.liveNotifications)
       });
     }
@@ -498,10 +516,32 @@
     true
   );
 
-  // ---------- search name for the side panel ----------
+  // ---------- search name & hideout trigger for the side panel ----------
   // "★ Aktuelle Suche speichern" in the side panel pre-fills the name from the search bar.
+  // "Hideout" in the Live Tracker clicks the listing's "Travel to Hideout" (or Direct Whisper) button.
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (msg?.type === "get-search-name") sendResponse({ name: getSearchName() });
+    if (msg?.type === "get-search-name") {
+      sendResponse({ name: getSearchName(), priceLimit: getSearchPriceFilter() });
+      return;
+    }
+    if (msg?.type === "trigger-hideout" && msg.rowId) {
+      const row = [...document.querySelectorAll(SELECTORS.resultRow)].find((r) => r.dataset.id === msg.rowId);
+      if (!row) {
+        sendResponse({ ok: false, error: "Angebot nicht mehr sichtbar" });
+        return;
+      }
+      const btn =
+        [...row.querySelectorAll("button, a")].find((b) =>
+          /\b(travel to hideout|versteck|hideout|direct whisper)\b/i.test(b.textContent || "")
+        ) || row.querySelector(".whisper-btn, .direct-btn");
+      if (!btn) {
+        sendResponse({ ok: false, error: "Hideout-Button nicht gefunden" });
+        return;
+      }
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      btn.click();
+      sendResponse({ ok: true });
+    }
   });
 
   // ---------- floating side-panel logo handle ----------

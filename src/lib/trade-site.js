@@ -193,6 +193,35 @@
     return true;
   }
 
+  /** Buyout price limit set in the trade form ("≤ 50 c", "1–5 div", …), or "" if none. */
+  function getSearchPriceFilter(root = document) {
+    const shortCur = (raw) => {
+      const s = (raw || "").toLowerCase();
+      if (s.includes("divine")) return "div";
+      if (s.includes("exalt")) return "ex";
+      if (s.includes("chaos")) return "c";
+      if (s.includes("mirror")) return "mirror";
+      if (s.includes("alch")) return "alch";
+      return raw ? raw.trim() : "";
+    };
+    for (const row of root.querySelectorAll(".filter, .filter-body")) {
+      if (row.closest(".row[data-id]")) continue;
+      const title = text(row.querySelector(".filter-title, .filter-title-clickable"));
+      if (!/\b(buyout price|kaufpreis|price)\b/i.test(title)) continue;
+      const min = row.querySelector("input[placeholder*='min' i]")?.value?.trim() || "";
+      const max = row.querySelector("input[placeholder*='max' i]")?.value?.trim() || "";
+      if (!min && !max) continue;
+      const curRaw =
+        text(row.querySelector(".multiselect__single")) ||
+        row.querySelector("select")?.selectedOptions?.[0]?.textContent ||
+        "";
+      const cur = shortCur(curRaw);
+      const range = min && max ? `${min}–${max}` : max ? `≤ ${max}` : `≥ ${min}`;
+      return [range, cur].filter(Boolean).join(" ");
+    }
+    return "";
+  }
+
   const getModLines = (row) => [...row.querySelectorAll(SELECTORS.modLine)];
 
   globalThis.TDSite = {
@@ -207,6 +236,7 @@
     getModText,
     addStatFilter,
     removeStatFilter,
-    getSearchName
+    getSearchName,
+    getSearchPriceFilter
   };
 })();
