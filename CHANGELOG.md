@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.40] – 2026-12-20
+
+### Behoben
+- **Schwert-Icon bei mehr Suchen:** Gespeicherte Suchen für Schwerter bekommen jetzt auch bei zusammengesetzten Namen („Shortsword“, „Broadsword“, „Onehandedsword“, „Einhandschwert“) und Basistypen wie Sabre, Falchion, Scimitar, Cutlass, Estoc oder Gladius das Schwert-Icon; ein reines „One/Two Handed“ ohne Waffenart bekommt das allgemeine Waffen-Icon
+
 ## [0.6.39] – 2026-12-20
 
 ### Behoben

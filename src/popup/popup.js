@@ -65,9 +65,16 @@ function detectSlot(search) {
   if (/\b(dagger|kris|stiletto|sai|dolch)\b/.test(raw)) return "dagger";
   if (/\b(greataxe|axe|cleaver|chopper|axt)\b/.test(raw)) return "axe";
   if (/\b(mace|hammer|maul|club|sceptre|scepter|kolben)\b/.test(raw)) return "mace";
-  if (/\b(greatsword|sword|rapier|blade|foil|schwert)\b/.test(raw)) return "sword";
+  // Swords: also compound names ("Shortsword", "Broadsword", "Einhandschwert", "onesword")
+  // and the PoE 1/2 sword & rapier base types.
+  if (
+    /(sword|schwert)/.test(raw) ||
+    /\b(rapier|blade|foil|sabre|saber|scimitar|falchion|cutlass|estoc|gladius|baselard|grappler|tiger hook|spike|pecoraro|klinge|degen|säbel)s?\b/.test(raw)
+  ) {
+    return "sword";
+  }
   if (/\b(weapon\s*2|offhand|shield|buckler|schild)\b/.test(raw)) return "offhand";
-  if (/\b(weapon\s*1|waffe)\b/.test(raw)) return "weapon";
+  if (/\b(weapon\s*1|waffe)\b/.test(raw) || /\b(one|two)[\s-]*hand(ed)?\b|\b(ein|zwei)hand/.test(raw)) return "weapon";
   if (/\b(helmet|helm|greathelm|circlet|hood|mask|crown|cap|hat|burgonet|bascinet)\b/.test(raw)) return "helmet";
   if (/\b(body|armour|armor|rüstung|plate|robe|vestment|brigandine|coat|jacket|tunic|6-?link)\b/.test(raw)) return "body";
   if (/\b(gloves|handschuhe|gauntlets|mitts|bracers|wraps)\b/.test(raw)) return "gloves";
