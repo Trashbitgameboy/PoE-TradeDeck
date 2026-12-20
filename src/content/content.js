@@ -12,7 +12,7 @@
     settings: Store.DEFAULTS.settings,
     seenRows: new Set(),
     lastRow: null, // row whose whisper button was clicked most recently
-    liveArmed: false // ignore the first batch of rows when a live search opens
+    liveArmedFor: null // canonical URL of the live search whose first batch is done
   };
 
   // ---------- helpers ----------
@@ -89,7 +89,8 @@
     decorateRow(row);
 
     const page = info();
-    if (!page?.live || !state.liveArmed || row.classList.contains("td-blocked")) return;
+    // Rows present when a search opens are not "new" – only alert for later arrivals.
+    if (!page?.live || page.canonical !== state.liveArmedFor || row.classList.contains("td-blocked")) return;
 
     row.classList.add("td-live-hit");
     if (state.settings.liveSound) beep();
@@ -169,23 +170,29 @@
     await loadState();
     scanRows();
     ensureSaveButton();
-    // Rows present at load time are not "new" – only alert for later arrivals.
-    setTimeout(() => (state.liveArmed = true), 1500);
+    const arm = () => {
+      const target = info()?.canonical ?? null;
+      state.liveArmedFor = null;
+      setTimeout(() => {
+        if (info()?.canonical === target) state.liveArmedFor = target;
+      }, 1500);
+    };
+    arm();
 
     new MutationObserver(() => {
       scanRows();
       ensureSaveButton();
     }).observe(document.body, { childList: true, subtree: true });
 
-    // The trade site is a SPA; reset live arming when the URL changes.
-    let lastHref = location.href;
+    // The trade site is a SPA; re-arm live alerts when the search changes.
+    let lastSearch = info()?.canonical;
     setInterval(() => {
-      if (location.href !== lastHref) {
-        lastHref = location.href;
-        state.liveArmed = false;
-        setTimeout(() => (state.liveArmed = true), 1500);
+      const current = info()?.canonical;
+      if (current !== lastSearch) {
+        lastSearch = current;
+        arm();
       }
-    }, 500);
+    }, 300);
 
     chrome.storage.onChanged.addListener(async (changes, area) => {
       if (area !== "local" || !(changes.blacklist || changes.settings)) return;

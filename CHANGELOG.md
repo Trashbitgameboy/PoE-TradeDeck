@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Klickbare Demo (`npm run demo`): echter Erweiterungs-Code auf einer nachgebauten Trade-Seite
+- Das Popup aktualisiert sich live, wenn sich Daten auf der Trade-Seite ändern
+
+### Behoben
+- Live-Alarme lösten beim Wechsel zu einer anderen Suche fälschlich für alle vorhandenen Treffer aus
+
 ## [0.1.0] – 2026-12-20
 
 ### Hinzugefügt

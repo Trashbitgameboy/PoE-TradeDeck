@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE TradeDeck Demo</title>
+<meta name="claude:search" content="Interaktive Demo der Browser-Erweiterung PoE TradeDeck auf einer nachgebauten Path-of-Exile-Trade-Seite. Man kann Seller blocken, Whisper kopieren, Live-Treffer simulieren und Suchen speichern, daneben läuft das echte Popup. Dunkles Gold-auf-Schwarz im Stil des Spiels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0906;--panel:#15110c;--line:#2e261b;--ink:#ddd3c3;--muted:#8c8172;--gold:#e2b65c;--gold-d:#8a6a2f;--unique:#af6025;--rare:#ffff77;--poe2:#7fb3d5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="stub.js"></script>
+<script src="content/main-world.js"></script>
+<link rel="stylesheet" href="content/content.css">
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(#1c1610,var(--bg))}
+header img{width:30px;height:30px}
+header h1{margin:0;font:600 22px/1.05 Cinzel,Georgia,serif;color:var(--gold);letter-spacing:.04em}
+header .ver{color:var(--muted);font-size:13px}
+.views{display:none;margin-left:auto;border:1px solid var(--gold-d);border-radius:6px;overflow:hidden}
+.views button{min-height:40px;padding:0 14px;border:0;background:none;color:var(--muted)}
+.views button[aria-pressed=true]{background:#2a2117;color:var(--gold)}
+.guide{padding:10px 18px;background:#120e09;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+.guide b{color:var(--gold);font-weight:600}
+</style>
+<header>
+  <img src="icons/icon48.png" alt="">
+  <h1>TradeDeck Demo</h1>
+  <span class="ver" id="ver"></span>
+  <div class="views" role="group" aria-label="Ansicht">
+    <button id="v-trade" aria-pressed="true">Trade-Seite</button>
+    <button id="v-popup" aria-pressed="false">Popup</button>
+  </div>
+</header>
+<p class="guide" style="margin:0">Probier: <b>⛔</b> neben einem Seller · <b>Whisper</b> klicken · <b>Live-Treffer simulieren</b> · <b>★ Suche speichern</b> unten rechts. Das Popup reagiert sofort. Alle Angebote sind Beispieldaten.</p>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
+.trade{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0f0c08}
+.urlbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1b1712;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.urlbar .dot{width:10px;height:10px;border-radius:50%;background:#3a3127}
+.urlbar code{flex:1;padding:5px 10px;border-radius:14px;background:#0d0b08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{min-height:40px;padding:0 14px;border:0;background:none;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#2a2117;color:var(--gold)}
+.live{min-height:40px;padding:0 16px;border:1px solid #b33;border-radius:6px;background:#2a0f0f;color:#ff9b8f;font-weight:600}
+.live:hover{background:#3a1212}
+.status{margin-left:auto;color:var(--muted);font-size:13px}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e74c3c;margin-right:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.resultset{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+.row .art{width:52px;height:52px;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font:600 20px Cinzel,serif}
+.itemHeader{display:flex;flex-direction:column;line-height:1.25}
+.itemName{color:var(--unique);font-family:Cinzel,Georgia,serif;font-weight:600}
+.row.rare .itemName{color:var(--rare)}
+.typeLine{color:var(--ink);font-size:14px}
+.mods{color:#8888ff;font-size:13px;margin-top:3px}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+.price{color:var(--ink);font-weight:600}
+.profile-link{font-size:13px;color:var(--muted)}
+.profile-link a{color:var(--muted);text-decoration:none}
+.whisper-btn{min-height:36px;padding:0 12px;border:1px solid var(--gold-d);border-radius:4px;background:#1c160f;color:var(--gold)}
+.whisper-btn:hover{background:#2a2117}
+.popup{position:sticky;top:18px;align-self:start}
+.popup .frame{border:1px solid var(--gold-d);border-radius:8px;overflow:hidden;box-shadow:0 10px 40px #000a}
+.popup iframe{display:block;width:380px;height:560px;border:0;background:#0f0d0a}
+.popup p{margin:8px 2px 0;color:var(--muted);font-size:13px}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);padding:12px}
+  .views{display:flex}
+  body[data-view=trade] .popup,body[data-view=popup] .trade{display:none}
+  .popup{position:static;justify-self:center;max-width:100%}
+  .popup iframe{width:min(380px,calc(100vw - 26px))}
+  .row{grid-template-columns:40px minmax(0,1fr)}
+  .row .art{width:40px;height:40px;font-size:16px}
+  .right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;gap:8px 12px}
+}
+</style>
+<main>
+  <section class="trade" aria-label="Nachgebaute Trade-Seite">
+    <div class="urlbar"><span class="dot"></span><code id="url"></code></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Spiel">
+        <button id="g1" aria-pressed="true">PoE 1</button>
+        <button id="g2" aria-pressed="false">PoE 2</button>
+      </div>
+      <button class="live" id="live">+ Live-Treffer simulieren</button>
+      <span class="status"><i></i>Live-Search aktiv</span>
+    </div>
+    <div class="resultset" id="results"></div>
+  </section>
+  <aside class="popup" aria-label="Erweiterungs-Popup">
+    <div class="frame"><iframe id="popup" title="TradeDeck Popup" src="popup/popup.html"></iframe></div>
+    <p>Das echte Popup der Erweiterung, wie es nach einem Klick auf das Icon aufgeht.</p>
+  </aside>
+</main>
+
+<style>
+.notes{position:fixed;top:14px;right:14px;z-index:100001;display:flex;flex-direction:column;gap:8px;width:min(330px,calc(100vw - 28px))}
+.note{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:10px 12px;border:1px solid #3a3a3a;border-radius:10px;background:#202020f2;color:#eee;box-shadow:0 8px 30px #000c;font-size:13px;animation:slide .3s ease-out}
+.note img{width:36px;height:36px}
+.note b{display:block;font-size:13px}
+.note small{color:#aaa}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+</style>
+<div class="notes" id="notes" aria-live="polite"></div>
+
+<script src="lib/storage.js"></script>
+<script src="lib/trade-site.js"></script>
+<script>
+{
+  // Make the extension believe it runs on the trade site.
+  const orig = TDSite.parseUrl;
+  TDSite.parseUrl = (href) => orig(href === location.href ? demoChrome._url : href);
+}
+</script>
+<script src="content/content.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const URLS = {
+    poe1: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live",
+    poe2: "https://www.pathofexile.com/trade2/search/poe2/Standard/Qw7Rt/live"
+  };
+  const ITEMS = {
+    poe1: [
+      ["Headhunter", "Leather Belt", "+40 to maximum Life", "210 × divine", "ExileGuy", "u"],
+      ["Mageblood", "Heavy Belt", "4 Magic Utility Flasks", "155 × divine", "PriceFixer99", "u"],
+      ["Doom Grip", "Titan Gauntlets", "+91 to maximum Life", "45 × chaos", "Krangle_Sells", "r"],
+      ["Aegis Aurora", "Champion Kite Shield", "+4% Fire Resistance", "9 × divine", "DivineDrip", "u"],
+      ["Storm Loop", "Two-Stone Ring", "+38% Lightning Resistance", "30 × chaos", "MapDevice_Mike", "r"]
+    ],
+    poe2: [
+      ["Death Song", "Gemini Bow", "Bow Attacks fire 3 additional Arrows", "12 × exalted", "Wraeclast_Wren", "r"],
+      ["Atziri's Disdain", "Gold Circlet", "+(10–15)% to Chaos Resistance", "4 × divine", "PriceFixer99", "u"],
+      ["Grim Bane", "Expert Shortbow", "+3 to Level of all Projectile Skills", "60 × exalted", "TwoToneTom", "r"]
+    ],
+    live: [
+      ["Kaom's Heart", "Glorious Plate", "+500 to maximum Life", "4 × divine", "FlipMaster"],
+      ["Rage Hold", "Stealth Gloves", "+75 to maximum Life", "20 × chaos", "SnipeQueen"],
+      ["The Taming", "Prismatic Ring", "+20% to all Elemental Resistances", "35 × chaos", "PriceFixer99"],
+      ["Ashes of the Stars", "Onyx Amulet", "+30% to Quality of all Skill Gems", "18 × divine", "AtlasAndy"]
+    ]
+  };
+
+  let game = "poe1", n = 0, liveIdx = 0;
+
+  function rowHtml([name, type, mod, price, seller, rarity = "u"], g) {
+    n++;
+    const ign = g === "poe2" ? `${seller}_PoE2` : seller;
+    const whisper = `@${ign} Hi, I would like to buy your ${name} ${type} listed for ${price.replace(" × ", " ")} in ${g === "poe2" ? "Standard" : "Settlers"}`;
+    return `<div class="row ${rarity === "r" ? "rare" : ""}" data-id="demo-${n}">
+      <div class="art" style="color:${rarity === "r" ? "var(--rare)" : "var(--unique)"}">${esc(name[0])}</div>
+      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${esc(mod)}</div></div>
+      <div class="right">
+        <span class="price" data-field="price">${esc(price)}</span>
+        <span class="profile-link"><a href="/account/view-profile/${encodeURIComponent(seller)}">${esc(seller)}</a></span>
+        <button class="btn whisper-btn" data-whisper="${esc(whisper)}">Whisper</button>
+      </div></div>`;
+  }
+
+  function setGame(g) {
+    game = g;
+    demoChrome._url = URLS[g];
+    $("url").textContent = URLS[g].replace("https://", "");
+    $("g1").setAttribute("aria-pressed", g === "poe1");
+    $("g2").setAttribute("aria-pressed", g === "poe2");
+    $("results").innerHTML = ITEMS[g].map((it) => rowHtml(it, g)).join("");
+    $("popup").contentWindow?.location.reload();
+  }
+
+  $("g1").onclick = () => setGame("poe1");
+  $("g2").onclick = () => setGame("poe2");
+
+  $("live").onclick = () => {
+    const it = ITEMS.live[liveIdx++ % ITEMS.live.length];
+    $("results").insertAdjacentHTML("afterbegin", rowHtml(it, game));
+  };
+
+  $("results").addEventListener("click", (e) => {
+    const b = e.target.closest(".whisper-btn");
+    if (!b) return;
+    navigator.clipboard.writeText(b.dataset.whisper).catch(() => {});
+    b.textContent = "Kopiert ✓";
+    setTimeout(() => (b.textContent = "Whisper"), 1200);
+  });
+
+  demoChrome._onNotify = (msg) => {
+    const el = document.createElement("div");
+    el.className = "note";
+    el.innerHTML = `<img src="icons/icon48.png" alt=""><div><b></b><span></span><br><small></small></div>`;
+    el.querySelector("b").textContent = `Live-Treffer · ${msg.game === "poe2" ? "PoE 2" : "PoE 1"}`;
+    el.querySelector("span").textContent = [msg.item, msg.price].filter(Boolean).join(" — ");
+    el.querySelector("small").textContent = msg.seller ? `Seller: ${msg.seller}` : "";
+    $("notes").prepend(el);
+    setTimeout(() => el.remove(), 5000);
+  };
+
+  demoChrome._onTabCreate = (url) => {
+    const t = document.createElement("div");
+    t.className = "td-toast";
+    t.textContent = `Würde öffnen: ${url.replace("https://www.", "")}`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+  };
+
+  const setView = (v) => {
+    document.body.dataset.view = v;
+    $("v-trade").setAttribute("aria-pressed", v === "trade");
+    $("v-popup").setAttribute("aria-pressed", v === "popup");
+  };
+  $("v-trade").onclick = () => setView("trade");
+  $("v-popup").onclick = () => setView("popup");
+  setView("trade");
+
+  $("ver").textContent = `v${window.DEMO_VERSION || ""}`;
+  setGame("poe1");
+}
+</script>
+</body>
+</html>

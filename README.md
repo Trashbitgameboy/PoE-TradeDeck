@@ -55,7 +55,10 @@ Du brauchst nur [Node.js](https://nodejs.org/) ab Version 18. Es gibt keine weit
 ```bash
 npm run check   # prüft das Manifest und die Syntax aller JS-Dateien
 npm run build   # erzeugt dist/poe-tradedeck-<version>.zip
+npm run demo    # baut eine klickbare Demo nach dist/demo/
 ```
+
+Die Demo lässt den echten Code aus `src/` auf einer nachgebauten Trade-Seite laufen. Die `chrome.*`-APIs werden dabei von `scripts/demo/stub.js` simuliert. Ansehen kannst du sie mit `npx serve dist/demo`.
 
 ### Projektstruktur
 

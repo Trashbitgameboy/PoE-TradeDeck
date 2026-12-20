@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/*
+ * Builds dist/demo/: the real extension code from src/ running on a mocked
+ * trade page, with chrome.* APIs faked by scripts/demo/stub.js.
+ * Open dist/demo/index.html via a local web server, e.g. `npx serve dist/demo`.
+ */
+import { cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const out = join(root, "dist", "demo");
+const { version } = JSON.parse(readFileSync(join(root, "src", "manifest.json"), "utf8"));
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+cpSync(join(root, "src"), out, { recursive: true });
+rmSync(join(out, "manifest.json"));
+rmSync(join(out, "background"), { recursive: true });
+cpSync(join(root, "scripts", "demo", "stub.js"), join(out, "stub.js"));
+
+const index = readFileSync(join(root, "scripts", "demo", "index.html"), "utf8").replace(
+  '<script src="stub.js"></script>',
+  `<script>window.DEMO_VERSION=${JSON.stringify(version)};</script>\n<script src="stub.js"></script>`
+);
+writeFileSync(join(out, "index.html"), index);
+
+// The popup runs in an iframe and shares the parent's fake chrome object.
+const popupPath = join(out, "popup", "popup.html");
+const popup = readFileSync(popupPath, "utf8").replace(
+  "<script",
+  `<script>window.chrome=parent.demoChrome;window.confirm=()=>true;window.alert=()=>{};</script>\n    <style>body{width:auto}</style>\n    <script`
+);
+writeFileSync(popupPath, popup);
+
+console.log(`✓ Demo gebaut: dist/demo/index.html (v${version})`);

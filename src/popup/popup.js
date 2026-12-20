@@ -236,6 +236,14 @@ $("#import").addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
+// Keep the lists in sync when the trade page changes data while the popup is open.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  if (changes.searches) renderSearches();
+  if (changes.whispers) renderWhispers();
+  if (changes.blacklist) renderBlacklist();
+});
+
 // ---------- boot ----------
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
