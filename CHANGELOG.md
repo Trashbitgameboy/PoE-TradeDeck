@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.39] – 2026-12-20
+
+### Behoben
+- **Live-Tracker erfasst die Stat-Werte jetzt auch in der Live-Suche (PoE 2):** Auf der `/live`-Seite fand TradeDeck die gesuchten Stat-Filter nicht, daher blieben die Werte leer und „Beste Werte“ / „Preis-Leistung“ fielen immer auf das günstigste Item zurück. TradeDeck liest die gesuchten Stats jetzt direkt aus der Such-URL (dort ist die ganze Suche gepackt enthalten) und ordnet die Mod-Zeilen exakt über die Stat-Kennung zu – unabhängig vom Filterbereich. Auch die Gold-Markierung der gesuchten Mods nutzt das
+
 ## [0.6.38] – 2026-12-20
 
 ### Behoben

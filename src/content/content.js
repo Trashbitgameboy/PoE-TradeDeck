@@ -32,7 +32,8 @@
     ninja: null, // poe.ninja snapshot for the current game + league
     ninjaKey: "",
     ninjaError: "",
-    liveArmedFor: null // canonical URL of the live search whose first batch is done
+    liveArmedFor: null, // canonical URL of the live search whose first batch is done
+    urlStats: { key: null, ids: [] } // stat filter ids packed into the search URL
   };
 
   // ---------- helpers ----------
@@ -103,21 +104,79 @@
     return Array.isArray(cache[key]) ? cache[key] : [];
   }
 
+  /**
+   * Stat filter ids of the current search, read from the URL. The trade site packs
+   * the whole query into the URL ("…/search/poe2/League/H4sI…" = gzip + base64url JSON),
+   * so this works on /live pages and with hidden filters, independent of the filter pane.
+   */
+  async function decodeUrlQuery(segment) {
+    if (!/^H4sI/.test(segment || "") || typeof DecompressionStream !== "function") return null;
+    const b64 = segment.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(segment.length / 4) * 4, "=");
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return JSON.parse(await new Response(stream).text());
+  }
+
+  async function loadUrlStatIds() {
+    const page = info();
+    const key = page?.queryId || "";
+    if (state.urlStats.key === key) return;
+    state.urlStats = { key, ids: [] };
+    let ids = [];
+    try {
+      const q = await decodeUrlQuery(key);
+      const query = q?.query || q; // full {query:{…}} or the bare query object
+      for (const group of Array.isArray(query?.stats) ? query.stats : []) {
+        if (group?.disabled || group?.type === "not") continue;
+        for (const f of Array.isArray(group?.filters) ? group.filters : []) {
+          if (f?.id && !f.disabled) ids.push(String(f.id));
+        }
+      }
+    } catch {
+      ids = []; // not a packed query (short search id) or unreadable
+    }
+    if (state.urlStats.key !== key) return; // search changed meanwhile
+    state.urlStats = { key, ids: [...new Set(ids)] };
+    if (ids.length) queueHighlight();
+  }
+
+  /** Mod lines of a row that carry one of the searched stat ids (data-field="stat.<id>"). */
+  function idMatchedLines(row) {
+    const out = [];
+    for (const id of state.urlStats.ids) {
+      row.querySelectorAll(`[data-field="stat.${CSS.escape(id)}"]`).forEach((el) => {
+        const line = getModLines(row).find((l) => l === el || l.contains(el) || el.contains(l)) || el;
+        if (!out.includes(line)) out.push(line);
+      });
+    }
+    return out;
+  }
+
   /** Values of the searched stat filters on this item ({ "# to maximum life": 98, … }); lines matching one filter add up. */
   function getSearchedStatValues(row) {
-    const searched = currentSearchedStats();
-    if (!searched.length) return null;
-    const lines = getModLines(row).map((line) => {
-      const raw = getModText(line);
-      return { norm: normalizeStat(raw), value: modLineValue(raw) };
-    });
     const stats = {};
-    for (const f of searched) {
-      let sum = null;
-      for (const l of lines) {
-        if (l.value !== null && matchesStat(l.norm, f)) sum = (sum ?? 0) + l.value;
+    const searched = currentSearchedStats();
+    if (searched.length) {
+      const lines = getModLines(row).map((line) => {
+        const raw = getModText(line);
+        return { norm: normalizeStat(raw), value: modLineValue(raw) };
+      });
+      for (const f of searched) {
+        let sum = null;
+        for (const l of lines) {
+          if (l.value !== null && matchesStat(l.norm, f)) sum = (sum ?? 0) + l.value;
+        }
+        if (sum !== null) stats[f] = Math.round(sum * 100) / 100;
       }
-      if (sum !== null) stats[f] = Math.round(sum * 100) / 100;
+    }
+    // Exact match by stat id from the URL – covers /live pages without a filter pane.
+    for (const line of idMatchedLines(row)) {
+      const raw = getModText(line);
+      const value = modLineValue(raw);
+      const norm = normalizeStat(raw);
+      if (value === null || !norm) continue;
+      if (Object.keys(stats).some((k) => matchesStat(norm, k))) continue; // already counted by text
+      stats[norm] = Math.round(((stats[norm] ?? 0) + value) * 100) / 100;
     }
     return Object.keys(stats).length ? stats : null;
   }
@@ -246,11 +305,12 @@
 
   function highlightRow(row, searched) {
     const on = state.settings.highlightMods;
+    const byId = idMatchedLines(row);
 
     for (const line of getModLines(row)) {
       const raw = getModText(line);
       const norm = normalizeStat(raw);
-      const isHit = searched.some((f) => matchesStat(norm, f));
+      const isHit = byId.includes(line) || searched.some((f) => matchesStat(norm, f));
       line.classList.toggle("td-mod-hit", Boolean(on && isHit));
       if (MOD_ACTIONS_ENABLED) ensureModActions(line, raw, Boolean(isHit));
     }
@@ -853,6 +913,7 @@
 
     queueHighlight();
     loadNinja();
+    loadUrlStatIds();
     new MutationObserver(() => {
       scanRows();
       queueHighlight();
@@ -866,6 +927,7 @@
         lastSearch = current;
         arm();
         loadNinja();
+        loadUrlStatIds();
         setTimeout(() => maybeEnforceInstantDropdown(), 300);
       }
     }, 300);
