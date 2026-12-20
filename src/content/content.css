@@ -390,6 +390,129 @@
   white-space: normal;
 }
 
+/* ---------- market-value / price sort bar (Vue-safe via CSS flexbox order) ---------- */
+.td-sorted {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#td-sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 6px 0 8px;
+  padding: 6px 10px;
+  border: 1px solid #3a2e22;
+  background: rgba(10, 9, 8, 0.72);
+  backdrop-filter: blur(4px);
+  color: #a38d6d;
+  font: 13px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+}
+
+#td-sort-bar .td-sort-label {
+  margin-right: auto;
+  color: #ad9564;
+  letter-spacing: 0.03em;
+}
+
+.td-sort-btn {
+  padding: 4px 10px;
+  border: 1px solid #3a2e22;
+  border-radius: 2px;
+  background: rgba(24, 21, 18, 0.8);
+  color: #a38d6d;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.td-sort-btn:hover {
+  border-color: #6b4a26;
+  color: #e7d9bf;
+}
+
+.td-sort-btn.is-active {
+  border-color: #b8913f;
+  background: linear-gradient(rgba(122, 90, 50, 0.88), rgba(77, 56, 32, 0.88));
+  color: #fff8e1;
+}
+
+[data-td-skin="minimal"] #td-sort-bar {
+  border-color: #2f2f2f;
+  border-radius: 6px;
+  background: rgba(22, 22, 22, 0.9);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[data-td-skin="minimal"] .td-sort-btn {
+  border-color: #343434;
+  border-radius: 5px;
+  background: #1e1e1e;
+  color: #bdbdbd;
+}
+[data-td-skin="minimal"] .td-sort-btn.is-active {
+  border-color: #666;
+  background: #2f2f2f;
+  color: #fff;
+}
+
+[data-td-skin="pob"] #td-sort-bar {
+  border-color: #5a5a5a;
+  background: #0d0d0d;
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+}
+[data-td-skin="pob"] .td-sort-btn {
+  border-color: #5a5a5a;
+  border-radius: 0;
+  background: #1a1a1a;
+  color: #d0d0d0;
+}
+[data-td-skin="pob"] .td-sort-btn.is-active {
+  border-color: #e0a040;
+  background: #2b2214;
+  color: #fff;
+}
+
+[data-td-skin="pixel"] #td-sort-bar {
+  border: 2px solid #f4f4f4;
+  background: linear-gradient(#29366f, #1f2a5a);
+  font-family: "Courier New", monospace;
+}
+[data-td-skin="pixel"] .td-sort-btn {
+  border: 2px solid #f4f4f4;
+  border-radius: 0;
+  background: #1f2a5a;
+  color: #f4f4f4;
+}
+[data-td-skin="pixel"] .td-sort-btn.is-active {
+  border-color: #ffcd75;
+  background: #3b5dc9;
+  color: #ffcd75;
+}
+
+[data-td-skin="decker"] #td-sort-bar {
+  border: 1px solid #00e5ff;
+  background: rgba(8, 14, 22, 0.92);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+[data-td-skin="decker"] .td-sort-label {
+  color: #00e5ff;
+}
+[data-td-skin="decker"] .td-sort-btn {
+  border-color: rgba(0, 229, 255, 0.45);
+  border-radius: 0;
+  background: rgba(10, 17, 25, 0.9);
+  color: #9ed8e6;
+}
+[data-td-skin="decker"] .td-sort-btn.is-active {
+  border-color: #39ff14;
+  background: rgba(16, 36, 20, 0.92);
+  color: #39ff14;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.25);
+}
+
 /* ---------- floating side-panel logo handle ---------- */
 #td-dock-toggle {
   position: fixed;

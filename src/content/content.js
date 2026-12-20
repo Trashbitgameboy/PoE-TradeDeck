@@ -234,6 +234,8 @@
       const old = row.querySelector(".td-price");
       if (!on) {
         row.classList.remove("td-cheapest");
+        row.dataset.tdValue = "";
+        row.dataset.tdDev = "";
         renderInlineConversion(row, null);
         // Prices switched on but poe.ninja failed: say so once, at the first listing.
         if (i === 0 && state.settings.ninjaPrices && state.ninjaError) {
@@ -262,6 +264,7 @@
       const name = text(row.querySelector(SELECTORS.itemName));
       const baseType = text(row.querySelector(SELECTORS.typeLine));
       const ninjaValue = Pricing.uniqueValue(name, snap, baseType);
+      row.dataset.tdDev = "";
       let cls = "";
       if (ninjaValue !== null) {
         const primaryLabel = Pricing.formatPrimary(ninjaValue, snap);
@@ -269,6 +272,7 @@
         const ninjaPriceText =
           sameUnitLabel && sameUnitLabel !== primaryLabel ? `${sameUnitLabel} (${primaryLabel})` : primaryLabel;
         const dev = Pricing.deviation(value, ninjaValue);
+        row.dataset.tdDev = dev !== null ? String(dev) : "";
         let verdict = "";
         if (dev !== null) {
           const pct = Math.round(dev * 100);
@@ -345,6 +349,98 @@
         tag?.remove();
       }
     }
+
+    applyResultSort(rows, Boolean(on));
+  }
+
+  // ---------- Vue-safe result sorting via CSS flexbox order ----------
+  const SORT_MODES = [
+    { id: "default", label: "Standard" },
+    { id: "deal", label: "★ Bester Marktwert (%)" },
+    { id: "price", label: "◆ Günstigster Preis" }
+  ];
+
+  function ensureSortBar(container) {
+    let bar = document.getElementById("td-sort-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "td-sort-bar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Ergebnisse nach Marktwert sortieren");
+      const label = document.createElement("span");
+      label.className = "td-sort-label";
+      label.textContent = "⇅ Sortierung:";
+      bar.append(label);
+      for (const m of SORT_MODES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "td-sort-btn";
+        btn.dataset.sort = m.id;
+        btn.textContent = m.label;
+        btn.addEventListener("click", () => {
+          state.settings.resultSort = m.id;
+          Store.update("settings", (s) => ({ ...s, resultSort: m.id })).catch?.(() => {});
+          queueHighlight();
+        });
+        bar.append(btn);
+      }
+    }
+    if (bar.nextElementSibling !== container) {
+      container.before(bar);
+    }
+    return bar;
+  }
+
+  function applyResultSort(rows, ninjaActive) {
+    const container = rows[0]?.parentElement || document.querySelector(SELECTORS.resultContainer);
+    if (!container) return;
+
+    if (!ninjaActive || rows.length < 2) {
+      document.getElementById("td-sort-bar")?.remove();
+      container.classList.remove("td-sorted");
+      rows.forEach((r) => {
+        if (r.style.order) r.style.order = "";
+      });
+      return;
+    }
+
+    const bar = ensureSortBar(container);
+    const mode = state.settings.resultSort || "default";
+    bar.querySelectorAll(".td-sort-btn").forEach((btn) => {
+      const active = btn.dataset.sort === mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    if (mode === "default") {
+      container.classList.remove("td-sorted");
+      rows.forEach((r) => {
+        if (r.style.order) r.style.order = "";
+      });
+      return;
+    }
+
+    container.classList.add("td-sorted");
+    const ranked = rows.map((row, idx) => ({
+      row,
+      idx,
+      dev: row.dataset.tdDev !== "" && row.dataset.tdDev !== undefined ? Number(row.dataset.tdDev) : Infinity,
+      val: row.dataset.tdValue !== "" && row.dataset.tdValue !== undefined ? Number(row.dataset.tdValue) : Infinity
+    }));
+    ranked.sort((a, b) => {
+      if (mode === "deal") {
+        if (a.dev !== b.dev) return a.dev - b.dev;
+        if (a.val !== b.val) return a.val - b.val;
+        return a.idx - b.idx;
+      }
+      if (a.val !== b.val) return a.val - b.val;
+      if (a.dev !== b.dev) return a.dev - b.dev;
+      return a.idx - b.idx;
+    });
+    ranked.forEach(({ row }, rank) => {
+      const next = String(rank);
+      if (row.style.order !== next) row.style.order = next;
+    });
   }
 
   const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");

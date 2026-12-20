@@ -17,6 +17,7 @@
       trackerExpireMin: 0, // 0 = never auto-remove Tracker hits; else minutes
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
+      resultSort: "default", // "default" | "deal" (best poe.ninja %) | "price" (lowest converted price)
       fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
       skin: "classic",
       panelPosition: "right", // "right" | "left" | "bottom" | "window"

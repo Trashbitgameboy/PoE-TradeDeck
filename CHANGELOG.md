@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.27] – 2026-12-20
+
+### Hinzugefügt
+- **Sortierung nach bestem Marktwert (%) & günstigstem Echtpreis:** Neue Sortierleiste direkt über den Trade-Ergebnissen (für alle 5 Skins gestaltet) sowie unter **⚙ → Trade-Seite** – sortiert Angebote Vue-sicher per CSS `order` nach größtem Rabatt unter dem poe.ninja-Marktwert (`★ Bester Marktwert (%)`) oder nach günstigstem umgerechnetem Preis über alle Währungen (`◆ Günstigster Preis`)
+
 ## [0.6.26] – 2026-12-20
 
 ### Behoben
