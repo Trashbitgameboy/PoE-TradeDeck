@@ -520,8 +520,14 @@ button:hover,
   color: #e5e58a;
 }
 
+.pob-actions {
+  display: flex;
+  gap: 6px;
+}
+
 #pob-save {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 
 #pob-save:disabled {

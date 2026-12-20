@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.32] – 2026-12-20
+
+### Hinzugefügt
+- **PoB-Import abbrechen:** Neuer **Abbrechen**-Button neben „Suchen speichern“ – verwirft den geladenen Build ohne zu speichern, leert die Eingabe und schließt die PoB-Box
+
 ### Geändert
 - **Live-Tracker: Angepinntes günstigstes Angebot bleibt erhalten:** Das mit `📌 Günstigstes Angebot` fixierte Angebot wird nicht mehr durch die automatische Löschzeit oder das 50-Treffer-Limit entfernt – es verschwindet nur, wenn ein günstigeres Angebot es ersetzt (oder der Tracker manuell geleert wird)
 

@@ -477,6 +477,16 @@ $("#pob-items").addEventListener("change", () => {
   $("#pob-save").disabled = n === 0;
 });
 
+// "Abbrechen": discard the loaded build without saving anything and close the import box.
+$("#pob-cancel").addEventListener("click", () => {
+  pobBuild = null;
+  $("#pob-preview").hidden = true;
+  $("#pob-items").replaceChildren();
+  $("#pob-input").value = "";
+  pobStatus("");
+  $("#pob").open = false;
+});
+
 $("#pob-load").addEventListener("click", async () => {
   const raw = $("#pob-input").value.trim();
   if (/^drachenlord$/i.test(raw)) {
