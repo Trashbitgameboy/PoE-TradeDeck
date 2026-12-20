@@ -22,7 +22,7 @@
 
 | | Funktion | Beschreibung |
 |---|---|---|
-| ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder im Popup speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. Die Suchen lassen sich in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
+| ★ | **Gespeicherte Suchen** | Suchen per Button auf der Trade-Seite oder in der Seitenleiste speichern. Als Name wird automatisch der Text aus der Suchleiste vorgeschlagen. Die Suchen lassen sich in Ordnern sortieren und nach PoE 1 / PoE 2 filtern. Mit einem Klick normal oder als **Live-Search** öffnen. |
 | 🧩 | **PoB-Import** | Einen Path-of-Building-Link (pobb.in, pastebin, poe.ninja) oder Code einfügen. Für jedes ausgerüstete Item wird eine Suche gespeichert, die nach Preis aufsteigend sortiert ist. Uniques werden nach Name gesucht. Rares nach Basistyp und ihren Mods mit etwa 80 % der Werte, wobei mindestens die Hälfte der Mods passen muss. |
 | 🔎 | **Volltextsuche (Fuzzy)** | Setzt in den Suchfeldern der Trade-Seite automatisch ein `~` voran. So findet z. B. „cold fire res“ den Mod „+#% to Fire and Cold Resistances“. Beginnt die Eingabe mit einem Leerzeichen, wird für diese Suche exakt gesucht. Lässt sich in den Einstellungen abschalten. |
 | 💬 | **Whisper-Verlauf** | Jede kopierte Whisper-Nachricht wird mit Item, Preis und Seller gespeichert. Später durchsuchbar und mit einem Klick erneut kopierbar. |
@@ -30,6 +30,7 @@
 | 💰 | **poe.ninja-Preise** | Jedes Angebot zeigt seinen Wert in der Basiswährung: Chaos in PoE 1, Exalted in PoE 2, z. B. „≈ 38 ex“. So lassen sich Angebote in Chaos, Exalted und Divine direkt vergleichen, und das **günstigste Angebot** wird markiert. Bei Uniques steht der poe.ninja-Preis in derselben Währung daneben, gekennzeichnet mit einem kleinen Ninja-Symbol. Ein Klick darauf zeigt, woher der Preis stammt, wie aktuell er ist und wie die Abweichung zustande kommt, mit Abweichung in Prozent: grün bei mindestens 10 % günstiger, rot bei mindestens 25 % teurer. |
 | ⛔ | **Seller-Blacklist** | Neben jedem Angebot gibt es einen ✕-Button. Geblockte Accounts werden ausgeblendet oder abgedunkelt. |
 | 🔔 | **Live-Search-Alarme** | Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Ton aus und werden hervorgehoben. Ein Klick auf die Benachrichtigung springt zum Tab. |
+| 📌 | **Seitenleiste** | TradeDeck läuft in der Seitenleiste des Browsers. Ein Klick auf das Icon öffnet sie. Sie bleibt beim Browsen offen und folgt dem aktiven Tab. Das braucht die Side-Panel-API (Chrome ab 114). Browser ohne diese API zeigen dieselbe Oberfläche ersatzweise als Popup. |
 | 💾 | **Backup** | Alle Daten lassen sich als JSON exportieren und wieder importieren. |
 
 Unterstützt `pathofexile.com/trade` (PoE 1) und `pathofexile2.com/trade` (PoE 2), inklusive Subdomains wie `de.pathofexile.com`. Die alte PoE-2-Adresse `pathofexile.com/trade2` wird weiterhin erkannt.
@@ -77,7 +78,7 @@ src/
 ├── lib/
 │   ├── storage.js                 # gemeinsame Datenschicht (chrome.storage.local)
 │   └── trade-site.js              # alle Selektoren und URL-Parsing der Trade-Seite
-├── popup/                         # Popup-Oberfläche
+├── popup/                         # Oberfläche der Seitenleiste
 └── icons/
 scripts/                           # Build und Checks (ohne Abhängigkeiten)
 .github/workflows/                 # CI und automatische Releases

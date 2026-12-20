@@ -5,6 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- TradeDeck läuft jetzt in der Seitenleiste des Browsers statt im Popup. Ein Klick aufs Icon öffnet sie. Sie bleibt offen, folgt dem aktiven Tab, und Kopf und Tabs bleiben beim Scrollen sichtbar. Ohne Side-Panel-API öffnet sich ersatzweise das Popup
 - Volltextsuche (Fuzzy): In den Suchfeldern der Trade-Seite wird automatisch ein „~“ vorangestellt. Ein Leerzeichen am Anfang schaltet das für eine Eingabe ab. Ein- und ausschaltbar in den Einstellungen
 
 ## [0.2.0] – 2026-12-20

@@ -15,7 +15,7 @@
       { id: "w1", text: "@ExileGuy Hi, I would like to buy your Headhunter Leather Belt listed for 210 divine in Settlers", seller: "ExileGuy", item: "Headhunter Leather Belt", price: "210 × divine", game: "poe1", createdAt: now - 72e5 }
     ],
     blacklist: [{ account: "PriceFixer99", note: "Preis-Fixer", createdAt: now - 2e8 }],
-    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, skin: "classic" }
+    settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, blacklistMode: "hide", maxWhispers: 200, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
 
   // Sample poe.ninja snapshots (made-up numbers, same shape as background/ninja.js builds).
@@ -117,6 +117,12 @@
       getURL: (p) => p,
       onMessage: { addListener: (fn) => messageListeners.push(fn) }
     },
+    sidePanel: {
+      open: async () => {},
+      setPanelBehavior: async () => {}
+    },
+    windows: { getCurrent: async () => ({ id: 1 }) },
+    action: { setPopup: async () => {} },
     tabs: {
       query: async () => [{ id: 1, url: demo._url, title: "Trade - Path of Exile" }],
       sendMessage: (_tabId, msg) =>

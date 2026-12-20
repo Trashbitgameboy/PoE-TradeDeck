@@ -38,6 +38,22 @@ chrome.notifications.onClicked.addListener(async (id) => {
   chrome.notifications.clear(id);
 });
 
+// ---------- side panel ----------
+// TradeDeck lives in the browser's side panel: a click on the icon opens it.
+// Browsers without the side panel API fall back to the same page as a popup.
+async function setupSidePanel() {
+  if (chrome.sidePanel?.setPanelBehavior) {
+    await chrome.action.setPopup({ popup: "" });
+    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  } else {
+    await chrome.action.setPopup({ popup: "popup/popup.html?view=popup" });
+  }
+}
+
+chrome.runtime.onStartup.addListener(setupSidePanel);
+chrome.runtime.onInstalled.addListener(setupSidePanel);
+setupSidePanel();
+
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") {
     await chrome.storage.local.set({ settings: TDStore.DEFAULTS.settings });

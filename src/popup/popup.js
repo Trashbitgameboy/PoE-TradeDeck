@@ -301,6 +301,10 @@ const { SKINS, resolve: resolveSkin } = globalThis.TDSkins;
 function applySkin(id) {
   const skin = resolveSkin(id);
   document.body.dataset.skin = skin;
+  // Side panel: the tab bar sticks right below the (skin-dependent) header.
+  requestAnimationFrame(() =>
+    document.body.style.setProperty("--panel-top", `${document.querySelector(".top").offsetHeight}px`)
+  );
   const meta = SKINS.find((s) => s.id === skin);
   $("#skin-hint").textContent = meta ? meta.hint : "";
 }
@@ -382,27 +386,30 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.blacklist) renderBlacklist();
 });
 
-// ---------- boot ----------
-(async () => {
+// ---------- active tab (side panel follows the tab; popup fallback reads it once) ----------
+const IS_PANEL = new URLSearchParams(location.search).get("view") !== "popup";
+document.body.classList.toggle("is-panel", IS_PANEL);
+
+async function refreshActivePage() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   activePage = tab?.url ? parseUrl(tab.url) : null;
 
+  const badge = $("#page-badge");
+  badge.hidden = !activePage;
   if (activePage) {
-    const badge = $("#page-badge");
-    badge.hidden = false;
     badge.className = `badge ${activePage.game}`;
     badge.replaceChildren(
       "Aktuell: ",
       el("b", { textContent: `${GAME_LABEL[activePage.game]} · ${activePage.league}` })
     );
-  }
-  if (activePage) {
-    $("#pob-league").value = activePage.league;
+    if (!$("#pob-league").value) $("#pob-league").value = activePage.league;
     $("#pob-game").value = activePage.game;
   }
-  if (activePage?.queryId) {
-    $("#save-form").hidden = false;
-    $("#save-hint").hidden = true;
+
+  const canSave = Boolean(activePage?.queryId);
+  $("#save-form").hidden = !canSave;
+  $("#save-hint").hidden = canSave;
+  if (canSave && document.activeElement !== $("#save-name")) {
     $("#save-name").value = (tab.title || "").replace(/\s*[-|–].*$/, "");
     // Prefer the item name from the page's search bar, if the content script answers.
     try {
@@ -412,6 +419,18 @@ chrome.storage.onChanged.addListener((changes, area) => {
       /* page not ready or content script missing – keep the title */
     }
   }
+}
 
+if (IS_PANEL) {
+  // The side panel stays open while you browse: follow tab switches and navigations.
+  chrome.tabs.onActivated?.addListener(refreshActivePage);
+  chrome.tabs.onUpdated?.addListener((_id, info, tab) => {
+    if (tab.active && (info.url || info.status === "complete")) refreshActivePage();
+  });
+}
+
+// ---------- boot ----------
+(async () => {
+  await refreshActivePage();
   await Promise.all([renderSearches(), renderWhispers(), renderBlacklist(), renderSettings()]);
 })();

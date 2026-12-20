@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PoE TradeDeck Demo</title>
-<meta name="claude:search" content="Interaktive Demo der Browser-Erweiterung PoE TradeDeck auf einer nachgebauten Path-of-Exile-Trade-Seite. Man kann Seller blocken, Whisper kopieren, Live-Treffer simulieren und Suchen speichern, daneben läuft das echte Popup. Dunkles Gold-auf-Schwarz im Stil des Spiels.">
+<meta name="claude:search" content="Interaktive Demo der Browser-Erweiterung PoE TradeDeck auf einer nachgebauten Path-of-Exile-Trade-Seite. Man kann Seller blocken, Whisper kopieren, Live-Treffer simulieren und Suchen speichern, daneben läuft die echte Seitenleiste der Erweiterung. Dunkles Gold-auf-Schwarz im Stil des Spiels.">
 <style>
 @font-face{font-family:"TD SC";src:url(fonts/alegreya-sc-latin-500-normal.woff2) format("woff2");font-weight:500}
 @font-face{font-family:"TD SC";src:url(fonts/alegreya-sc-latin-700-normal.woff2) format("woff2");font-weight:700}
@@ -19,7 +19,7 @@ button{font:inherit;cursor:pointer}
 <script src="content/main-world.js"></script>
 <link rel="stylesheet" href="content/content.css">
 </head>
-<body>
+<body class="panel-mode">
 
 <style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -38,10 +38,10 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
   <span class="ver" id="ver"></span>
   <div class="views" role="group" aria-label="Ansicht">
     <button id="v-trade" aria-pressed="true">Trade-Seite</button>
-    <button id="v-popup" aria-pressed="false">Popup</button>
+    <button id="v-popup" aria-pressed="false">Seitenleiste</button>
   </div>
 </header>
-<p class="guide" style="margin:0">Neu: <b>Volltextsuche</b> im Feld „+ Add Stat Filter“ (z. B. „cold fire res“) · im Popup unter <b>PoB importieren</b> einen Beispiel-Build laden · Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote und Ninja-Preise sind Beispieldaten.</p>
+<p class="guide" style="margin:0">Neu: TradeDeck läuft als <b>Seitenleiste</b> rechts · <b>Volltextsuche</b> im Feld „+ Add Stat Filter“ (z. B. „cold fire res“) · in der Seitenleiste unter <b>PoB importieren</b> einen Beispiel-Build laden · Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe in der Seitenleiste unter ⚙. Die Seitenleiste reagiert sofort. Alle Angebote und Ninja-Preise sind Beispieldaten.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
@@ -106,7 +106,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .popup .frame{border:1px solid var(--line-hi);box-shadow:0 0 0 1px #000,0 10px 40px #000}
 .popup iframe{display:block;width:380px;height:580px;border:0;background:#0a0908}
 .popup p{margin:8px 2px 0;color:var(--muted);font-size:14px}
+/* side panel mode: full-height column glued to the right edge */
+body.panel-mode main{grid-template-columns:minmax(0,1fr) 380px;max-width:none;padding-right:0}
+body.panel-mode .popup{top:0;height:100vh;margin-top:-18px}
+body.panel-mode .popup .frame{height:100%;border-width:0 0 0 1px;box-shadow:-8px 0 30px #000}
+body.panel-mode .popup iframe{height:100%}
+body.panel-mode .popup p{display:none}
 @media (max-width:860px){
+  body.panel-mode main{grid-template-columns:minmax(0,1fr);padding:10px}
+  body.panel-mode .popup{height:80vh;margin-top:0}
   main{grid-template-columns:minmax(0,1fr);padding:10px}
   .views{display:flex}
   body[data-view=trade] .popup,body[data-view=popup] .trade{display:none}
@@ -141,9 +149,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     </div>
     <div class="resultset" id="results"></div>
   </section>
-  <aside class="popup" aria-label="Erweiterungs-Popup">
-    <div class="frame"><iframe id="popup" title="TradeDeck Popup" src="popup/popup.html"></iframe></div>
-    <p>Das echte Popup der Erweiterung, wie es nach einem Klick auf das Icon aufgeht.</p>
+  <aside class="popup" aria-label="Erweiterungs-Seitenleiste">
+    <div class="frame"><iframe id="popup" title="TradeDeck Seitenleiste" src="popup/popup.html"></iframe></div>
+    <p id="popup-note">Die echte Seitenleiste der Erweiterung.</p>
   </aside>
 </main>
 

@@ -66,6 +66,35 @@ body {
   font: 15px/1.35 var(--body);
 }
 
+/* ---------- side panel: full height, sticky header ---------- */
+body.is-panel {
+  width: auto;
+  min-height: 100vh;
+}
+
+body.is-panel .top,
+body.is-panel .tabs {
+  position: sticky;
+  z-index: 2;
+  background: var(--bg);
+}
+
+body.is-panel .top {
+  top: 0;
+}
+
+body.is-panel .tabs {
+  top: var(--panel-top, 58px);
+}
+
+body.is-panel .list {
+  max-height: none;
+}
+
+body.is-panel .pob-items {
+  max-height: 40vh;
+}
+
 /* ---------- header: a unique item's name plate ---------- */
 .top {
   padding: 10px 12px 8px;

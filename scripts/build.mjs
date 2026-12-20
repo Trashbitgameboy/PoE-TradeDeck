@@ -29,6 +29,7 @@ const referenced = [
   ...Object.values(manifest.icons || {}),
   ...Object.values(manifest.action?.default_icon || {}),
   manifest.action?.default_popup,
+  manifest.side_panel?.default_path?.split("?")[0],
   manifest.background?.service_worker,
   ...(manifest.content_scripts || []).flatMap((c) => [...(c.js || []), ...(c.css || [])])
 ].filter(Boolean);
