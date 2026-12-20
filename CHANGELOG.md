@@ -9,6 +9,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 - Leere Ordner bleiben stehen und lassen sich löschen
 - „★ Aktuelle Suche speichern“ in der Seitenleiste fragt nach dem Ordner: vorhandene Ordner mit Bild oder „+ Neuer Ordner“, in den die Suche dann direkt gespeichert wird
 - PoB-Import: Der Ordner bekommt das Bild der Ascendancy des Builds, ohne Ascendancy das der Basisklasse
+- Neuer Skin „Decker“: Cyberdeck-Terminal mit Neon in Cyan und Magenta, Matrix-Raster, Scanlines, abgeschrägten Ecken und blinkendem Cursor
 
 ### Geändert
 - Der Reiter „Blacklist“ entfällt. Die geblockten Spieler stehen aufklappbar in den Einstellungen

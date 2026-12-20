@@ -1669,3 +1669,309 @@ body.dialog {
 .modal-actions button {
   flex: 1;
 }
+
+/* ---------- skin: decker (cyberdeck terminal: neon on black, matrix grid) ---------- */
+body[data-skin="decker"] {
+  --bg: #05070b;
+  --panel: #0a1119;
+  --panel-2: #0f1c28;
+  --line: #12394a;
+  --line-hi: #00e5ff;
+  --text: #8fdcea;
+  --bright: #e8fbff;
+  --muted: #4b7a88;
+  --unique: #ff2bd6;
+  --rare: #f8ff4a;
+  --red: #ff3b5c;
+  --neon: #00e5ff;
+  --magenta: #ff2bd6;
+  --acid: #b6ff3b;
+  --sc: "TD Terminal", ui-monospace, "SF Mono", Menlo, monospace;
+  --body: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(120% 60% at 50% 0%, #0b2233, transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font: 13px/1.4 var(--body);
+}
+
+/* header: deck boot line */
+[data-skin="decker"] .top {
+  padding: 10px 12px 6px;
+  text-align: left;
+}
+[data-skin="decker"] .item-head {
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 3px solid var(--magenta);
+  background: linear-gradient(90deg, rgba(255, 43, 214, 0.18), transparent 80%);
+  color: var(--bright);
+  font: 400 26px/1 var(--sc);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px var(--magenta), 2px 0 0 rgba(0, 229, 255, 0.6);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% - 10px) 100%, 0 100%);
+}
+[data-skin="decker"] .item-head::before {
+  content: "//";
+  position: static;
+  width: auto;
+  height: auto;
+  margin-right: 8px;
+  border: 0;
+  background: none;
+  color: var(--neon);
+  transform: none;
+}
+[data-skin="decker"] .item-head::after {
+  content: "_";
+  position: static;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--acid);
+  transform: none;
+  animation: decker-blink 1s steps(1) infinite;
+}
+@keyframes decker-blink {
+  50% {
+    opacity: 0;
+  }
+}
+[data-skin="decker"] .badge {
+  margin-top: 6px;
+  color: var(--muted);
+  font: 400 16px/1 var(--sc);
+  letter-spacing: 0.06em;
+}
+[data-skin="decker"] .badge::before {
+  content: "LINK ● ";
+  color: var(--acid);
+}
+[data-skin="decker"] .badge b,
+[data-skin="decker"] .badge.poe2 b {
+  color: var(--neon);
+}
+
+/* tabs: bracketed terminal commands */
+[data-skin="decker"] .tabs {
+  margin: 0 12px;
+  border-bottom: 1px solid var(--line-hi);
+  box-shadow: 0 1px 8px rgba(0, 229, 255, 0.35);
+}
+[data-skin="decker"] .tabs button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 19px/1 var(--sc);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-skin="decker"] .tabs button::before {
+  content: "[ ";
+}
+[data-skin="decker"] .tabs button::after {
+  content: " ]";
+}
+[data-skin="decker"] .tabs button:hover {
+  color: var(--text);
+}
+[data-skin="decker"] .tabs button[aria-selected="true"] {
+  margin-bottom: 0;
+  background: linear-gradient(transparent, rgba(0, 229, 255, 0.14));
+  color: var(--neon);
+  text-shadow: 0 0 6px var(--neon);
+}
+
+/* controls */
+[data-skin="decker"] input,
+[data-skin="decker"] select,
+[data-skin="decker"] textarea {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #02060a;
+  color: var(--acid);
+  font-family: var(--body);
+  caret-color: var(--acid);
+}
+[data-skin="decker"] input::placeholder,
+[data-skin="decker"] textarea::placeholder {
+  color: #2f5866;
+}
+[data-skin="decker"] input:focus,
+[data-skin="decker"] select:focus,
+[data-skin="decker"] textarea:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px var(--neon), 0 0 10px rgba(0, 229, 255, 0.35);
+}
+[data-skin="decker"] button,
+[data-skin="decker"] .file {
+  border: 1px solid var(--line-hi);
+  border-radius: 0;
+  background: rgba(0, 229, 255, 0.06);
+  color: var(--neon);
+  font: 400 17px/1 var(--sc);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+[data-skin="decker"] button:hover,
+[data-skin="decker"] .file:hover {
+  background: rgba(0, 229, 255, 0.18);
+  color: var(--bright);
+  box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.4);
+}
+[data-skin="decker"] .primary {
+  border-color: var(--magenta);
+  background: linear-gradient(90deg, rgba(255, 43, 214, 0.35), rgba(255, 43, 214, 0.12));
+  color: #fff;
+  text-shadow: 0 0 6px var(--magenta);
+}
+[data-skin="decker"] .primary:hover {
+  background: linear-gradient(90deg, rgba(255, 43, 214, 0.55), rgba(255, 43, 214, 0.25));
+  box-shadow: inset 0 0 14px rgba(255, 43, 214, 0.5);
+}
+[data-skin="decker"] .ghost {
+  border-color: var(--line);
+  background: none;
+  color: var(--text);
+}
+[data-skin="decker"] .tabs button,
+[data-skin="decker"] .folder .asc-btn,
+[data-skin="decker"] .asc-opt {
+  clip-path: none;
+}
+
+/* lists: data nodes */
+[data-skin="decker"] .folder {
+  color: var(--magenta);
+  font: 400 18px/1 var(--sc);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-skin="decker"] .folder::before,
+[data-skin="decker"] .folder::after {
+  background: linear-gradient(90deg, transparent, var(--magenta), transparent);
+  box-shadow: 0 0 6px var(--magenta);
+}
+[data-skin="decker"] .item,
+[data-skin="decker"] #block-list .item {
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--neon);
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.07), rgba(10, 17, 25, 0.9) 40%);
+}
+[data-skin="decker"] .item:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+}
+[data-skin="decker"] .item .title {
+  color: var(--bright);
+}
+[data-skin="decker"] .item .sub {
+  color: var(--muted);
+}
+[data-skin="decker"] .item button {
+  font-size: 15px;
+}
+[data-skin="decker"] .item .del {
+  border-color: rgba(255, 59, 92, 0.5);
+  color: var(--red);
+}
+[data-skin="decker"] .tag,
+[data-skin="decker"] .tag.poe2 {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: var(--acid);
+  font: 400 14px/1 var(--sc);
+}
+[data-skin="decker"] .tag.poe2 {
+  color: var(--neon);
+}
+[data-skin="decker"] hr {
+  border: 0;
+  border-top: 1px dashed var(--line);
+}
+[data-skin="decker"] .check input,
+[data-skin="decker"] .range input {
+  accent-color: var(--magenta);
+}
+[data-skin="decker"] .hint,
+[data-skin="decker"] .empty {
+  color: var(--muted);
+  font-style: normal;
+}
+[data-skin="decker"] .empty::before,
+[data-skin="decker"] .hint:not(.small)::before {
+  content: "> ";
+  color: var(--acid);
+}
+
+/* boxes: PoB import, blocked players, update, dialogs */
+[data-skin="decker"] #pob,
+[data-skin="decker"] #blocked,
+[data-skin="decker"] .update,
+[data-skin="decker"] .modal-card,
+[data-skin="decker"] .asc-grid.big,
+[data-skin="decker"] .save-folder {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(10, 17, 25, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.08);
+}
+[data-skin="decker"] .modal-card {
+  border-color: var(--neon);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.3);
+}
+[data-skin="decker"] #blocked summary,
+[data-skin="decker"] .update summary {
+  color: var(--neon);
+  font: 400 18px/1 var(--sc);
+  text-transform: uppercase;
+}
+[data-skin="decker"] .modal-title,
+[data-skin="decker"] .update-head b,
+[data-skin="decker"] .asc-sub-head {
+  color: var(--magenta);
+  font: 400 22px/1 var(--sc);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px var(--magenta);
+}
+[data-skin="decker"] .save-folder:hover,
+[data-skin="decker"] .asc-opt:hover,
+[data-skin="decker"] .asc-opt.on {
+  border-color: var(--neon);
+  background: rgba(0, 229, 255, 0.1);
+}
+[data-skin="decker"] .asc-icon {
+  box-shadow: 0 0 0 1px var(--neon), 0 0 8px rgba(0, 229, 255, 0.4);
+}
+[data-skin="decker"] .asc-icon img {
+  filter: saturate(0.8) contrast(1.1);
+}
+[data-skin="decker"] .asc-opt.on .asc-icon,
+[data-skin="decker"] .asc-opt.base.open {
+  border-color: var(--magenta);
+  box-shadow: 0 0 0 2px var(--magenta), 0 0 12px var(--magenta);
+}
+[data-skin="decker"] .asc-opt small,
+[data-skin="decker"] .save-folder-name {
+  color: var(--text);
+  font-family: var(--body);
+  text-transform: none;
+}
+[data-skin="decker"] .asc-opt.base small {
+  color: var(--neon);
+}
+[data-skin="decker"] .tool-row button[aria-expanded="true"] {
+  border-color: var(--magenta);
+  color: var(--bright);
+}
