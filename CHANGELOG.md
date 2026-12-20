@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.28] – 2026-12-20
+
+### Behoben
+- **1-Klick-Mod-Filter (`+` / `−`):** `addStatFilter()` zielt jetzt exakt auf das `+ Add Stat Filter`-Feld in **Stat Filters** (statt `Item Category`), öffnet eingeklappte Filter („Show Filters“) automatisch, wählt Vue-Multiselect-Optionen zuverlässig per `mousedown` + Polling aus, `removeStatFilter()` findet den `×`-Button auch auf PoE 2, und die Buttons erscheinen beim Hover über das Angebot deutlich sichtbar (20×18 px) mit `✓`-Feedback
+
 ## [0.6.27] – 2026-12-20
 
 ### Hinzugefügt

@@ -121,7 +121,10 @@
       addBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        addStatFilter(acts.dataset.mod || rawText);
+        if (addStatFilter(acts.dataset.mod || rawText)) {
+          addBtn.textContent = "✓";
+          setTimeout(() => (addBtn.textContent = "+"), 700);
+        }
       });
       const rmBtn = document.createElement("button");
       rmBtn.type = "button";
@@ -131,7 +134,10 @@
       rmBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        removeStatFilter(acts.dataset.mod || rawText);
+        if (removeStatFilter(acts.dataset.mod || rawText)) {
+          rmBtn.textContent = "✓";
+          setTimeout(() => (rmBtn.textContent = "−"), 700);
+        }
       });
       acts.append(addBtn, rmBtn);
       line.append(acts);

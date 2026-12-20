@@ -25,11 +25,11 @@
     statFilterTitle:
       ".filter-group-body .filter .filter-title, .filter-group .filter .filter-title, .stat-filter .filter-title",
     statFilterAddInput:
-      ".filter-group input.multiselect__input, .filter-group input[placeholder*='Add Stat' i], .filter-group input[type='text']",
+      "input[placeholder*='Add Stat' i], .search-advanced-pane.brown input.multiselect__input, .search-advanced-pane.brown input[type='text'], #stat-input",
     statFilterOption:
-      ".filter-group .multiselect__option:not(.multiselect__option--disabled), #stat-drop button[data-p]",
+      ".search-advanced-pane.brown .multiselect__option:not(.multiselect__option--disabled), .filter-group .multiselect__option:not(.multiselect__option--disabled), #stat-drop button[data-p]",
     statFilterRemove:
-      ".remove-btn, button.rm, button[title*='Remove' i], button[aria-label*='entfernen' i], .filter-remove"
+      ".remove-btn, button.rm, button.btn-remove, button[title*='Remove' i], button[aria-label*='Remove' i], button[aria-label*='entfernen' i], .filter-remove",
   };
 
   // PoE 1: https://www.pathofexile.com/trade/search/Settlers/AbC123/live
@@ -218,8 +218,17 @@
       const norm = normalizeStat(getFilterTitleText(titleEl));
       if (matchesStat(want, norm) || matchesStat(norm, want)) {
         const filterRow = titleEl.closest(".filter, .stat-filter") || titleEl.parentElement;
-        const rm = filterRow?.querySelector(SELECTORS.statFilterRemove);
+        let rm = filterRow?.querySelector(SELECTORS.statFilterRemove);
+        if (!rm && filterRow) {
+          const btns = [...filterRow.querySelectorAll("button")].filter(
+            (b) => !b.classList.contains("toggle-btn") && !b.querySelector("input[type='checkbox']")
+          );
+          rm =
+            btns.find((b) => /^[×✕x]$/i.test(text(b)) || /remove|delete|del/i.test(`${b.className} ${b.title}`)) ||
+            btns[btns.length - 1];
+        }
         if (rm) {
+          rm.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
           rm.click();
           return true;
         }
@@ -228,34 +237,74 @@
     return false;
   }
 
-  /** Add a stat filter matching the given mod text via the trade site's stat dropdown. */
+  function findStatAddInput(root = document) {
+    const all = [...root.querySelectorAll(SELECTORS.statFilterAddInput)].filter(
+      (el) => !el.closest(".row[data-id], .search-advanced-pane.blue")
+    );
+    const visible = all.filter((el) => el.offsetParent !== null);
+    const list = visible.length ? visible : all;
+    // Prefer the last visible "+ Add Stat Filter" (the active AND group if one was added).
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  /** Add a stat filter matching the given mod text via the trade site's "+ Add Stat Filter" dropdown. */
   function addStatFilter(modText, root = document) {
-    const input = root.querySelector(SELECTORS.statFilterAddInput);
-    if (!input) return false;
     const words = normalizeStat(modText)
-      .replace(/[#%+()–-]/g, " ")
+      .replace(/[#%+()–—-]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     if (!words) return false;
-    input.focus();
-    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-    proto?.set?.call(input, `~${words}`);
-    input.dataset.tdPrev = input.value;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
     const want = normalizeStat(modText);
-    setTimeout(() => {
-      const opts = [...root.querySelectorAll(SELECTORS.statFilterOption)].filter(
-        (el) => el.offsetParent !== null && !el.closest(".row[data-id]")
-      );
-      if (!opts.length) return;
-      const exact = opts.find((el) => normalizeStat(text(el)) === want);
-      const partial = opts.find((el) => {
-        const n = normalizeStat(text(el));
-        return n && (n.includes(want) || want.includes(n));
-      });
-      (exact || partial || opts[0]).click();
-    }, 120);
-    return true;
+
+    const run = (input) => {
+      if (!input) return false;
+      const box = input.closest(".multiselect, .stat-add, .filter-group");
+      const trigger = box?.querySelector(".multiselect__tags, .multiselect__select") || box;
+      trigger?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      input.focus();
+      const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      proto?.set?.call(input, `~${words}`);
+      input.dataset.tdPrev = input.value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+
+      let tries = 0;
+      const pick = () => {
+        const scoped = box
+          ? [...box.querySelectorAll(".multiselect__option:not(.multiselect__option--disabled), #stat-drop button[data-p]")]
+          : [];
+        const pool = scoped.length ? scoped : [...root.querySelectorAll(SELECTORS.statFilterOption)];
+        const opts = pool.filter((el) => el.offsetParent !== null && !el.closest(".row[data-id], .search-advanced-pane.blue"));
+        if (!opts.length) {
+          if (++tries < 12) setTimeout(pick, 60);
+          return;
+        }
+        const exact = opts.find((el) => normalizeStat(getFilterTitleText(el)) === want);
+        const partial = opts.find((el) => {
+          const n = normalizeStat(getFilterTitleText(el));
+          return n && (matchesStat(want, n) || matchesStat(n, want));
+        });
+        const chosen = exact || partial || opts[0];
+        // Vue's vue-multiselect selects on mousedown; standard buttons / demo select on click.
+        chosen.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        chosen.click();
+      };
+      setTimeout(pick, 80);
+      return true;
+    };
+
+    const existing = findStatAddInput(root);
+    if (existing && existing.offsetParent !== null) return run(existing);
+
+    // Filters panel may be collapsed ("Show Filters"): expand it briefly first.
+    const showBtn = [...root.querySelectorAll("button, a")].find((b) =>
+      /^(show filters|filter anzeigen)$/i.test(text(b))
+    );
+    if (showBtn) {
+      showBtn.click();
+      setTimeout(() => run(findStatAddInput(root)), 120);
+      return true;
+    }
+    return run(existing);
   }
 
   /** Buyout price limit set in the trade form ("≤ 50 c", "1–5 div", …), or "" if none. */
