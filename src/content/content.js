@@ -405,6 +405,32 @@
     });
   }
 
+  // ---------- fuzzy search: auto "~" in the site's search inputs ----------
+  // The trade site treats a leading "~" as a fuzzy, word-by-word search
+  // ("cold fire res" finds "+#% to Fire and Cold Resistances").
+  // Start with a space to search exactly as typed.
+  let fuzzyBusy = false;
+  document.addEventListener(
+    "input",
+    (e) => {
+      const input = e.target;
+      if (fuzzyBusy || !state.settings.fuzzySearch || !(input instanceof HTMLInputElement)) return;
+      if (!input.matches(SELECTORS.fuzzyInput) || input.closest("#td-save-dialog, #td-ninja-pop")) return;
+      const v = input.value;
+      const prev = input.dataset.tdPrev ?? "";
+      input.dataset.tdPrev = v;
+      // Only when the field goes from empty to text (first key or a paste).
+      if (!v || prev || v.startsWith("~") || v.startsWith(" ")) return;
+      fuzzyBusy = true;
+      input.value = `~${v}`;
+      input.dataset.tdPrev = input.value;
+      input.setSelectionRange(input.value.length, input.value.length);
+      input.dispatchEvent(new Event("input", { bubbles: true })); // let the site's framework see it
+      fuzzyBusy = false;
+    },
+    true
+  );
+
   // ---------- whisper capture ----------
   document.addEventListener(
     "click",

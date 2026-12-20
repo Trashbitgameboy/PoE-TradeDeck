@@ -323,6 +323,7 @@ async function renderSettings() {
   applySkin(s.skin);
   $("#set-highlight").checked = s.highlightMods;
   $("#set-ninja").checked = s.ninjaPrices;
+  $("#set-fuzzy").checked = s.fuzzySearch;
   $("#set-terms").value = (s.highlightTerms || []).join("\n");
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
@@ -334,6 +335,7 @@ async function renderSettings() {
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
 $("#set-highlight").addEventListener("change", (e) => saveSetting("highlightMods", e.target.checked));
 $("#set-ninja").addEventListener("change", (e) => saveSetting("ninjaPrices", e.target.checked));
+$("#set-fuzzy").addEventListener("change", (e) => saveSetting("fuzzySearch", e.target.checked));
 $("#set-terms").addEventListener("change", (e) =>
   saveSetting(
     "highlightTerms",

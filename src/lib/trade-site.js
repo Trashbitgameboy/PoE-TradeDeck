@@ -19,6 +19,8 @@
     // Item name chosen in the search bar ("Search Items...").
     searchSelected: ".search-bar .multiselect__single, .search-select .multiselect__single",
     searchInput: ".search-bar input, input.multiselect__input, input[placeholder*='Search Items' i]",
+    // Dropdown search inputs (item search, stat filters, …) that understand a leading "~".
+    fuzzyInput: "input.multiselect__input, .search-bar input, .filter-group input[type='text'], .filter-group input:not([type])",
     // Titles of the stat filters in the search form ("+# to maximum Life").
     statFilterTitle: ".filter-group .filter .filter-title, .stat-filter .filter-title"
   };
@@ -105,7 +107,8 @@
     const picked = text(root.querySelector(SELECTORS.searchSelected));
     if (picked) return picked;
     for (const input of root.querySelectorAll(SELECTORS.searchInput)) {
-      const v = (input.value || "").replace(/\s+/g, " ").trim();
+      // Strip the fuzzy-search "~" so it does not end up in saved names.
+      const v = (input.value || "").replace(/^~/, "").replace(/\s+/g, " ").trim();
       if (v) return v;
     }
     return "";

@@ -41,7 +41,7 @@ header .ver{color:var(--muted);font:500 14px var(--sc)}
     <button id="v-popup" aria-pressed="false">Popup</button>
   </div>
 </header>
-<p class="guide" style="margin:0">Neu: Im Popup unter <b>PoB importieren</b> einen Beispiel-Build laden · Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote und Ninja-Preise sind Beispieldaten.</p>
+<p class="guide" style="margin:0">Neu: <b>Volltextsuche</b> im Feld „+ Add Stat Filter“ (z. B. „cold fire res“) · im Popup unter <b>PoB importieren</b> einen Beispiel-Build laden · Namen in die <b>Suchleiste</b> tippen, dann <b>★ Suche speichern</b> · <b>Stat-Filter</b> hinzufügen oder entfernen, die Mods leuchten mit · <b>✕</b> neben einem Seller · <b>Direct Whisper</b> · <b>+ Live-Treffer</b> · eigene Begriffe im Popup unter ⚙. Das Popup reagiert sofort. Alle Angebote und Ninja-Preise sind Beispieldaten.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
@@ -74,9 +74,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
 .filter .rm{min-width:40px;min-height:36px;border:0;border-left:1px solid #2c2c2c;background:none;color:#8a5a4e}
 .filter .rm:hover{color:#ff8e7c}
 .none{margin:0;color:var(--muted);font-style:italic}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.presets button{min-height:34px;padding:0 10px;border:1px dashed var(--line-hi);background:none;color:var(--ink);font-size:14px}
-.presets button:hover{color:var(--bright);border-style:solid}
+.stat-add{position:relative;margin-top:8px}
+.stat-add input{width:100%;min-height:40px;padding:0 10px;border:1px dashed var(--line-hi);background:#050505;color:#c8c8c8;font:16px "TD Sans",system-ui,sans-serif}
+.stat-add input:focus{outline:none;border-style:solid}
+.stat-drop{position:absolute;left:0;right:0;top:100%;z-index:5;max-height:220px;overflow:auto;border:1px solid #3c3c3c;background:#0b0b0b}
+.stat-drop button{display:block;width:100%;min-height:36px;padding:0 10px;border:0;border-bottom:1px solid #1d1d1d;background:none;color:#c8c8c8;text-align:left;font:15px "TD Sans",system-ui,sans-serif}
+.stat-drop button:hover{background:#1e1a15;color:var(--bright)}
+.stat-drop .nores{padding:8px 10px;color:var(--muted);font-style:italic}
+.fuzzy-hint{margin:6px 0 0;color:var(--muted);font-size:14px}
 .resultset{display:flex;flex-direction:column}
 .mods .explicitMod{padding:1px 14px}
 .row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid #1d1914}
@@ -128,7 +133,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     <div class="filter-group" aria-label="Stat Filters">
       <div class="fg-head">Stat Filters</div>
       <div id="filter-list"></div>
-      <div class="presets" id="presets"></div>
+      <div class="stat-add">
+        <input class="multiselect__input" id="stat-input" placeholder="+ Add Stat Filter" autocomplete="off" aria-label="Stat-Filter hinzufügen">
+        <div class="stat-drop" id="stat-drop" hidden></div>
+      </div>
+      <p class="fuzzy-hint">Tipp: „cold fire res“ tippen. Mit Volltextsuche findet die Seite den Mod, ohne nicht. Ein Leerzeichen am Anfang schaltet die Volltextsuche für eine Eingabe ab.</p>
     </div>
     <div class="resultset" id="results"></div>
   </section>
@@ -228,16 +237,43 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1
     $("filter-list").innerHTML = filters.length
       ? filters.map((f, i) => `<div class="filter"><span class="filter-title">${esc(f)}</span><button class="rm" data-i="${i}" aria-label="Filter entfernen">✕</button></div>`).join("")
       : '<p class="none">Keine Stat-Filter – füge unten einen hinzu.</p>';
-    $("presets").innerHTML = PRESETS.filter((p) => !filters.includes(p))
-      .map((p) => `<button data-p="${esc(p)}" title="Filter hinzufügen">${esc(p)}</button>`).join("");
   }
   $("filter-list").addEventListener("click", (e) => {
     const b = e.target.closest(".rm");
     if (b) { filters.splice(Number(b.dataset.i), 1); renderFilters(); }
   });
-  $("presets").addEventListener("click", (e) => {
+  // Mimics the trade site's stat dropdown: exact substring match, or with a
+  // leading "~" every word may appear anywhere (fuzzy / full text).
+  const STATS = ["+# to maximum Life", "+#% to Fire Resistance", "+#% to Cold Resistance", "+#% to Lightning Resistance",
+    "+#% to Fire and Cold Resistances", "+#% to Cold and Lightning Resistances", "+#% to Fire and Lightning Resistances",
+    "+#% to all Elemental Resistances", "+#% to Chaos Resistance", "#% increased Attack Speed", "#% increased Movement Speed",
+    "+# to Strength", "+# to Dexterity", "+# to Intelligence", "+# to maximum Energy Shield", "#% increased maximum Life"];
+  function statMatches(q) {
+    if (!q.trim()) return [];
+    if (q.startsWith("~")) {
+      const words = q.slice(1).toLowerCase().split(/\s+/).filter(Boolean);
+      return STATS.filter((t) => words.every((w) => t.toLowerCase().includes(w)));
+    }
+    const needle = q.trim().toLowerCase();
+    return STATS.filter((t) => t.toLowerCase().includes(needle));
+  }
+  function renderDrop() {
+    const q = $("stat-input").value;
+    const list = statMatches(q).filter((t) => !filters.includes(t));
+    $("stat-drop").hidden = !q.trim();
+    $("stat-drop").innerHTML = list.length
+      ? list.map((t) => `<button data-p="${esc(t)}">${esc(t)}</button>`).join("")
+      : '<div class="nores">Keine Treffer</div>';
+  }
+  $("stat-input").addEventListener("input", renderDrop);
+  $("stat-drop").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-p]");
-    if (b) { filters.push(b.dataset.p); renderFilters(); }
+    if (!b) return;
+    filters.push(b.dataset.p);
+    $("stat-input").value = "";
+    $("stat-input").dataset.tdPrev = "";
+    $("stat-drop").hidden = true;
+    renderFilters();
   });
 
   let nameTimer;

@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Volltextsuche (Fuzzy): In den Suchfeldern der Trade-Seite wird automatisch ein „~“ vorangestellt. Ein Leerzeichen am Anfang schaltet das für eine Eingabe ab. Ein- und ausschaltbar in den Einstellungen
+
 ## [0.2.0] – 2026-12-20
 
 ### Hinzugefügt

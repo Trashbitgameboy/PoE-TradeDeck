@@ -17,6 +17,7 @@
       highlightMods: true,
       highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
+      fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
       skin: "classic"
     }
   };
