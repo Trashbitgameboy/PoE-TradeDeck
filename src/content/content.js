@@ -51,13 +51,15 @@
 
     row.classList.add("td-live-hit");
     if (state.settings.liveSound) playAlertSound();
-    if (state.settings.liveNotifications) {
+    if (state.settings.liveNotifications || state.settings.liveSound) {
       chrome.runtime.sendMessage({
         type: "live-hit",
         game: page.game,
         item: getItem(row) || "Neues Angebot",
         price: getPrice(row),
-        seller: getSeller(row)
+        seller: getSeller(row),
+        url: location.href,
+        notify: Boolean(state.settings.liveNotifications)
       });
     }
   }

@@ -24,6 +24,15 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   }
   if (msg?.type !== "live-hit") return;
   const tabId = sender.tab?.id;
+  TDStore.addLiveHit({
+    game: msg.game,
+    item: msg.item || "Neues Angebot",
+    price: msg.price || "",
+    seller: msg.seller || "",
+    url: msg.url || "",
+    tabId
+  }).catch(() => {});
+  if (msg.notify === false) return;
   chrome.notifications.create(`td-live-${tabId ?? "x"}-${Date.now()}`, {
     type: "basic",
     iconUrl: chrome.runtime.getURL("icons/icon128.png"),

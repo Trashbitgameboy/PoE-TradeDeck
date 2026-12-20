@@ -12,6 +12,10 @@
       { id: "s3", name: "Bow +3 Arrows", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
     folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
+    liveHits: [
+      { id: "lh1", item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", time: now - 120e3 },
+      { id: "lh2", item: "Mageblood Heavy Belt", price: "155 × divine", seller: "ExileGuy", game: "poe1", url: "https://www.pathofexile.com/trade/search/Settlers/XyZ42/live", time: now - 420e3 }
+    ],
     settings: { liveNotifications: true, liveSound: true, soundVolume: 0.4, highlightMods: true, highlightTerms: ["Strength"], ninjaPrices: true, fuzzySearch: true, skin: "classic" }
   };
 
@@ -152,6 +156,10 @@
         if (msg?.type === "ninja-snapshot") {
           await new Promise((r) => setTimeout(r, 300)); // feels like a request
           return { ok: true, snapshot: NINJA_SAMPLE[msg.game] };
+        }
+        if (msg?.type === "live-hit") {
+          const hit = { id: `lh-${Date.now()}`, time: Date.now(), ...msg };
+          demo.storage.local.set({ liveHits: [hit, ...(data.liveHits || [])].slice(0, 50) });
         }
         return demo._onNotify(msg);
       },

@@ -7,6 +7,7 @@
   const DEFAULTS = {
     searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt }
     folders: [], // { name, asc: { game, id } | null } – folder icons; folders also exist implicitly via searches
+    liveHits: [], // { id, item, price, seller, game, url, tabId, time }
     settings: {
       liveNotifications: true,
       liveSound: true,
@@ -92,6 +93,11 @@
         ordered.splice(toIdx, 0, moved);
         return ordered;
       }),
+
+    // Live-Tracker hit log (keeps newest 50 hits)
+    addLiveHit: (hit) =>
+      update("liveHits", (list) => [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])].slice(0, 50)),
+    clearLiveHits: () => set("liveHits", []),
 
     // Full reset: clear all local data, settings and caches back to defaults.
     async resetAll() {

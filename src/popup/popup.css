@@ -651,6 +651,31 @@ button:hover,
   text-align: center;
 }
 
+.tab-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: rgba(175, 96, 37, 0.35);
+  color: var(--unique);
+  font: 700 10px/1.2 system-ui, sans-serif;
+  vertical-align: middle;
+}
+
+[data-skin="decker"] .tab-badge {
+  border-radius: 0;
+  background: rgba(255, 43, 214, 0.25);
+  color: var(--magenta);
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
 /* ---------- settings ---------- */
 .set-card {
   margin: 0 0 10px;

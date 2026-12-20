@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.14] – 2026-12-20
+
+### Hinzugefügt
+- Neuer Reiter **Live** (Live-Tracker) zwischen *Suchen* und *⚙* mit Zähler-Badge, Echtzeit-Protokoll der letzten 50 Live-Search-Treffer (inkl. Slot-Icon, PoE-1-/PoE-2-Rand, Preis, Seller, Zeitstempel, 1-Klick-Sprung zum Tab und „Leeren“-Button)
+- Eigene Vektor-Icons für alle PoE-1- & PoE-2-Waffen- und Offhand-Typen (Bogen, Armbrust, Schwert, Axt, Streitkolben/Hammer/Szepter, Dolch, Klaue, Speer, Flegel, Stab/Kampfstab, Zauberstab, Köcher, Fokus, Schild) – insgesamt 25 Equipment-Slot-Icons
+
 ## [0.6.13] – 2026-12-20
 
 ### Hinzugefügt

@@ -25,8 +25,20 @@ const fmtDate = (ts) =>
 
 const SLOT_ICONS = {
   bow: { label: "Bogen", path: "M4 2.5c5.5 1.5 5.5 9.5 0 11M4 2.5v11M3 8h10.5M11.5 6l2 2-2 2" },
+  crossbow: { label: "Armbrust", path: "M3 5c3.5 0 6.5 1 10 0M8 2v12M5 11l3-3 3 3M6.5 4L8 2l1.5 2" },
+  sword: { label: "Schwert", path: "M13.5 2.5L6 10M4.5 8.5l3 3M3 13l2.5-2.5M10.5 2.5h3v3" },
+  axe: { label: "Axt", path: "M3 13L11.5 4.5M8.5 3.5c2-1 4.5-.5 5 2s-1 4.5-3 5l-2-2.5 1-2.5-1-2z" },
+  mace: { label: "Streitkolben / Hammer", path: "M3 13l6.5-6.5M8.5 3.5l4 4-2 2-4-4 2-2zM11 2l3 3" },
+  dagger: { label: "Dolch", path: "M12.5 3.5L7 9M5.5 7.5l3 3M3.5 12.5L6.5 9.5" },
+  claw: { label: "Klaue", path: "M4 12.5c1-4 3.5-7 8-9M6.5 13c1-3.2 3-5.5 6.5-7M9.5 13c.8-2 2-3.5 4-4.5" },
+  staff: { label: "Stab / Kampfstab", path: "M3.5 13.5l9-11M11 2.5a2 2 0 1 1 2.5 2.5" },
+  wand: { label: "Zauberstab", path: "M3 13l7.5-7.5M11.5 2v2M14 4.5h-2M13 2.5l-1 1M9 2.5l.5 1" },
+  spear: { label: "Speer", path: "M3 13l8.5-8.5M10 3l3.5-.5-.5 3.5-3-3z" },
+  flail: { label: "Flegel", path: "M3 13l5-5M8 8c1.5-1.5 2.5-1.5 3.5-.5M12.5 5.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" },
+  quiver: { label: "Köcher", path: "M5 5l5-2 2 8.5-5 2L5 5zM6 4l-.5-2M8.5 3.2L9 1.5" },
+  focus: { label: "Fokus", path: "M8 2.5c2.8 0 4.5 2.5 4.5 5.5S10.8 13.5 8 13.5 3.5 11 3.5 8 5.2 2.5 8 2.5zm0 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" },
+  offhand: { label: "Schild / Offhand", path: "M8 2L3 4v4c0 3.2 2.2 5.4 5 6 2.8-.6 5-2.8 5-6V4L8 2z" },
   weapon: { label: "Waffe", path: "M13.5 2.5L6 10l-1.5-1.5L3 10l3 3 1.5-1.5L6 10l7.5-7.5zM3 13l2-2" },
-  offhand: { label: "Offhand / Schild", path: "M8 2L3 4v4c0 3.2 2.2 5.4 5 6 2.8-.6 5-2.8 5-6V4L8 2z" },
   helmet: { label: "Helm", path: "M4 9V7a4 4 0 0 1 8 0v2l1 2H3l1-2zm2 0h4" },
   body: { label: "Rüstung", path: "M5 3L2.5 5.5 4 7.5 5 6.5V13h6V6.5l1 1 1.5-2L11 3l-1.5 1.5h-3L5 3z" },
   gloves: { label: "Handschuhe", path: "M5 13V7a1 1 0 0 1 2 0v1h1V5.5a1 1 0 0 1 2 0V8h1V6.5a1 1 0 0 1 2 0V11a2 2 0 0 1-2 2H5z" },
@@ -41,9 +53,21 @@ const SLOT_ICONS = {
 
 function detectSlot(search) {
   const raw = `${search.slot || ""} ${search.name || ""}`.toLowerCase();
-  if (/\b(bow|shortbow|longbow|crossbow|bogen)\b/.test(raw)) return "bow";
-  if (/\b(weapon\s*2|offhand|shield|buckler|quiver|focus|sceptre)\b/.test(raw)) return "offhand";
-  if (/\b(weapon\s*1|waffe|wand|staff|quarterstaff|sword|axe|mace|claw|dagger|spear|flail)\b/.test(raw)) return "weapon";
+  if (/\b(crossbow|armbrust)\b/.test(raw)) return "crossbow";
+  if (/\b(bow|shortbow|longbow|bogen)\b/.test(raw)) return "bow";
+  if (/\b(quiver|köcher)\b/.test(raw)) return "quiver";
+  if (/\b(focus|fokus|tome)\b/.test(raw)) return "focus";
+  if (/\b(flail|flegel)\b/.test(raw)) return "flail";
+  if (/\b(spear|lance|pike|speer|fork)\b/.test(raw)) return "spear";
+  if (/\b(wand|zauberstab)\b/.test(raw)) return "wand";
+  if (/\b(quarterstaff|warstaff|staff|stab)\b/.test(raw)) return "staff";
+  if (/\b(claw|talon|ripper|klaue)\b/.test(raw)) return "claw";
+  if (/\b(dagger|kris|stiletto|sai|dolch)\b/.test(raw)) return "dagger";
+  if (/\b(greataxe|axe|cleaver|chopper|axt)\b/.test(raw)) return "axe";
+  if (/\b(mace|hammer|maul|club|sceptre|scepter|kolben)\b/.test(raw)) return "mace";
+  if (/\b(greatsword|sword|rapier|blade|foil|schwert)\b/.test(raw)) return "sword";
+  if (/\b(weapon\s*2|offhand|shield|buckler|schild)\b/.test(raw)) return "offhand";
+  if (/\b(weapon\s*1|waffe)\b/.test(raw)) return "weapon";
   if (/\b(helmet|helm|greathelm|circlet|hood|mask|crown|cap|hat|burgonet|bascinet)\b/.test(raw)) return "helmet";
   if (/\b(body|armour|armor|rüstung|plate|robe|vestment|brigandine|coat|jacket|tunic|6-?link)\b/.test(raw)) return "body";
   if (/\b(gloves|handschuhe|gauntlets|mitts|bracers|wraps)\b/.test(raw)) return "gloves";
@@ -513,6 +537,76 @@ $("#pob-save").addEventListener("click", async () => {
   renderSearches();
 });
 
+// ---------- live tracker ----------
+function fmtAgo(ts) {
+  const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (sec < 60) return "gerade eben";
+  const min = Math.round(sec / 60);
+  if (min < 60) return `vor ${min} Min.`;
+  const h = Math.round(min / 60);
+  return `vor ${h} Std.`;
+}
+
+async function renderLive() {
+  const hits = (await Store.get("liveHits")) || [];
+  const badge = $("#live-badge");
+  if (badge) {
+    badge.hidden = hits.length === 0;
+    badge.textContent = hits.length > 99 ? "99+" : String(hits.length);
+  }
+  const summary = $("#live-summary");
+  if (summary) {
+    summary.textContent = hits.length
+      ? `${hits.length} Live-Treffer protokolliert`
+      : "Noch keine Live-Treffer – öffne eine Suche als „Live“.";
+  }
+  $("#live-clear").disabled = hits.length === 0;
+  const box = $("#live-list");
+  box.replaceChildren();
+  if (!hits.length) {
+    return box.append(empty("Neue Treffer aus offenen Live-Suchen erscheinen hier in Echtzeit."));
+  }
+  hits.forEach((h) => {
+    const jump = async () => {
+      if (Number.isInteger(h.tabId)) {
+        try {
+          const tab = await chrome.tabs.update(h.tabId, { active: true });
+          if (tab?.windowId) await chrome.windows.update(tab.windowId, { focused: true });
+          return;
+        } catch {
+          /* tab closed */
+        }
+      }
+      if (h.url) chrome.tabs.create({ url: h.url });
+    };
+    const cleanPrice = (h.price || "").replace(/\s*\b(?:fee|gebühr|item is|in demand)\b.*$/i, "").trim();
+    box.append(
+      el(
+        "div",
+        { className: `item ${h.game || ""}`.trim() },
+        slotBadge({ name: h.item }),
+        el(
+          "div",
+          { className: "main" },
+          el("div", { className: "title", textContent: h.item || "Neues Angebot", title: h.item }),
+          el("div", {
+            className: "sub",
+            textContent: [cleanPrice, h.seller, fmtAgo(h.time)].filter(Boolean).join(" · ")
+          })
+        ),
+        h.url || Number.isInteger(h.tabId)
+          ? el("button", { textContent: "Tab", title: "Zum Trade-Tab springen", onclick: jump })
+          : null
+      )
+    );
+  });
+}
+
+$("#live-clear").addEventListener("click", async () => {
+  await Store.clearLiveHits();
+  renderLive();
+});
+
 // ---------- skins ----------
 const { SKINS, resolve: resolveSkin } = globalThis.TDSkins;
 
@@ -641,6 +735,7 @@ $("#reset-app").addEventListener("click", async (e) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.searches || changes.folders) renderSearches();
+  if (changes.liveHits) renderLive();
 });
 
 // ---------- active tab (side panel follows the tab; popup fallback reads it once) ----------
@@ -878,7 +973,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const verEl = $("#app-ver");
   if (verEl) verEl.textContent = `v${Update.current()}`;
   await refreshActivePage();
-  await Promise.all([renderSearches(), renderSettings()]);
+  await Promise.all([renderSearches(), renderLive(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");
   if (updateCheck) await Update.check(); // cached: asks GitHub at most every 6 hours
   await pingHelper();
