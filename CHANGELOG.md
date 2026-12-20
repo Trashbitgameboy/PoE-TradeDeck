@@ -6,6 +6,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [0.6.1] – 2026-12-20
 
+### Behoben
+- poe.ninja-Umrechnung bei Preisen wie „Asking Price: 11925× Chaos Orb“ mit „Fee“ und „Item is in demand“ im selben Block: Zeilenumbrüche, Tausendertrennzeichen (11,925 / 12 345 / 1.234,5) und Währungen, die nur als Symbol dastehen, werden jetzt erkannt
+
+### Geändert
+- Steht ein Preis schon in der Basiswährung, zeigt TradeDeck darunter den Wert in Divine, z. B. „≈ 15.3 div“
+
 ### Entfernt
 - Der schwebende Button „★ Suche speichern“ unten rechts auf der Trade-Seite und sein kleines Speichern-Fenster. Gespeichert wird über „★ Aktuelle Suche speichern“ in der Seitenleiste
 
