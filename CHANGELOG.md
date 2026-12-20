@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 ## [Unreleased]
 
 ### Hinzugefügt
+- Jedes Angebot zeigt seinen Wert in der Basiswährung (PoE 1 Chaos, PoE 2 Exalted), z. B. „≈ 38 ex“. Der Ninja-Preis steht in derselben Währung und ist mit einem eigenen Ninja-Symbol gekennzeichnet
+- Ein Klick auf das Ninja-Symbol öffnet ein Info-Fenster: Herkunft des Preises (poe.ninja), Item, Ninja-Preis und Angebot in Basiswährung und Divine, Abweichung, Liga und Alter der Daten
 - poe.ninja-Preise: Angebote werden in eine Währung umgerechnet und das günstigste markiert. Uniques zeigen den Ninja-Preis mit Abweichung in Prozent. Die Daten werden zwischengespeichert, bei PoE 1 für 15 Minuten, bei PoE 2 für eine Stunde
 - Gesuchte Mods hervorheben: Die Stat-Filter der aktuellen Suche werden in den Ergebnissen markiert, dazu zeigt jedes Angebot eine Anzeige wie „✓ 2/3 gesuchte Mods“
 - Eigene Highlight-Begriffe in den Einstellungen; diese Mods werden immer markiert, in Blau

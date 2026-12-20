@@ -82,6 +82,14 @@
     return `${round(value / snap.values[unit])} ${snap.labels[unit] || unit}`;
   }
 
+  /** Value in the base currency (chaos for PoE 1, exalted for PoE 2), compact: "38 ex", "1.6k c". */
+  function formatBase(value, snap) {
+    if (value === null || value === undefined || !snap) return "";
+    const label = snap.labels[snap.primary] || snap.primary;
+    if (value >= 10000) return `${(value / 1000).toFixed(value >= 100000 ? 0 : 1).replace(/\.0$/, "")}k ${label}`;
+    return `${round(value)} ${label}`;
+  }
+
   const uniqueValue = (name, snap) => {
     const key = (name || "").toLowerCase().trim();
     return key && snap?.uniques ? snap.uniques[key] ?? null : null;
@@ -90,5 +98,5 @@
   /** Relative difference listing vs. ninja: -0.12 = 12 % cheaper. */
   const deviation = (listing, ninja) => (listing && ninja ? (listing - ninja) / ninja : null);
 
-  globalThis.TDPricing = { parsePrice, resolveCurrency, toPrimary, formatPrimary, uniqueValue, deviation };
+  globalThis.TDPricing = { parsePrice, resolveCurrency, toPrimary, formatPrimary, formatBase, uniqueValue, deviation };
 })();

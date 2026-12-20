@@ -206,12 +206,10 @@
       const value = Pricing.toPrimary(price, snap);
       row.dataset.tdValue = value ?? "";
 
+      // Each part: { text, ninja?: true }. Every listing gets its value in the base
+      // currency, so rows in chaos, exalted and divine compare at a glance.
       const parts = [];
-      const listedIn = price && Pricing.resolveCurrency(price.currency, snap);
-      // Converted value only for "odd" currencies (e.g. exalted in PoE 1, chaos in PoE 2).
-      if (value !== null && listedIn !== snap.primary && listedIn !== snap.secondary) {
-        parts.push(`≈ ${Pricing.formatPrimary(value, snap)}`);
-      }
+      if (value !== null) parts.push({ text: `≈ ${Pricing.formatBase(value, snap)}` });
 
       const name = text(row.querySelector(SELECTORS.itemName));
       const ninjaValue = Pricing.uniqueValue(name, snap);
@@ -224,14 +222,34 @@
           devText = ` · ${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
           cls = dev <= -0.1 ? "td-price--good" : dev >= 0.25 ? "td-price--bad" : "td-price--fair";
         }
-        parts.push(`Ninja ${Pricing.formatPrimary(ninjaValue, snap)}${devText}`);
+        parts.push({ text: `${Pricing.formatBase(ninjaValue, snap)}${devText}`, ninja: true });
       }
 
       if (!parts.length) {
         old?.remove();
       } else {
         const badge = priceBadge(row);
-        setText(badge, parts.join("  ·  "));
+        const key = JSON.stringify(parts);
+        if (badge.dataset.key !== key) {
+          badge.dataset.key = key;
+          badge.replaceChildren(
+            ...parts.map((p) => {
+              const span = document.createElement("span");
+              span.className = p.ninja ? "td-price-ninja" : "td-price-base";
+              if (p.ninja) {
+                span.title = "Klicken: Infos zum poe.ninja-Preis";
+                span.tabIndex = 0;
+                span.setAttribute("role", "button");
+                const icon = document.createElement("i");
+                icon.className = "td-ninja-icon";
+                icon.setAttribute("aria-label", "poe.ninja");
+                span.append(icon);
+              }
+              span.append(p.text);
+              return span;
+            })
+          );
+        }
         badge.className = `td-price ${cls}`.trim();
       }
 
@@ -256,6 +274,122 @@
   }
 
   const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+
+  // ---------- info popover when clicking the ninja icon ----------
+  function closeNinjaInfo() {
+    document.getElementById("td-ninja-pop")?.remove();
+  }
+
+  function ago(ts) {
+    const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (min < 1) return "gerade eben";
+    if (min < 60) return `vor ${min} Min.`;
+    const h = Math.round(min / 60);
+    return `vor ${h} Std.`;
+  }
+
+  function openNinjaInfo(anchor) {
+    closeNinjaInfo();
+    const snap = state.ninja;
+    const row = anchor.closest(SELECTORS.resultRow) || anchor.closest(".row[data-id]");
+    if (!snap || !row) return;
+
+    const name = text(row.querySelector(SELECTORS.itemName));
+    const ninjaValue = Pricing.uniqueValue(name, snap);
+    const value = Pricing.toPrimary(Pricing.parsePrice(getPrice(row)), snap);
+    const dev = Pricing.deviation(value, ninjaValue);
+    const both = (v) => {
+      const base = Pricing.formatBase(v, snap);
+      const big = Pricing.formatPrimary(v, snap);
+      return big && big !== base ? `${base} (≈ ${big})` : base;
+    };
+
+    const pop = document.createElement("div");
+    pop.id = "td-ninja-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "poe.ninja-Preis");
+
+    const head = document.createElement("div");
+    head.className = "td-pop-head";
+    const icon = document.createElement("i");
+    icon.className = "td-ninja-icon";
+    head.append(icon, "Preis von poe.ninja");
+
+    const dl = document.createElement("dl");
+    const add = (k, v, cls) => {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = v;
+      if (cls) dd.className = cls;
+      dl.append(dt, dd);
+    };
+    add("Item", name || "—");
+    add("Ninja-Preis", ninjaValue !== null ? both(ninjaValue) : "keine Daten");
+    if (value !== null) add("Dieses Angebot", both(value));
+    if (dev !== null) {
+      const pct = Math.round(Math.abs(dev) * 100);
+      const verdict = dev <= -0.1 ? "günstiger" : dev >= 0.25 ? "teurer" : dev < 0 ? "günstiger" : "teurer";
+      add("Abweichung", pct === 0 ? "genau Ninja-Preis" : `${pct} % ${verdict}`, dev <= -0.1 ? "td-good" : dev >= 0.25 ? "td-bad" : "");
+    }
+    add("Liga", `${snap.league} · ${snap.game === "poe2" ? "PoE 2" : "PoE 1"}`);
+    add("Stand", `${ago(snap.fetchedAt)}${snap.stale ? " (poe.ninja gerade nicht erreichbar)" : ""}`);
+
+    const note = document.createElement("p");
+    note.className = "td-pop-note";
+    note.textContent =
+      "Der Ninja-Preis ist der Marktpreis, den poe.ninja aus gelisteten Stash-Angeboten berechnet (Grundvariante ohne Links oder Korruption). Die Währungsumrechnung nutzt ebenfalls die poe.ninja-Kurse. Angaben ohne Gewähr.";
+
+    const foot = document.createElement("div");
+    foot.className = "td-pop-foot";
+    const link = document.createElement("a");
+    link.href = "https://poe.ninja";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "poe.ninja öffnen";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Schließen";
+    close.addEventListener("click", closeNinjaInfo);
+    foot.append(link, close);
+
+    pop.append(head, dl, note, foot);
+    document.body.appendChild(pop);
+
+    // Position next to the icon, kept inside the viewport.
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    const left = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8);
+    const top = r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    close.focus({ preventScroll: true });
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const hit = e.target.closest?.(".td-price-ninja");
+      if (hit) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (document.getElementById("td-ninja-pop")) closeNinjaInfo();
+        else openNinjaInfo(hit);
+        return;
+      }
+      if (!e.target.closest?.("#td-ninja-pop")) closeNinjaInfo();
+    },
+    true
+  );
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeNinjaInfo();
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("td-price-ninja")) {
+      e.preventDefault();
+      openNinjaInfo(e.target);
+    }
+  });
+  window.addEventListener("scroll", closeNinjaInfo, { passive: true });
 
   let highlightQueued = false;
   function queueHighlight() {
