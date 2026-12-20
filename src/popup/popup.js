@@ -682,17 +682,47 @@ function resolveExpireSec(settings) {
   return Math.max(0, Math.round((Number(settings?.trackerExpireMin) || 0) * 60));
 }
 
+// Tracker pin modes: label of the 📌 tag for the hit pinned at the top.
+const PIN_MODES = {
+  value: "Bestes Preis-Leistungs-Verhältnis",
+  stats: "Beste Werte",
+  price: "Günstigstes Angebot"
+};
+
+// "# to maximum life": 98 -> "98 to maximum life"; shown under the hit when stat values were captured.
+function statsLine(stats) {
+  if (!stats || typeof stats !== "object") return null;
+  const parts = Object.entries(stats)
+    .filter(([, v]) => typeof v === "number" && Number.isFinite(v))
+    .map(([k, v]) => (k.includes("#") ? k.replace("#", String(v)) : `${k}: ${v}`));
+  if (!parts.length) return null;
+  return el("div", { className: "live-stats", textContent: parts.join(" · "), title: parts.join("\n") });
+}
+
+$("#live-pin-modes")?.addEventListener("click", async (e) => {
+  const mode = e.target.closest("[data-mode]")?.dataset.mode;
+  if (!mode || !PIN_MODES[mode]) return;
+  await Store.update("settings", (s) => ({ ...s, trackerPinMode: mode }));
+  renderLive();
+});
+
 async function renderLive() {
   const [rawHits, settings] = await Promise.all([Store.get("liveHits"), Store.get("settings")]);
   const expireSec = resolveExpireSec(settings);
   const cutoff = expireSec > 0 ? Date.now() - expireSec * 1000 : 0;
   const allHits = rawHits || [];
-  // The cheapest offer is never auto-expired – only a cheaper one replaces it.
-  const cheapest = Store.cheapestLiveHit(allHits);
+  // The pinned offer (per pin mode) is never auto-expired – only a better one replaces it.
+  const pinMode = PIN_MODES[settings.trackerPinMode] ? settings.trackerPinMode : "price";
+  const cheapest = Store.pinnedLiveHit(allHits, pinMode);
   const hits = cutoff ? allHits.filter((h) => (h.time || 0) >= cutoff || h.id === cheapest?.id) : allHits;
   if (cutoff && hits.length !== allHits.length) {
-    Store.pruneLiveHits(expireSec).catch(() => {});
+    Store.pruneLiveHits(expireSec, pinMode).catch(() => {});
   }
+  document.querySelectorAll("#live-pin-modes [data-mode]").forEach((btn) => {
+    const active = btn.dataset.mode === pinMode;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
   const badge = $("#live-badge");
   if (badge) {
     badge.hidden = hits.length === 0;
@@ -769,12 +799,13 @@ async function renderLive() {
         el(
           "div",
           { className: "main" },
-          isPinned ? el("span", { className: "live-pin-tag", textContent: "📌 Günstigstes Angebot" }) : null,
+          isPinned ? el("span", { className: "live-pin-tag", textContent: `📌 ${PIN_MODES[pinMode]}` }) : null,
           el("div", { className: "title", textContent: h.item || "Neues Angebot", title: h.item }),
           el("div", {
             className: "sub",
             textContent: [cleanPrice, h.seller, fmtAgo(h.time)].filter(Boolean).join(" · ")
           }),
+          statsLine(h.stats),
           ninjaPill
         ),
         el("button", {

@@ -15,6 +15,7 @@
       secretSounds: false,
       soundVolume: 0.5,
       trackerExpireSec: 0, // 0 = never auto-remove Tracker hits; else seconds
+      trackerPinMode: "price", // pinned Tracker hit: "price" (cheapest) | "stats" (best values) | "value" (values per price)
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       forceInstantBuyout: false, // force status dropdown to "Instant Buyout" & hide In-Person listings
@@ -83,6 +84,75 @@
     return cheapest;
   }
 
+  // Searched stat values only compare within the same search (same filters).
+  const hitSearchKey = (h) => h?.search || (h?.url || "").replace(/\/live\/?(?:[?#].*)?$/, "");
+
+  // Stat score per hit in 0..1: each searched stat relative to the best value of that stat
+  // among the hits of the same search, averaged over all stats searched there.
+  function liveStatScores(list) {
+    const groups = new Map();
+    for (const h of list || []) {
+      if (!h?.stats || typeof h.stats !== "object") continue;
+      const key = hitSearchKey(h);
+      const g = groups.get(key) || new Map();
+      for (const [stat, v] of Object.entries(h.stats)) {
+        if (typeof v === "number" && Number.isFinite(v)) g.set(stat, Math.max(g.get(stat) ?? -Infinity, v));
+      }
+      groups.set(key, g);
+    }
+    const scores = new Map();
+    for (const h of list || []) {
+      const g = groups.get(hitSearchKey(h));
+      if (!g || !g.size || !h.stats) continue;
+      let sum = 0;
+      for (const [stat, max] of g) {
+        const v = h.stats[stat];
+        if (typeof v === "number" && Number.isFinite(v) && max > 0) sum += Math.max(0, v) / max;
+      }
+      scores.set(h.id, sum / g.size);
+    }
+    return scores;
+  }
+
+  /**
+   * The pinned Tracker hit for a mode (oldest wins on ties, so a pin only changes when beaten):
+   *  - "price": cheapest offer
+   *  - "stats": best searched stat values, cheaper offer on equal values
+   *  - "value": best stat score per price (price/performance)
+   * Without any captured stat values the stat modes fall back to the cheapest offer.
+   */
+  function pinnedLiveHit(list, mode = "price") {
+    if (mode !== "stats" && mode !== "value") return cheapestLiveHit(list);
+    const scores = liveStatScores(list);
+    if (!scores.size) return cheapestLiveHit(list);
+    const EPS = 1e-9;
+    let best = null;
+    let bestScore = -Infinity;
+    let bestPrice = Infinity;
+    for (const h of [...(list || [])].reverse()) {
+      const score = scores.get(h.id);
+      if (score === undefined) continue;
+      const price = hitPriceValue(h) ?? Infinity;
+      if (mode === "stats") {
+        if (score > bestScore + EPS || (Math.abs(score - bestScore) <= EPS && price < bestPrice)) {
+          best = h;
+          bestScore = score;
+          bestPrice = price;
+        }
+      } else {
+        if (!(score > 0) || !Number.isFinite(price)) continue;
+        const ratio = score / price;
+        if (ratio > bestScore + EPS) {
+          best = h;
+          bestScore = ratio;
+        }
+      }
+    }
+    return best || cheapestLiveHit(list);
+  }
+
+  const pinModeOf = async () => (await get("settings"))?.trackerPinMode || "price";
+
   const TDStore = {
     DEFAULTS,
     uid,
@@ -139,19 +209,23 @@
     // Live-Tracker hit log (keeps newest 50 hits)
     hitPriceValue,
     cheapestLiveHit,
-    addLiveHit: (hit) =>
-      update("liveHits", (list) => {
+    pinnedLiveHit,
+    async addLiveHit(hit) {
+      const mode = await pinModeOf();
+      return update("liveHits", (list) => {
         const all = [{ id: uid(), time: Date.now(), ...hit }, ...(list || [])];
-        const pinned = cheapestLiveHit(all);
+        const pinned = pinnedLiveHit(all, mode);
         const kept = all.slice(0, 50);
         if (pinned && !kept.some((h) => h.id === pinned.id)) kept.splice(49, 1, pinned);
         return kept;
-      }),
-    pruneLiveHits: (maxAgeSec) => {
-      if (!(maxAgeSec > 0)) return Promise.resolve();
+      });
+    },
+    async pruneLiveHits(maxAgeSec, mode) {
+      if (!(maxAgeSec > 0)) return;
+      const pinMode = mode || (await pinModeOf());
       const cutoff = Date.now() - maxAgeSec * 1000;
       return update("liveHits", (list) => {
-        const pinned = cheapestLiveHit(list);
+        const pinned = pinnedLiveHit(list, pinMode);
         return (list || []).filter((h) => (h.time || 0) >= cutoff || h.id === pinned?.id);
       });
     },

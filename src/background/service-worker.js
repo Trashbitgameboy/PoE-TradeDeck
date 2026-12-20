@@ -3,6 +3,16 @@ if (typeof importScripts === "function") importScripts("../lib/storage.js", "../
 
 const GAME_LABEL = { poe1: "PoE 1", poe2: "PoE 2" };
 
+// Searched stat values of a Live hit: keep only short string keys with finite numbers.
+function cleanStats(stats) {
+  if (!stats || typeof stats !== "object") return null;
+  const out = {};
+  for (const [k, v] of Object.entries(stats).slice(0, 20)) {
+    if (typeof k === "string" && k.length <= 200 && typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 // poe.ninja snapshots for the content script (cached, see ninja.js).
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type !== "ninja-snapshot") return;
@@ -314,6 +324,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     priceVal: typeof msg.priceVal === "number" && Number.isFinite(msg.priceVal) ? msg.priceVal : null,
     seller: msg.seller || "",
     url: msg.url || "",
+    search: typeof msg.search === "string" ? msg.search : "",
+    stats: cleanStats(msg.stats),
     ninja: msg.ninja || null,
     tabId
   }).catch(() => {});

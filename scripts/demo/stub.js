@@ -188,8 +188,10 @@
           return { ok: true, snapshot: NINJA_SAMPLE[msg.game] };
         }
         if (msg?.type === "live-hit") {
-          const hit = { id: `lh-${Date.now()}`, tabId: 1, time: Date.now(), ...msg };
-          demo.storage.local.set({ liveHits: [hit, ...(data.liveHits || [])].slice(0, 50) });
+          // Same storage path as the service worker, incl. the Tracker pin logic.
+          const { type: _t, notify: _n, sound: _s, ...hit } = msg;
+          if (window.TDStore) window.TDStore.addLiveHit({ ...hit, tabId: 1 });
+          else demo.storage.local.set({ liveHits: [{ id: `lh-${Date.now()}`, tabId: 1, time: Date.now(), ...msg }, ...(data.liveHits || [])].slice(0, 50) });
         }
         return demo._onNotify(msg);
       },

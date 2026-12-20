@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.35] – 2026-12-20
+
+### Hinzugefügt
+- **Live-Tracker: Pin-Modus wählbar:** Oben im Tracker legen drei Buttons fest, welches Angebot angepinnt wird – **`💰 Preis-Leistung`** (beste gesuchte Stat-Werte im Verhältnis zum Preis), **`★ Beste Werte`** (höchste Werte der gesuchten Stats, bei Gleichstand das günstigere) oder **`◆ Günstigstes`** (wie bisher). Dafür liest jeder Live-Treffer die Werte der aktiven Stat-Filter aus dem Item aus (Pseudo-/Total-Filter summieren alle passenden Zeilen) und zeigt sie unter dem Angebot an; verglichen wird jeweils innerhalb derselben Suche. Das angepinnte Angebot bleibt wie gehabt stehen, bis ein besseres es ersetzt
+
 ## [0.6.34] – 2026-12-20
 
 ### Geändert

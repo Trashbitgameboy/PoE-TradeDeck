@@ -920,6 +920,56 @@ button:hover,
   color: #ffcd75;
 }
 
+/* Tracker pin mode: Preis-Leistung / Beste Werte / Günstigstes */
+.live-modes {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 8px;
+}
+.live-modes button {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.live-modes button.is-active {
+  border-color: #b8913f;
+  background: rgba(43, 32, 16, 0.9);
+  color: #ffe3a3;
+}
+[data-skin="minimal"] .live-modes button.is-active {
+  border-color: #666;
+  background: #2f2f2f;
+  color: #fff;
+}
+[data-skin="pob"] .live-modes button.is-active {
+  border-color: #e0a040;
+  background: #2b2214;
+  color: #fff;
+}
+[data-skin="pixel"] .live-modes button.is-active {
+  border-color: #ffcd75;
+  background: #3b5dc9;
+  color: #ffcd75;
+}
+[data-skin="decker"] .live-modes button.is-active {
+  border-color: var(--acid);
+  background: rgba(10, 24, 14, 0.95);
+  color: var(--acid);
+}
+
+/* searched stat values of a Tracker hit */
+.live-stats {
+  margin-top: 2px;
+  overflow: hidden;
+  color: #8888ff;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-skin="decker"] .live-stats {
+  color: var(--neon);
+}
+
 /* ---------- settings ---------- */
 .set-card {
   margin: 0 0 10px;

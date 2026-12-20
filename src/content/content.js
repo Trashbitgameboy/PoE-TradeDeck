@@ -63,6 +63,35 @@
   };
 
   // ---------- result rows ----------
+  /** Rolled value of a mod line: "+98 (80–99) to maximum Life" -> 98, "Adds 12 to 24 …" -> 18. */
+  function modLineValue(raw) {
+    const nums = (raw || "")
+      .replace(/\(\s*[-+]?[\d.,]+\s*[-–—]\s*[-+]?[\d.,]+\s*\)/g, " ")
+      .match(/[-+]?\d+(?:\.\d+)?/g);
+    if (!nums) return null;
+    const vals = nums.map(Number).filter(Number.isFinite);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  }
+
+  /** Values of the searched stat filters on this item ({ "# to maximum life": 98, … }); lines matching one filter add up. */
+  function getSearchedStatValues(row) {
+    const searched = getSearchedStats();
+    if (!searched.length) return null;
+    const lines = getModLines(row).map((line) => {
+      const raw = getModText(line);
+      return { norm: normalizeStat(raw), value: modLineValue(raw) };
+    });
+    const stats = {};
+    for (const f of searched) {
+      let sum = null;
+      for (const l of lines) {
+        if (l.value !== null && matchesStat(l.norm, f)) sum = (sum ?? 0) + l.value;
+      }
+      if (sum !== null) stats[f] = Math.round(sum * 100) / 100;
+    }
+    return Object.keys(stats).length ? stats : null;
+  }
+
   function handleNewRow(row) {
     const id = row.dataset.id;
     if (!id || state.seenRows.has(id)) return;
@@ -102,6 +131,8 @@
         priceVal,
         seller: getSeller(row),
         url: location.href,
+        search: page.canonical,
+        stats: getSearchedStatValues(row),
         ninja,
         notify: Boolean(state.settings.liveNotifications),
         sound: wantSound
