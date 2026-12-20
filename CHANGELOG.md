@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.37] – 2026-12-20
+
+### Behoben
+- **Tracker-Pin-Buttons überlappen nicht mehr:** Die Texte von `Preis-Leistung` / `Beste Werte` / `Günstigstes` liefen ineinander – jetzt kompakter; in den breiten Skin-Schriften (PoB, Pixel, Decker) stehen Kurzformen `P/L` / `Werte` / `Preis` (voller Name im Tooltip)
+- **Stat-Werte auch bei eingeklappten Filtern:** Die gesuchten Stat-Filter werden pro Suche gemerkt, solange der Filterbereich sichtbar ist – blendet man die Filter aus („Hide Filters“), erfassen Live-Treffer und das Mod-Highlighting trotzdem weiter die gesuchten Werte
+
 ## [0.6.36] – 2026-12-20
 
 ### Hinzugefügt

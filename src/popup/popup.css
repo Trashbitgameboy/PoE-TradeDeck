@@ -927,9 +927,26 @@ button:hover,
   margin: 0 0 8px;
 }
 .live-modes button {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
+  padding-inline: 4px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* wide skin fonts (PoB, Pixel, Decker): short labels so nothing overlaps */
+.live-modes .lbl-short,
+[data-skin="pob"] .live-modes .lbl-long,
+[data-skin="pixel"] .live-modes .lbl-long,
+[data-skin="decker"] .live-modes .lbl-long {
+  display: none;
+}
+[data-skin="pob"] .live-modes .lbl-short,
+[data-skin="pixel"] .live-modes .lbl-short,
+[data-skin="decker"] .live-modes .lbl-short {
+  display: inline;
 }
 .live-modes button.is-active {
   border-color: #b8913f;

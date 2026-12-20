@@ -73,9 +73,39 @@
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   }
 
+  /**
+   * Active stat filters of the current search. While the filter pane is in the DOM it is the
+   * source of truth (and is remembered per search); once the filters are hidden
+   * ("Hide Filters") the last known filters of that search are used.
+   */
+  const SEARCHED_KEY = "td-searched-stats";
+  function currentSearchedStats() {
+    const key = info()?.canonical || location.pathname;
+    let cache = {};
+    try {
+      cache = JSON.parse(sessionStorage.getItem(SEARCHED_KEY) || "{}") || {};
+    } catch {
+      cache = {};
+    }
+    const paneVisible = Boolean(document.querySelector(".filter-group .filter-title, .search-advanced-pane.brown"));
+    const fresh = getSearchedStats();
+    if (fresh.length || paneVisible) {
+      if (JSON.stringify(cache[key] || []) !== JSON.stringify(fresh)) {
+        cache[key] = fresh;
+        try {
+          sessionStorage.setItem(SEARCHED_KEY, JSON.stringify(cache));
+        } catch {
+          /* storage full or blocked */
+        }
+      }
+      return fresh;
+    }
+    return Array.isArray(cache[key]) ? cache[key] : [];
+  }
+
   /** Values of the searched stat filters on this item ({ "# to maximum life": 98, … }); lines matching one filter add up. */
   function getSearchedStatValues(row) {
-    const searched = getSearchedStats();
+    const searched = currentSearchedStats();
     if (!searched.length) return null;
     const lines = getModLines(row).map((line) => {
       const raw = getModText(line);
@@ -576,7 +606,7 @@
     highlightQueued = true;
     requestAnimationFrame(() => {
       highlightQueued = false;
-      const searched = getSearchedStats();
+      const searched = currentSearchedStats();
       const rows = [...document.querySelectorAll(SELECTORS.resultRow)];
       rows.forEach((row) => highlightRow(row, searched));
       priceAll(rows);
