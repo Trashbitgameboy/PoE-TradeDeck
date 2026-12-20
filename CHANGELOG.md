@@ -16,6 +16,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 - Der Filter „Alle Spiele / PoE 1 / PoE 2“ bei den Suchen entfällt
 - PoB-Import ohne Liga-Feld: Die Liga kommt vom offenen Trade-Tab, sonst von der zuletzt gespeicherten Suche, sonst „Standard“
 - „PoB importieren“ steht als Button neben „+ Neuer Ordner“
+- Die Seitenleiste erscheint nur noch auf Tabs mit der Trade-Seite. Auf anderen Seiten wird sie ausgeblendet, dort öffnet ein Klick aufs Icon TradeDeck als Popup
 
 ### Behoben
 - Die Reiterleiste der Seitenleiste lag beim Scrollen falsch, wenn sich die Höhe der Kopfzeile nach dem Start änderte (Schriften, Seiten-Badge)

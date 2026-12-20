@@ -54,6 +54,32 @@ chrome.runtime.onStartup.addListener(setupSidePanel);
 chrome.runtime.onInstalled.addListener(setupSidePanel);
 setupSidePanel();
 
+// The side panel only shows on trade tabs: switching to any other site hides
+// it, switching back brings it back. There a click on the icon opens the same
+// page as a small popup instead, so saved searches stay reachable everywhere.
+// (Tab URLs are only visible for the trade hosts in host_permissions – every
+// other tab has no URL here, which is exactly "not a trade tab".)
+const TRADE_URL = /^https:\/\/([a-z0-9-]+\.)?pathofexile2?\.com\/trade/i;
+
+async function panelForTab(tab) {
+  if (!chrome.sidePanel?.setOptions || tab?.id === undefined) return;
+  const isTrade = TRADE_URL.test(tab.url || "");
+  try {
+    await chrome.sidePanel.setOptions({ tabId: tab.id, path: "popup/popup.html", enabled: isTrade });
+    await chrome.action.setPopup({ tabId: tab.id, popup: isTrade ? "" : "popup/popup.html?view=popup" });
+  } catch {
+    /* tab closed meanwhile */
+  }
+}
+
+chrome.tabs.onUpdated.addListener((_id, info, tab) => {
+  if (info.url || info.status === "loading") panelForTab(tab);
+});
+chrome.tabs.onCreated.addListener(panelForTab);
+const panelForAllTabs = async () => (await chrome.tabs.query({})).forEach(panelForTab);
+chrome.runtime.onStartup.addListener(panelForAllTabs);
+chrome.runtime.onInstalled.addListener(panelForAllTabs);
+
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") {
     await chrome.storage.local.set({ settings: TDStore.DEFAULTS.settings });
