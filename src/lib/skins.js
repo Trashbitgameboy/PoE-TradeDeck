@@ -1,7 +1,10 @@
 /*
  * PoE TradeDeck – skin registry.
  * A skin is a set of CSS variables in popup.css: body[data-skin="<id>"] { ... }.
- * To ship a new skin: add its CSS block, then set `available: true` here.
+ * To ship a new skin:
+ *   1. Add its CSS block in popup.css (and optional [data-td-skin="<id>"] rules in content.css).
+ *   2. Add a matching live-alert sound ("skin-<id>") in lib/sounds.js.
+ *   3. Set `available: true` here.
  */
 (() => {
   const SKINS = [

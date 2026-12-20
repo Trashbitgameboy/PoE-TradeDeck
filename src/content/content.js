@@ -17,6 +17,7 @@
   } = globalThis.TDSite;
   const Store = globalThis.TDStore;
   const Pricing = globalThis.TDPricing;
+  const Sounds = globalThis.TDSounds;
 
   const state = {
     settings: Store.DEFAULTS.settings,
@@ -35,24 +36,8 @@
     document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
   }
 
-  let audioCtx;
-  function beep() {
-    try {
-      audioCtx = audioCtx || new AudioContext();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-      osc.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.09);
-      gain.gain.setValueAtTime(state.settings.soundVolume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.3);
-    } catch {
-      /* audio blocked until the user interacts with the page */
-    }
-  }
+  const playAlertSound = () =>
+    Sounds?.play(state.settings.liveSoundId, state.settings.soundVolume, Boolean(state.settings.secretSounds));
 
   // ---------- result rows ----------
   function handleNewRow(row) {
@@ -65,7 +50,7 @@
     if (!page?.live || page.canonical !== state.liveArmedFor) return;
 
     row.classList.add("td-live-hit");
-    if (state.settings.liveSound) beep();
+    if (state.settings.liveSound) playAlertSound();
     if (state.settings.liveNotifications) {
       chrome.runtime.sendMessage({
         type: "live-hit",

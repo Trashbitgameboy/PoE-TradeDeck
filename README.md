@@ -25,7 +25,7 @@
 | <img src=".github/previews/fuzzy.svg" alt="Volltextsuche (Fuzzy)" width="260" /> | 🔎 **Volltextsuche (Fuzzy)**<br />Setzt in den Suchfeldern der Trade-Seite automatisch ein `~` voran – so findet z. B. „cold fire res“ den Mod „+#% to Fire and Cold Resistances“. Ein Leerzeichen am Anfang sucht exakt; in den Einstellungen abschaltbar. |
 | <img src=".github/previews/mods.svg" alt="Gesuchte Mods hervorheben" width="260" /> | ◆ **Gesuchte Mods hervorheben**<br />Mods, die zu deinen Stat-Filtern passen, leuchten golden in den Ergebnissen; jedes Angebot zeigt den Trefferzähler (z. B. „✓ 2/2 gesuchte Mods“). Eigene Begriffe aus den Einstellungen werden blau markiert. |
 | <img src=".github/previews/ninja.svg" alt="poe.ninja-Preise und Marktwert" width="260" /> | 💰 **poe.ninja-Preise &amp; Marktwert-Box**<br />Rechnet jedes Angebot in eine vergleichbare Währung um (`≈ 5.84 c` / `≈ 1.5 div`) und markiert das **günstigste Angebot**. Bei Uniques (inkl. PoE-2-Basis-Varianten, Relics &amp; Tablets) erscheint eine kompakte, gerahmte Marktwert-Box mit Ninja-Preis und farbiger Abweichung (grün ab −10 %, orange ab +10 %, rot ab +25 %). Klick öffnet alle Währungen (c · ex · div) &amp; poe.ninja-Link. |
-| <img src=".github/previews/live.svg" alt="Live-Search-Alarme" width="260" /> | 🔔 **Live-Search-Alarme**<br />Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen Signalton aus und blinken orange auf. Ein Klick auf die Benachrichtigung springt direkt zum Trade-Tab. |
+| <img src=".github/previews/live.svg" alt="Live-Search-Alarme" width="260" /> | 🔔 **Live-Search-Alarme &amp; Skin-Sounds**<br />Neue Treffer in einer Live-Suche lösen eine Desktop-Benachrichtigung und einen wählbaren Signalton passend zu den Skins aus (Klassisch Orb-Glocke, Minimal, PoB, 8-Bit Pixel-RPG, Cyberdeck – mit **▶ Test**-Button &amp; Lautstärkeregler) und blinken orange auf. Ein Klick auf die Benachrichtigung springt direkt zum Trade-Tab. |
 | <img src=".github/previews/skins.svg" alt="Seitenleiste und Skins" width="260" /> | 📌 **Seitenleiste &amp; 5 Skins**<br />Läuft als Side-Panel in Chromium bzw. native Sidebar in Firefox (mit Versionsanzeige im Header). 5 Skins (**Klassisch**, **Minimal**, **PoB-Stil**, **Pixel-RPG**, **Decker**) wirken live in der Seitenleiste **und** auf den Trade-Seiten-Overlays. |
 | <img src=".github/previews/updates.svg" alt="Updates, Backup und Reset" width="260" /> | ⬆ **Updates, Backup &amp; Reset**<br />Automatische Prüfung auf neue [Releases](../../releases) (mit Rate-Limit-Fallback &amp; Changelog-Link). Mit dem Update-Helfer (Windows via PowerShell ohne Python, macOS/Linux via `install.sh`) per Klick oder automatisch aktualisierbar inkl. Auto-Reload offener Trade-Tabs. JSON-Backup/Import und „App zurücksetzen“ inklusive. |
 
@@ -113,7 +113,8 @@ In den Einstellungen gibt es eine Skin-Auswahl. Verfügbar sind **Klassisch** (a
 
 1. In `src/popup/popup.css` einen Block `body[data-skin="<id>"] { … }` ergänzen, der die CSS-Variablen überschreibt.
 2. Optional in `src/content/content.css` passende Regeln unter `[data-td-skin="<id>"]` für die Trade-Seiten-Overlays ergänzen.
-3. In `src/lib/skins.js` beim passenden Eintrag `available: true` setzen.
+3. In `src/lib/sounds.js` einen passenden Live-Alarm-Sound (`skin-<id>`) für den neuen Skin ergänzen.
+4. In `src/lib/skins.js` beim passenden Eintrag `available: true` setzen.
 
 > **Wenn GGG die Trade-Seite ändert:** Die Selektoren stehen gesammelt in `src/lib/trade-site.js`. Meist muss nur diese Datei angepasst werden.
 

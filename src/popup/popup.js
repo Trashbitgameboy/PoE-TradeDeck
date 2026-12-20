@@ -239,6 +239,21 @@ $("#pob-items").addEventListener("change", () => {
 });
 
 $("#pob-load").addEventListener("click", async () => {
+  const raw = $("#pob-input").value.trim();
+  if (/^drachenlord$/i.test(raw)) {
+    const s = await Store.get("settings");
+    const next = !s.secretSounds;
+    await saveSetting("secretSounds", next);
+    renderSoundOptions(next, s.liveSoundId);
+    $("#pob-input").value = "";
+    if (next) {
+      Sounds.play("meddl", Number($("#set-volume").value) || 0.5, true);
+      pobStatus("🐉 Geheime Live-Sounds freigeschaltet (siehe ⚙ → Live-Alarme).");
+    } else {
+      pobStatus("Geheime Live-Sounds wieder ausgeblendet.");
+    }
+    return;
+  }
   $("#pob-preview").hidden = true;
   pobBuild = null;
   try {
@@ -353,6 +368,21 @@ $("#set-skin").addEventListener("change", (e) => {
 });
 
 // ---------- settings ----------
+const Sounds = globalThis.TDSounds;
+
+function renderSoundOptions(includeSecret, selectedId) {
+  const pub = Sounds.list(false);
+  const sec = includeSecret ? Sounds.SOUNDS.filter((s) => s.secret) : [];
+  const nodes = pub.map((s) => el("option", { value: s.id, textContent: s.name }));
+  if (sec.length) {
+    const grp = el("optgroup", { label: "🐉 Geheim" });
+    sec.forEach((s) => grp.append(el("option", { value: s.id, textContent: s.name })));
+    nodes.push(grp);
+  }
+  $("#set-sound-id").replaceChildren(...nodes);
+  $("#set-sound-id").value = Sounds.resolve(selectedId, includeSecret).id;
+}
+
 async function renderSettings() {
   const s = await Store.get("settings");
   $("#set-skin").value = resolveSkin(s.skin);
@@ -364,6 +394,7 @@ async function renderSettings() {
   $("#set-terms").value = (s.highlightTerms || []).join("\n");
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
+  renderSoundOptions(Boolean(s.secretSounds), s.liveSoundId);
   $("#set-volume").value = s.soundVolume;
 }
 
@@ -387,6 +418,13 @@ $("#set-terms").addEventListener("change", (e) =>
 );
 $("#set-notify").addEventListener("change", (e) => saveSetting("liveNotifications", e.target.checked));
 $("#set-sound").addEventListener("change", (e) => saveSetting("liveSound", e.target.checked));
+$("#set-sound-id").addEventListener("change", (e) => {
+  saveSetting("liveSoundId", e.target.value);
+  Sounds.play(e.target.value, Number($("#set-volume").value));
+});
+$("#set-sound-test").addEventListener("click", () =>
+  Sounds.play($("#set-sound-id").value, Number($("#set-volume").value))
+);
 $("#set-volume").addEventListener("change", (e) => saveSetting("soundVolume", Number(e.target.value)));
 
 $("#export").addEventListener("click", async () => {

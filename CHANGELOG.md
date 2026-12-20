@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.12] – 2026-12-20
+
+### Hinzugefügt
+- Wählbare Live-Search-Sounds passend zu allen 5 aktiven Skins (*Klassisch · Orb-Glocke*, *Minimal · Sanfter Ping*, *PoB-Stil · Doppel-Klick*, *Pixel-RPG · 8-Bit Fanfare*, *Decker · Cyberdeck-Ping*) inkl. **▶ Test**-Button in **⚙ → Live-Alarme**
+- Vermerk in Code und `README.md`, für kommende Skins ebenfalls passende Live-Alarm-Sounds zu erstellen
+
 ## [0.6.11] – 2026-12-20
 
 ### Geändert

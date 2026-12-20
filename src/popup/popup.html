@@ -100,6 +100,10 @@
           <h2 class="set-title">Live-Alarme</h2>
           <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei neuen Treffern</label>
           <label class="check"><input type="checkbox" id="set-sound" /> Signalton abspielen</label>
+          <div id="sound-picker" class="row-form" style="margin:8px 0">
+            <select id="set-sound-id" aria-label="Live-Ticker-Sound"></select>
+            <button type="button" id="set-sound-test" class="ghost" title="Sound anhören">▶ Test</button>
+          </div>
           <label class="range">Lautstärke <input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
         </div>
 
@@ -155,6 +159,7 @@
     <script src="../lib/storage.js"></script>
     <script src="../lib/update.js"></script>
     <script src="../lib/skins.js"></script>
+    <script src="../lib/sounds.js"></script>
     <script src="../lib/pob.js"></script>
     <script src="../lib/ascendancy.js"></script>
     <script src="../lib/trade-site.js"></script>

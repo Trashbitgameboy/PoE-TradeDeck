@@ -10,6 +10,8 @@
     settings: {
       liveNotifications: true,
       liveSound: true,
+      liveSoundId: "beep",
+      secretSounds: false,
       soundVolume: 0.5,
       highlightMods: true,
       highlightTerms: [], // extra words to always highlight, e.g. "maximum Life"
