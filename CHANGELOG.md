@@ -4,6 +4,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+### Entfernt
+- Der schwebende Button „★ Suche speichern“ unten rechts auf der Trade-Seite und sein kleines Speichern-Fenster. Gespeichert wird über „★ Aktuelle Suche speichern“ in der Seitenleiste
+
 ## [0.6.0] – 2026-12-20
 
 ### Hinzugefügt
