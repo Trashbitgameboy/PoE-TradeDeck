@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.38] – 2026-12-20
+
+### Behoben
+- **Stat-Werte im Live-Tracker kommen jetzt an:** Die Trade-Seite zeichnet die Mod-Zeilen eines Live-Treffers teils erst kurz nach dem Treffer selbst – die Werte wurden deshalb leer (`null`) gespeichert. TradeDeck liest sie jetzt bis zu 5 Sekunden lang nach und reicht sie zum gespeicherten Treffer nach; der Pin („Beste Werte“ / „Preis-Leistung“) rechnet dann mit den echten Werten. Findet TradeDeck gar keine Werte, steht in der Konsole der Trade-Seite `[TradeDeck] Live-Treffer ohne Stat-Werte` mit den erkannten Filtern und Mod-Zeilen
+- **„Kopieren“ des Update-Helfer-Befehls klappt zuverlässig:** Im eingedockten Modus durfte das TradeDeck-iframe nicht in die Zwischenablage schreiben, der Klick verpuffte still. Das iframe hat jetzt die Berechtigung, zusätzlich gibt es einen Ersatzweg; klappt beides nicht, wird der Befehl markiert und der Button sagt „Bitte markieren + Strg+C“
+
 ## [0.6.37] – 2026-12-20
 
 ### Behoben

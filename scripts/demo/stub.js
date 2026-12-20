@@ -195,6 +195,9 @@
           if (window.TDStore) window.TDStore.addLiveHit({ ...hit, tabId: 1 });
           else demo.storage.local.set({ liveHits: [{ id: `lh-${Date.now()}`, tabId: 1, time: Date.now(), ...msg }, ...(data.liveHits || [])].slice(0, 50) });
         }
+        if (msg?.type === "live-hit-stats" && window.TDStore) {
+          window.TDStore.setLiveHitStats(msg.rowId, msg.search, msg.stats);
+        }
         return demo._onNotify(msg);
       },
       id: "abcdefghijklmnopabcdefghijklmnop",

@@ -151,6 +151,10 @@
       }
     }
     const wantSound = Boolean(state.settings.liveSound);
+    const stats = getSearchedStatValues(row);
+    // The trade site can render the mod lines a moment after the row itself:
+    // read the stats again shortly afterwards and hand them in late.
+    if (!stats) retryLiveHitStats(row, id, page.canonical);
     Promise.resolve(
       chrome.runtime.sendMessage({
         type: "live-hit",
@@ -162,7 +166,7 @@
         seller: getSeller(row),
         url: location.href,
         search: page.canonical,
-        stats: getSearchedStatValues(row),
+        stats,
         ninja,
         notify: Boolean(state.settings.liveNotifications),
         sound: wantSound
@@ -175,6 +179,22 @@
       .catch(() => {
         if (wantSound) playAlertSound();
       });
+  }
+
+  function retryLiveHitStats(row, rowId, search, delays = [250, 800, 2000, 5000]) {
+    if (!delays.length) {
+      console.info("[TradeDeck] Live-Treffer ohne Stat-Werte", {
+        rowId,
+        searched: currentSearchedStats(),
+        lines: getModLines(row).map(getModText)
+      });
+      return;
+    }
+    setTimeout(() => {
+      const stats = row.isConnected ? getSearchedStatValues(row) : null;
+      if (!stats) return retryLiveHitStats(row, rowId, search, delays.slice(1));
+      chrome.runtime.sendMessage({ type: "live-hit-stats", rowId, search, stats })?.catch?.(() => {});
+    }, delays[0]);
   }
 
   function scanRows() {
@@ -706,7 +726,7 @@
       iframe.id = "td-dock-iframe";
       iframe.title = "PoE TradeDeck";
       iframe.setAttribute("allowtransparency", "true");
-      iframe.allow = "autoplay";
+      iframe.allow = "autoplay; clipboard-write";
       iframe.src = chrome.runtime.getURL("popup/popup.html?view=dock");
       wrap.append(iframe);
       document.body.appendChild(wrap);

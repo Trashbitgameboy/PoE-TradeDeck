@@ -221,6 +221,19 @@
         return kept;
       });
     },
+    /** Attach stat values that were read after the hit was stored. Returns true if the hit was found. */
+    async setLiveHitStats(rowId, search, stats) {
+      if (!rowId || !stats) return false;
+      let found = false;
+      await update("liveHits", (list) =>
+        (list || []).map((h) => {
+          if (h.rowId !== rowId || (search && h.search && h.search !== search) || h.stats) return h;
+          found = true;
+          return { ...h, stats };
+        })
+      );
+      return found;
+    },
     async pruneLiveHits(maxAgeSec, mode) {
       if (!(maxAgeSec > 0)) return;
       const pinMode = mode || (await pinModeOf());

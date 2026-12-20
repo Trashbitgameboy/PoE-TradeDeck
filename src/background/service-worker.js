@@ -314,6 +314,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
     return true;
   }
+  if (msg?.type === "live-hit-stats") {
+    // Late stat values of a hit; the hit itself may still be on its way into storage.
+    const stats = cleanStats(msg.stats);
+    const search = typeof msg.search === "string" ? msg.search : "";
+    const rowId = typeof msg.rowId === "string" ? msg.rowId : "";
+    TDStore.setLiveHitStats(rowId, search, stats)
+      .then((found) => (found ? true : new Promise((r) => setTimeout(r, 600)).then(() => TDStore.setLiveHitStats(rowId, search, stats))))
+      .catch(() => {});
+    return;
+  }
   if (msg?.type !== "live-hit") return;
   const tabId = sender.tab?.id;
   TDStore.addLiveHit({

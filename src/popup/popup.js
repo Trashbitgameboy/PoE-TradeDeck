@@ -1307,8 +1307,15 @@ async function pingHelper() {
           className: "ghost tiny",
           textContent: "Kopieren",
           onclick: async (e) => {
-            await navigator.clipboard.writeText(cmd);
-            e.target.textContent = "Kopiert ✓";
+            const btn = e.currentTarget;
+            const ok = await copyText(cmd);
+            btn.textContent = ok ? "Kopiert ✓" : "Bitte markieren + Strg+C";
+            if (!ok) {
+              // Last resort: select the command so the user can copy it by hand.
+              const code = btn.closest("#helper-status")?.querySelector(".helper-cmd");
+              if (code) getSelection().selectAllChildren(code);
+            }
+            setTimeout(() => (btn.textContent = "Kopieren"), 2500);
           }
         }),
         el("button", {
@@ -1331,6 +1338,34 @@ async function pingHelper() {
   $("#update-auto").hidden = !helper;
   $("#update-manual").hidden = Boolean(helper);
   $("#update-howto").hidden = Boolean(helper);
+}
+
+/**
+ * Copy text to the clipboard. The async Clipboard API can fail (docked iframe
+ * without clipboard permission, document not focused), so fall back to the
+ * classic hidden-textarea + execCommand("copy") route. Returns true on success.
+ */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    /* fall through to the legacy route */
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+  document.body.append(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
 }
 
 async function installUpdate() {
