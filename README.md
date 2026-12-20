@@ -60,10 +60,10 @@ Eine entpackt geladene Erweiterung kann sich nicht selbst aktualisieren. Dafür 
 1. In TradeDeck unter **⚙ → Updates** den angezeigten Befehl kopieren. Er enthält die ID deiner Installation.
 2. Im Terminal bzw. PowerShell im TradeDeck-Ordner ausführen:
    - Windows: `powershell -ExecutionPolicy Bypass -File tools\updater\install.ps1 -Id abcd…`
-   - macOS / Linux: `python3 tools/updater/install.py --id abcd…`
+   - macOS / Linux: `sh tools/updater/install.sh --id abcd…`
 3. In den Einstellungen auf **↻ Verbindung prüfen** klicken – dort steht dann „Update-Helfer verbunden ✓“. Ein neues Release installierst du mit **⬇ Jetzt installieren**, oder du setzt das Häkchen **Updates automatisch installieren**. Offene Trade-Tabs laden nach dem Update automatisch neu.
 
-Bei einem Git-Klon führt der Helfer `git pull --ff-only` aus, sonst lädt er die Release-ZIP von GitHub und entpackt sie über den Ordner. Hat der Klon eigene Änderungen, bricht er ab. Entfernen: `python3 tools/updater/install.py --uninstall` bzw. unter Windows `powershell -ExecutionPolicy Bypass -File tools\updater\install.ps1 -Uninstall`.
+Bei einem Git-Klon führt der Helfer `git pull --ff-only` aus, sonst lädt er die Release-ZIP von GitHub und entpackt sie über den Ordner. Hat der Klon eigene Änderungen, bricht er ab. Entfernen: `sh tools/updater/install.sh --uninstall` bzw. unter Windows `powershell -ExecutionPolicy Bypass -File tools\updater\install.ps1 -Uninstall`.
 
 ## Entwicklung
 

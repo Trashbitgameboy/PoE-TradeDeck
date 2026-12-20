@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.6.8] – 2026-12-20
+
+### Hinzugefügt
+- macOS/Linux-Installer `tools/updater/install.sh` (`sh tools/updater/install.sh --id …`): installiert den Update-Helfer nach `~/Library/Application Support/PoE-TradeDeck/` bzw. `~/.local/share/poe-tradedeck/` mit festem `python3`-Pfad und ohne Quarantäne-Flag (behebt „Native host has exited.“ auf macOS)
+- Versionsnummer (`v0.6.8`) direkt im Header neben „TradeDeck“ (für alle 5 Skins gestaltet)
+- Button „App zurücksetzen“ in den Einstellungen, der alle Suchen, Ordner, Einstellungen und Caches auf die Standardwerte zurücksetzt
+
 ## [0.6.7] – 2026-12-20
 
 ### Hinzugefügt

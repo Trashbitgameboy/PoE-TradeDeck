@@ -113,6 +113,17 @@ body.is-panel .pob-items {
   text-shadow: 0 0 6px #000;
 }
 
+.app-ver {
+  margin-left: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  text-shadow: none;
+  opacity: 0.85;
+}
+
 .item-head::before,
 .item-head::after {
   content: "";
@@ -2187,6 +2198,40 @@ body[data-skin="classic"] {
 [data-skin="classic"] .check input {
   accent-color: var(--line-hi);
 }
+[data-skin="pixel"] .app-ver {
+  font-size: 9px;
+  color: #94b0c2;
+  text-shadow: none;
+}
+
+[data-skin="decker"] .app-ver {
+  margin-right: 4px;
+  color: var(--neon);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
+}
+
+[data-skin="classic"] .app-ver {
+  color: #9d8b70;
+}
+
+button.danger {
+  border-color: rgba(210, 68, 47, 0.55);
+  color: #e0705a;
+}
+
+button.danger:hover {
+  border-color: #e0705a;
+  color: #ff9c8a;
+}
+
+[data-skin="decker"] button.danger {
+  border-color: rgba(255, 59, 92, 0.6);
+  color: var(--red);
+}
+
 [data-skin="classic"] .tool-row button[aria-expanded="true"] {
   border-color: var(--line-hi);
   color: var(--bright);

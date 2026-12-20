@@ -122,6 +122,9 @@
         },
         async remove(key) {
           (Array.isArray(key) ? key : [key]).forEach((k) => delete data[k]);
+        },
+        async clear() {
+          Object.keys(data).forEach((k) => delete data[k]);
         }
       },
       onChanged: { addListener: (fn) => listeners.push(fn) }

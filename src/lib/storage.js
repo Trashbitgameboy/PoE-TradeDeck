@@ -58,6 +58,12 @@
       await update("folders", (list) => list.filter((f) => f.name !== from));
     },
 
+    // Full reset: clear all local data, settings and caches back to defaults.
+    async resetAll() {
+      await chrome.storage.local.clear();
+      await chrome.storage.local.set(structuredClone(DEFAULTS));
+    },
+
     // Backup
     async exportAll() {
       // Only user data – cached poe.ninja snapshots are left out.

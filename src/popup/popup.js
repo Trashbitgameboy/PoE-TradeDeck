@@ -412,6 +412,18 @@ $("#import").addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
+$("#reset-app").addEventListener("click", async (e) => {
+  const ok = confirm(
+    "TradeDeck komplett zurücksetzen?\n\nAlle gespeicherten Suchen, Ordner, Einstellungen und Zwischenspeicher werden gelöscht."
+  );
+  if (!ok) return;
+  await Store.resetAll();
+  await Promise.all([renderSearches(), renderSettings(), renderUpdate()]);
+  const btn = e.currentTarget;
+  btn.textContent = "Zurückgesetzt ✓";
+  setTimeout(() => (btn.textContent = "App zurücksetzen"), 2500);
+});
+
 // Keep the lists in sync when the trade page changes data while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
@@ -563,7 +575,7 @@ async function pingHelper() {
     const windows = /win/i.test(navigator.userAgentData?.platform || navigator.platform || "");
     const cmd = windows
       ? `powershell -ExecutionPolicy Bypass -File tools\\updater\\install.ps1 -Id ${chrome.runtime.id}`
-      : `python3 tools/updater/install.py --id ${chrome.runtime.id}`;
+      : `sh tools/updater/install.sh --id ${chrome.runtime.id}`;
     $("#helper-status").replaceChildren(
       windows
         ? "Update-Helfer nicht eingerichtet (kein Python nötig). Einmalig in PowerShell/CMD im TradeDeck-Ordner ausführen:"
@@ -646,6 +658,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // ---------- boot ----------
 (async () => {
+  const verEl = $("#app-ver");
+  if (verEl) verEl.textContent = `v${Update.current()}`;
   await refreshActivePage();
   await Promise.all([renderSearches(), renderSettings()]);
   const { updateCheck } = await Store.get("settings");

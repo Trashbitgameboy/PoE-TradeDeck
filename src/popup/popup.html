@@ -7,7 +7,7 @@
   </head>
   <body>
     <header class="top">
-      <h1 class="item-head"><span>TradeDeck</span></h1>
+      <h1 class="item-head"><span>TradeDeck</span><small id="app-ver" class="app-ver"></small></h1>
       <p id="page-badge" class="badge" hidden></p>
     </header>
 
@@ -108,6 +108,9 @@
         <div class="backup">
           <button id="export" class="ghost">Sicherung exportieren</button>
           <label class="ghost file">Sicherung importieren<input type="file" id="import" accept="application/json" hidden /></label>
+        </div>
+        <div class="backup">
+          <button type="button" id="reset-app" class="ghost danger">App zurücksetzen</button>
         </div>
         <p class="hint small">Preisdaten: <a href="https://poe.ninja" target="_blank" rel="noopener">poe.ninja</a> (zwischengespeichert, PoE 1 alle 15 Min., PoE 2 stündlich).</p>
         <p class="hint small">PoE TradeDeck ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games.</p>
