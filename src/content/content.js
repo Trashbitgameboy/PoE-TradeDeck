@@ -16,6 +16,7 @@
     getSearchedStats,
     getModLines,
     getModText,
+    getDefences,
     addStatFilter,
     removeStatFilter,
     getSearchName,
@@ -38,6 +39,7 @@
     liveArmedFor: null, // canonical URL of the live search whose first batch is done
     urlStats: { key: null, ids: [] }, // stat filter ids packed into the search URL
     build: null, // { name, data } – build of the active folder (see lib/build.js)
+    savedId: null, // saved search that this page shows (for its price history)
     // Upgrade search (weighted sum): weights of the current search, stat texts for them,
     // and the score of the compare item chosen in the side panel.
     upgrade: { key: null, body: null, weights: [], min: null, texts: {}, labels: {}, base: null, baseLabel: "" },
@@ -59,8 +61,14 @@
     state.build = data && (!page || data.game === page.game) ? { name, data } : null;
   }
 
+  async function loadSavedId() {
+    const url = info()?.canonical;
+    state.savedId = (await Store.get("searches")).find((s) => s.url === url)?.id || null;
+  }
+
   async function loadState() {
     await loadActiveBuild();
+    await loadSavedId();
     state.settings = await Store.get("settings");
     state.settings.panelPosition = normalizeDock(state.settings.panelPosition);
     document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
@@ -420,24 +428,23 @@
       loadActiveBuild().then(queueHighlight);
     }
     const b = state.build;
-    const estimate = b && !state.upgrade.weights.length;
-    if (!estimate) {
+    // With PoB weights the exact score counts; the estimate then only adds the warnings.
+    const exact = state.upgrade.weights.length > 0;
+    if (!b) {
       document.querySelectorAll(".td-build").forEach((n) => n.remove());
     }
     updateBuildBar(rows);
-    if (!estimate) return;
+    if (!b) return;
 
     for (const row of rows) {
-      const lines = rowData(row).lines.filter((l) => !l.extra);
-      const typeLine = text(row.querySelector(SELECTORS.typeLine)) || getItem(row);
-      const res = Build.compare(b.data, lines, typeLine, normalizeStat, modLineValue);
+      const res = rowCompare(row);
       let badge = row.querySelector(".td-build");
-      if (!res || (!res.ehp && !res.dps.trend)) {
+      if (!res || (exact ? !res.warnings.length : !res.ehp && !res.dps.trend)) {
         badge?.remove();
         continue;
       }
       const pct = res.ehp ? Math.round(res.ehp.pct * 10) / 10 : null;
-      const key = JSON.stringify([b.name, res.label, pct, res.dps.trend]);
+      const key = JSON.stringify([b.name, res.label, pct, res.dps.trend, res.warnings, exact]);
       if (!badge) {
         badge = document.createElement("div");
         badge.className = "td-build";
@@ -454,14 +461,17 @@
         sp.textContent = `${label} ${value}`;
         return sp;
       };
+      const warn = res.warnings.length ? part("td-build--warn", "⚠", res.warnings.join(" · ")) : null;
+      if (warn) warn.title = "Mit diesem Tausch fällt die Resistenz unter dein Cap.";
       const parts = [];
-      if (pct !== null && (Math.abs(pct) >= 0.5 || res.ehp.parts.length)) {
+      if (!exact && pct !== null && (Math.abs(pct) >= 0.5 || res.ehp.parts.length)) {
         const dir = Math.abs(pct) < 0.5 ? "eq" : pct > 0 ? "up" : "down";
         const val = dir === "eq" ? "± 0 %" : `${pct > 0 ? "▲ +" : "▼ −"}${Math.abs(pct).toLocaleString("de-DE")} %`;
         parts.push(part(`td-build--${dir}`, "🛡 EHP", val));
       }
       const t = res.dps.trend;
-      parts.push(part(`td-build--${t > 0 ? "up" : t < 0 ? "down" : "eq"} td-build-trend`, "⚔ DPS", t > 0 ? "▲" : t < 0 ? "▼" : "±"));
+      if (!exact) parts.push(part(`td-build--${t > 0 ? "up" : t < 0 ? "down" : "eq"} td-build-trend`, "⚔ DPS", t > 0 ? "▲" : t < 0 ? "▼" : "±"));
+      if (warn) parts.push(warn);
       badge.replaceChildren(...parts);
       badge.title = [
         `Vergleich mit deinem Item: ${res.label}`,
@@ -475,6 +485,76 @@
         "Genau: in PoB „Trade for these items“ öffnen – TradeDeck rechnet dann mit den PoB-Gewichten."
       ].join("\n");
     }
+  }
+
+  /** Estimate of a row against the active build (see TDBuild.compare), or null. */
+  function rowCompare(row) {
+    if (!state.build) return null;
+    const data = rowData(row);
+    const typeLine = text(row.querySelector(SELECTORS.typeLine)) || getItem(row);
+    data.defences ||= getDefences(row);
+    const lines = data.lines.filter((l) => !l.extra);
+    return Build.compare(state.build.data, lines, typeLine, normalizeStat, modLineValue, data.defences);
+  }
+
+  /** How much better a listing is than your item ({ pct, dpsUp }), or null if unknown. */
+  function rowGain(row) {
+    const u = state.upgrade;
+    if (!u.weights.length) return Build.gain(rowCompare(row));
+    if (!(u.base > 0) || !rowData(row).lines.length) return null;
+    return Build.gain(null, { score: rowUpgradeScore(row)?.score ?? 0, base: u.base });
+  }
+
+  /** Marks the listing with the most improvement per price. */
+  function renderValue(rows) {
+    const game = info()?.game;
+    let best = null;
+    const visible = rows.filter((r) => !r.classList.contains("td-hide-non-instant"));
+    if (visible.length > 1) {
+      for (const row of visible) {
+        const gain = rowGain(row);
+        if (!gain || !(gain.pct >= 0.5)) continue;
+        const price = state.ninja
+          ? Number(row.dataset.tdValue)
+          : Store.hitPriceValue({ price: rowData(row).price, game });
+        if (!(price > 0)) continue;
+        const ratio = gain.pct / price;
+        if (!best || ratio > best.ratio) best = { row, ratio, pct: gain.pct };
+      }
+    }
+    for (const row of rows) {
+      const on = best?.row === row;
+      let tag = row.querySelector(".td-value-tag");
+      if (on && !tag) {
+        tag = document.createElement("div");
+        tag.className = "td-value-tag";
+        tag.textContent = "★ Bestes Upgrade je Preis";
+        row.classList.add("td-value-row");
+        row.append(tag);
+      } else if (!on && tag) {
+        tag.remove();
+        row.classList.remove("td-value-row");
+      }
+      if (on) tag.title = `+${Math.round(best.pct)} % gegenüber deinem Item, je Preis das beste Angebot auf dieser Seite`;
+    }
+  }
+
+  /** Cheapest price seen today on the page of a saved search. */
+  let recordedPrice = "";
+  function recordPrice(rows) {
+    const snap = state.ninja;
+    // Only once the page has settled on this search (rows of the previous one are gone).
+    if (!snap || !state.savedId || state.liveArmedFor !== info()?.canonical) return;
+    let min = null;
+    for (const row of rows) {
+      if (row.classList.contains("td-hide-non-instant")) continue;
+      const v = Number(row.dataset.tdValue);
+      if (v > 0 && (min === null || v < min)) min = v;
+    }
+    const key = `${state.savedId}|${min}`;
+    if (min === null || key === recordedPrice) return;
+    recordedPrice = key;
+    Store.addPrice(state.savedId, { v: min, cur: snap.primary, label: Pricing.formatPrimary(min, snap) }).catch(() => {});
   }
 
   function updateBuildBar(rows) {
@@ -568,7 +648,28 @@
         ninja = { price: Pricing.formatPrimary(nv, snap), pct, cls };
       }
     }
-    const wantSound = Boolean(state.settings.liveSound);
+    announceHit(row, page, ninja, priceVal);
+  }
+
+  /**
+   * Stores a Live hit and rings for it. With "only upgrades" on, hits that are not
+   * good enough still show up in the Tracker, but stay silent.
+   */
+  function announceHit(row, page, ninja, priceVal, waits = [300, 900]) {
+    const id = row.dataset.id;
+    let alert = true;
+    if (state.settings.liveUpgradeOnly && (state.build || state.upgrade.weights.length)) {
+      // The mod lines can render a moment after the row: decide once they are there.
+      if (!rowData(row).lines.length && waits.length) {
+        setTimeout(() => {
+          rowCache.delete(row);
+          announceHit(row, page, ninja, priceVal, waits.slice(1));
+        }, waits[0]);
+        return;
+      }
+      alert = Build.worthAlert(rowGain(row), Number(state.settings.liveUpgradeMin) || 0);
+    }
+    const wantSound = alert && Boolean(state.settings.liveSound);
     const stats = getSearchedStatValues(row);
     const wscore = rowUpgradeScore(row)?.score ?? null;
     // The trade site can render the mod lines a moment after the row itself:
@@ -588,7 +689,7 @@
         stats,
         wscore,
         ninja,
-        notify: Boolean(state.settings.liveNotifications),
+        notify: alert && Boolean(state.settings.liveNotifications),
         sound: wantSound
       })
     )
@@ -1067,6 +1168,8 @@
     priceAll(rows);
     renderUpgrade(rows);
     renderBuild(rows);
+    renderValue(rows);
+    recordPrice(rows);
   }
 
   // ---------- fuzzy search: auto "~" in the site's search inputs ----------
@@ -1384,7 +1487,7 @@
   // Badges, bars and popovers TradeDeck adds. Changes inside them (or adding/removing
   // them) must not start another pass over all results.
   const OWN_SEL =
-    ".td-price, .td-price-inline, .td-wscore, .td-cheapest-tag, .td-ws-best-tag, .td-mod-acts, [id^='td-'], [class*='td-dock']";
+    ".td-price, .td-price-inline, .td-wscore, .td-build, .td-value-tag, .td-cheapest-tag, .td-ws-best-tag, .td-mod-acts, [id^='td-'], [class*='td-dock']";
   const isOwnNode = (n) =>
     n.nodeType === 1 ? n.matches(OWN_SEL) : Boolean(n.parentElement?.closest(OWN_SEL));
   function isOwnMutation(rec) {
@@ -1406,7 +1509,9 @@
       const target = info()?.canonical ?? null;
       state.liveArmedFor = null;
       setTimeout(() => {
-        if (info()?.canonical === target) state.liveArmedFor = target;
+        if (info()?.canonical !== target) return;
+        state.liveArmedFor = target;
+        queueHighlight();
       }, 1500);
     };
     arm();
@@ -1435,6 +1540,7 @@
       if (current !== lastSearch) {
         lastSearch = current;
         arm();
+        loadSavedId();
         loadNinja();
         loadUrlStatIds();
         setTimeout(() => maybeEnforceInstantDropdown(), 300);
@@ -1451,6 +1557,7 @@
         document.querySelectorAll(".td-build").forEach((n) => n.remove());
         queueHighlight();
       }
+      if (area === "local" && changes.searches) await loadSavedId();
       if (area === "local" && changes.searches && state.upgrade.weights.length) {
         await loadUpgradeBase();
         queueHighlight();

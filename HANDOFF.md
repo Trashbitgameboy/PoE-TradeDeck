@@ -48,7 +48,7 @@ Vereinbarter Ansatz (der Nutzer hat die Kombination aus 1 und 2 gewählt):
 3. **PlayerStat-Namen:** Am PoB2-Quellcode bestätigt. Offen ist ein Test mit einem echten Export.
    `Spec:LifeInc`/`Spec:EnergyShieldInc` enthalten nur die Boni aus dem Baum, die Schätzung ist
    dort also grob.
-4. **EHP-Schätzung** ignoriert Armour, Evasion, Block und Suppression. Möglicher Ausbau: Basis-Defenses aus den Item-Eigenschaften der Trade-Seite.
+4. **EHP-Schätzung** rechnet Armour/Evasion/ES der Items mit (an PoBs Werten kalibriert, grob). Block und Suppression fehlen. Offen: Liest `getDefences` die Werte auf der echten Trade-Seite (PoE 1 und 2)?
 5. **Maxroll:** Es gibt keine öffentliche API, der Nutzer nimmt den PoB-Export. **poe.ninja-Charakterseiten** (`/builds/…`) werden ebenfalls nicht gelesen, nur `poe.ninja/pob/…`.
 6. Vor dem Mergen gilt die Gewohnheit des Nutzers: **zuerst Demo bzw. Screenshots zeigen, erst nach OK pushen und releasen** (Version erhöhen, CHANGELOG „Unreleased“ → neue Version, Commit „Release X.Y.Z: …“ auf `main`; der Release-Workflow baut dann automatisch).
 

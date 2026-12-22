@@ -57,7 +57,14 @@
         <div class="tool-row">
           <button type="button" id="folder-new" class="ghost">+ Neuer Ordner</button>
           <button type="button" id="pob-toggle" class="ghost" aria-expanded="false">PoB importieren</button>
+          <button type="button" id="share-toggle" class="ghost" title="Geteilten Ordner importieren">⇩ Ordner</button>
         </div>
+        <details id="share" class="share">
+          <summary>Ordner importieren / teilen</summary>
+          <textarea id="share-input" rows="3" spellcheck="false" placeholder="Ordner-Code (TD1-…) einfügen" aria-label="Ordner-Code"></textarea>
+          <button type="button" id="share-load" class="primary">Importieren</button>
+          <p id="share-status" class="hint small" role="status"></p>
+        </details>
         <details id="pob">
           <summary>PoB importieren</summary>
           <textarea id="pob-input" rows="2" spellcheck="false" placeholder="pobb.in-, pastebin- oder poe.ninja-Link oder PoB-Code"></textarea>
@@ -143,6 +150,12 @@
           <h2 class="set-title">Live-Alarme</h2>
           <label class="check"><input type="checkbox" id="set-notify" /> Desktop-Benachrichtigung bei neuen Treffern</label>
           <label class="check"><input type="checkbox" id="set-sound" /> Signalton abspielen</label>
+          <label class="check"><input type="checkbox" id="set-upgrade-only" /> Nur bei Upgrades alarmieren</label>
+          <label class="select">
+            Mindestens besser um (%)
+            <input type="number" id="set-upgrade-min" min="0" max="1000" step="1" style="width:92px;text-align:right" />
+          </label>
+          <p class="hint small" style="margin:-4px 0 4px">Braucht einen aktiven Build oder eine gewichtete Suche mit Vergleichs-Item. Andere Treffer stehen still im Tracker.</p>
           <div id="sound-picker" class="row-form" style="margin:8px 0">
             <select id="set-sound-id" aria-label="Live-Ticker-Sound"></select>
             <button type="button" id="set-sound-test" class="ghost" title="Sound anhören">▶ Test</button>
@@ -214,6 +227,8 @@
     <script src="../lib/trade-site.js"></script>
     <script src="../lib/upgrade.js"></script>
     <script src="../lib/build.js"></script>
+    <script src="../lib/share.js"></script>
+    <script src="extras.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

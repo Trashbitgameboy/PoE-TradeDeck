@@ -118,7 +118,14 @@
         .filter((l) => !META.test(l) && !/^(corrupted|mirrored|split)$/i.test(l))
         .forEach((l) => explicits.push(clean(l)));
     }
+    // Armour / Evasion / Energy Shield as PoB shows them on the item (incl. local mods).
+    const prop = (label) => {
+      const l = rest.find((x) => new RegExp(`^${label}: *\\d+`, "i").test(x));
+      return l ? parseInt(l.split(":")[1], 10) : 0;
+    };
+
     return {
+      defences: { armour: prop("Armour"), evasion: prop("Evasion"), es: prop("Energy Shield") },
       rarity,
       name: name || base,
       base,

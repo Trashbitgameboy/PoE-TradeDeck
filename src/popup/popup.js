@@ -149,12 +149,13 @@ async function toggleFolderCollapsed(name) {
 }
 
 async function renderSearches() {
-  const [all, folders, collapsed, { activeLive }, activeBuild] = await Promise.all([
+  const [all, folders, collapsed, { activeLive }, activeBuild, history] = await Promise.all([
     Store.get("searches"),
     Store.get("folders"),
     getCollapsedFolders(),
     chrome.storage.local.get("activeLive"),
-    Store.get("activeBuild")
+    Store.get("activeBuild"),
+    Store.get("priceHistory")
   ]);
   const liveMap = activeLive && typeof activeLive === "object" ? activeLive : {};
   const activeLiveCount = Object.keys(liveMap).length;
@@ -258,6 +259,7 @@ async function renderSearches() {
           onclick: () => openFolderDialog(folder)
         })
       );
+      head.append(globalThis.TDExtras.shareButton(folder, meta.get(folder), items));
       if (!items.length) {
         head.append(
           el("button", {
@@ -308,9 +310,12 @@ async function renderSearches() {
             className: "folder-build-nums",
             textContent: nums.join(" · ") || fb.title.replace(/^PoB:\s*/, ""),
             title: `${fb.title.replace(/^PoB:\s*/, "")} · ${fb.items.length} Items · geladen ${new Date(fb.loadedAt).toLocaleString("de-DE")}`
-          })
+          }),
+          globalThis.TDExtras.shopButton(folder, meta.get(folder))
         )
       );
+      const shop = globalThis.TDExtras.shopPanel(folder, meta.get(folder));
+      if (shop) box.append(shop);
     }
     if (isCollapsed) return;
 
@@ -356,7 +361,8 @@ async function renderSearches() {
             s.upgrade?.current?.score > 0
               ? el("span", { className: "price-cap up-cap", textContent: `Dein Item Σ ${fmtScore(s.upgrade.current.score)}` })
               : null
-          )
+          ),
+          globalThis.TDExtras.priceLine(history[s.id])
         ),
         s.upgrade
           ? el("button", {
@@ -1199,6 +1205,8 @@ async function renderSettings() {
   $("#set-update").checked = s.updateCheck;
   $("#set-notify").checked = s.liveNotifications;
   $("#set-sound").checked = s.liveSound;
+  $("#set-upgrade-only").checked = Boolean(s.liveUpgradeOnly);
+  if (document.activeElement !== $("#set-upgrade-min")) $("#set-upgrade-min").value = String(s.liveUpgradeMin ?? 5);
   renderSoundOptions(Boolean(s.secretSounds), s.liveSoundId);
   $("#set-volume").value = s.soundVolume;
   const expireEl = $("#set-tracker-expire");
@@ -1208,6 +1216,10 @@ async function renderSettings() {
 }
 
 const saveSetting = (key, value) => Store.update("settings", (s) => ({ ...s, [key]: value }));
+$("#set-upgrade-only").addEventListener("change", (e) => saveSetting("liveUpgradeOnly", e.target.checked));
+$("#set-upgrade-min").addEventListener("change", (e) =>
+  saveSetting("liveUpgradeMin", Math.min(1000, Math.max(0, Number(e.target.value) || 0)))
+);
 $("#set-dock").addEventListener("change", async (e) => {
   const pos = e.target.value === "left" || e.target.value === "window" ? e.target.value : "right";
   applyDock(pos);
@@ -1323,7 +1335,7 @@ $("#reset-app").addEventListener("click", async (e) => {
 // Keep the lists in sync when the trade page changes data while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.searches || changes.folders || changes.activeLive || changes.activeBuild) {
+  if (changes.searches || changes.folders || changes.activeLive || changes.activeBuild || changes.priceHistory) {
     renderSearches();
     renderActiveLive();
   }

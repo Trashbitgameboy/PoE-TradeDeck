@@ -43,6 +43,12 @@
       lifeInc: first(s, ["Spec:LifeInc"]),
       es: first(s, ["EnergyShield"]),
       esInc: first(s, ["Spec:EnergyShieldInc"]),
+      armour: first(s, ["Armour"]),
+      armourInc: first(s, ["Spec:ArmourInc"]),
+      physReduction: first(s, ["PhysicalDamageReduction"]),
+      evasion: first(s, ["Evasion"]),
+      evasionInc: first(s, ["Spec:EvasionInc"]),
+      evadeChance: first(s, ["MeleeEvadeChance", "EvadeChance"]),
       res
     };
   }
@@ -208,6 +214,18 @@
     return score;
   }
 
+  // ---------- armour and evasion ----------
+  // Calibrated on the build's own numbers from PoB: the current reduction / evade chance
+  // tells the constant of the formula x / (x + c), the new total is put into it.
+  // Without that number a typical constant is used. Rough by design.
+  const curve = (total, chance, fallback) =>
+    total > 0 && chance > 0 && chance < 100 ? (total * (100 - chance)) / chance : fallback;
+
+  /** Change of the character's armour / evasion total when the item's value changes by delta. */
+  function newTotal(total, inc, delta) {
+    return Math.max(0, total + delta * (1 + (inc ?? 0) / 100));
+  }
+
   // ---------- comparison ----------
   /**
    * EHP factor when the worn item's lines are swapped for the listing's lines.
@@ -216,16 +234,26 @@
    * current value plus over-cap decides how much a loss hurts). The four damage types
    * count equally. Returns { factor, parts } or null without build numbers.
    */
-  function ehpChange(sum, worn, cand) {
+  function ehpChange(sum, worn, cand, wornProps = null, candProps = null) {
     if (!sum || !(sum.life > 0 || sum.es > 0)) return null;
     const parts = [];
+    const warnings = [];
+    // Item properties (armour pieces): their energy shield already contains the local mods.
+    const props = wornProps && candProps;
+    if (props && (wornProps.es || candProps.es)) {
+      worn = { ...worn, es: wornProps.es || 0, esInc: 0 };
+      cand = { ...cand, es: candProps.es || 0, esInc: 0 };
+    }
     const pool = (sum.life || 0) + (sum.es || 0);
     const lifeInc = sum.lifeInc ?? 100;
     const esInc = sum.esInc ?? 100;
     const lifeBase = (sum.life || 0) / (1 + lifeInc / 100);
     const esBase = (sum.es || 0) / (1 + esInc / 100);
     const dLife = (cand.life - worn.life) * (1 + lifeInc / 100) + lifeBase * ((cand.lifeInc - worn.lifeInc) / 100);
-    const dEs = sum.es > 0 ? (cand.es - worn.es) * (1 + esInc / 100) + esBase * ((cand.esInc - worn.esInc) / 100) : 0;
+    const dEs =
+      sum.es > 0 || (props && cand.es > worn.es)
+        ? (cand.es - worn.es) * (1 + esInc / 100) + esBase * ((cand.esInc - worn.esInc) / 100)
+        : 0;
     if (Math.round(dLife)) parts.push(`Leben ${dLife > 0 ? "+" : "−"}${Math.abs(Math.round(dLife))}`);
     if (Math.round(dEs)) parts.push(`ES ${dEs > 0 ? "+" : "−"}${Math.abs(Math.round(dEs))}`);
     const poolFactor = pool > 0 ? Math.max(0.01, (pool + dLife + dEs) / pool) : 1;
@@ -244,11 +272,30 @@
       const taken = (r) => Math.max(0.01, 1 - r / 100);
       resSum += taken(now) / taken(next);
       count++;
+      if (capped && now - next >= 0.5) warnings.push(`${RES_DE[e]} ${Math.round(next)} %`);
       if (Math.round(next - now)) parts.push(`${RES_DE[e]} ${next - now > 0 ? "+" : "−"}${Math.abs(Math.round(next - now))} %`);
       else if (delta && capped) parts.push(`${RES_DE[e]} ${delta > 0 ? "+" : "−"}${Math.abs(Math.round(delta))} % (Overcap)`);
     }
+    // Armour counts like a fifth damage type (physical).
+    const dArmour = props ? (candProps.armour || 0) - (wornProps.armour || 0) : 0;
+    if (sum.armour !== null && sum.armour !== undefined) {
+      const c = curve(sum.armour, sum.physReduction, 5000);
+      const taken = (a) => 1 - Math.min(0.9, a / (a + c));
+      resSum += taken(sum.armour) / taken(newTotal(sum.armour, sum.armourInc, dArmour));
+      count++;
+    }
     const resFactor = count ? resSum / count : 1;
-    return { factor: poolFactor * resFactor, parts };
+    // Evasion only helps against part of the hits: weighted half.
+    const dEvasion = props ? (candProps.evasion || 0) - (wornProps.evasion || 0) : 0;
+    let evadeFactor = 1;
+    if (sum.evasion > 0 && dEvasion) {
+      const c = curve(sum.evasion, sum.evadeChance, 5000);
+      const hit = (v) => 1 - 0.5 * Math.min(0.95, v / (v + c));
+      evadeFactor = hit(sum.evasion) / hit(newTotal(sum.evasion, sum.evasionInc, dEvasion));
+    }
+    if (Math.round(dArmour) && sum.armour !== null) parts.push(`Rüstungswert ${dArmour > 0 ? "+" : "−"}${Math.abs(Math.round(dArmour))}`);
+    if (Math.round(dEvasion) && sum.evasion > 0) parts.push(`Ausweichen ${dEvasion > 0 ? "+" : "−"}${Math.abs(Math.round(dEvasion))}`);
+    return { factor: poolFactor * resFactor * evadeFactor, parts, warnings };
   }
 
   const SLOT_DE = {
@@ -272,7 +319,7 @@
    * Returns { slot, label, ehp: { pct, value, parts } | null, dps: { trend, delta } } or null.
    * For several possible slots (rings) the one where the listing helps most is used.
    */
-  function compare(build, listingLines, typeLine, normalize, valueOf) {
+  function compare(build, listingLines, typeLine, normalize, valueOf, listingProps = null) {
     const items = build?.items || [];
     const slots = slotsFor(typeLine, items, build?.game);
     const worn = items.filter((it) => slots.includes(it.slot));
@@ -283,7 +330,9 @@
     const options = (worn.length ? worn : [null]).map((it) => {
       const lines = it ? itemLines(it, normalize, valueOf) : [];
       const wornDef = defence(lines);
-      const e = ehpChange(sum, wornDef, candDef);
+      // Old saved builds have no item properties: then armour etc. stay out.
+      const wornProps = it ? it.defences || null : { armour: 0, evasion: 0, es: 0 };
+      const e = ehpChange(sum, wornDef, candDef, wornProps, listingProps);
       const dOff = candOff - offence(lines);
       return { it, e, dOff };
     });
@@ -294,9 +343,25 @@
       slot: best.it?.slot || slots[0],
       label: best.it ? `${best.it.slotLabel || best.it.slot}: ${best.it.name}` : `${SLOT_DE[slots[0]] || slots[0]} (leer im Build)`,
       ehp: best.e ? { pct, value: sum.ehp ? sum.ehp * best.e.factor : null, parts: best.e.parts } : null,
+      warnings: best.e?.warnings || [],
       dps: { trend: Math.abs(best.dOff) < 0.5 ? 0 : best.dOff > 0 ? 1 : -1, delta: best.dOff }
     };
   }
 
-  globalThis.TDBuild = { summary, short, slotsFor, itemLines, pobModValue, defence, offence, ehpChange, compare };
+  /**
+   * How much better a listing is, or null if nothing can be said.
+   * exact: { score, base } of a weighted search; else the result of compare().
+   * Returns { pct, dpsUp }.
+   */
+  function gain(cmp, exact) {
+    if (exact && exact.base > 0 && Number.isFinite(exact.score))
+      return { pct: ((exact.score - exact.base) / exact.base) * 100, dpsUp: false };
+    if (!cmp || (!cmp.ehp && !cmp.dps.trend)) return null;
+    return { pct: cmp.ehp ? cmp.ehp.pct : 0, dpsUp: cmp.dps.trend > 0 };
+  }
+
+  /** Should a Live hit ring? Without anything to compare: yes. */
+  const worthAlert = (g, minPct) => !g || g.pct >= minPct || g.dpsUp;
+
+  globalThis.TDBuild = { summary, short, slotsFor, itemLines, pobModValue, defence, offence, ehpChange, compare, gain, worthAlert };
 })();

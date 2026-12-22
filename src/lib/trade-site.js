@@ -379,6 +379,31 @@
     return rawCandidates.filter((el) => !rawCandidates.some((other) => other !== el && el.contains(other)));
   }
 
+  /** Armour / evasion / energy shield shown on a listing ({ armour, evasion, es }, 0 if not shown). */
+  function getDefences(row) {
+    const out = { armour: 0, evasion: 0, es: 0 };
+    for (const [key, field, label] of [
+      ["armour", "ar", /^armour\s*:\s*(\d+)/i],
+      ["evasion", "ev", /^evasion(?: rating)?\s*:\s*(\d+)/i],
+      ["es", "es", /^energy shield\s*:\s*(\d+)/i]
+    ]) {
+      const tagged = row.querySelector(`[data-field='${field}']`);
+      const fromTag = tagged && text(tagged).match(/\d+/);
+      if (fromTag) {
+        out[key] = Number(fromTag[0]);
+        continue;
+      }
+      for (const el of row.querySelectorAll(".displayProperty, .itemProperty, [class*='item-popup__property'], .property")) {
+        const m = text(el).match(label);
+        if (m) {
+          out[key] = Number(m[1]);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
   /** True when a result row is In-Person only (Direct Whisper, no Travel to Hideout / Instant Buyout). */
   function isNonInstantRow(row) {
     if (!row) return false;
@@ -453,6 +478,7 @@
     getSearchedStats,
     getModLines,
     getModText,
+    getDefences,
     addStatFilter,
     removeStatFilter,
     getSearchName,

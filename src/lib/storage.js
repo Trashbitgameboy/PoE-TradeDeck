@@ -10,6 +10,7 @@
     folders: [], // { name, asc: { game, id } | null, build? } – build: linked build, see setFolderBuild
     activeBuild: null, // name of the folder whose build the trade page compares listings with
     liveHits: [], // { id, item, price, seller, game, url, tabId, time }
+    priceHistory: {}, // search id -> [{ day: "YYYY-MM-DD", v, cur, label }] – cheapest price seen per day
     settings: {
       liveNotifications: true,
       liveSound: true,
@@ -19,6 +20,8 @@
       trackerExpireSec: 0, // 0 = never auto-remove Tracker hits; else seconds
       trackerPinMode: "price", // pinned Tracker hit: "price" (cheapest) | "stats" (best values) | "value" (values per price)
       autoConfirmDemand: false, // Tracker "Hideout": confirm the site's "item is in demand" question automatically
+      liveUpgradeOnly: false, // Live alarms only for listings better than your item (active build / upgrade search)
+      liveUpgradeMin: 5, // … by at least this many percent
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       forceInstantBuyout: false, // force status dropdown to "Instant Buyout" & hide In-Person listings
@@ -190,7 +193,31 @@
 
     // Saved searches
     addSearch: (s) => update("searches", (list) => [{ id: uid(), createdAt: Date.now(), folder: "", ...s }, ...list]),
-    removeSearch: (id) => update("searches", (list) => list.filter((s) => s.id !== id)),
+    async removeSearch(id) {
+      await update("searches", (list) => list.filter((s) => s.id !== id));
+      await update("priceHistory", ({ [id]: _gone, ...rest }) => rest);
+    },
+
+    /** Keeps the cheapest price seen per day (30 days) for a saved search. */
+    async addPrice(searchId, { v, cur, label }) {
+      const all = await get("priceHistory");
+      const list = [...(all[searchId] || [])];
+      const now = new Date();
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const last = list[list.length - 1];
+      if (last?.day === day) {
+        if (last.cur === cur && last.v <= v) return;
+        list.pop();
+      }
+      list.push({ day, v, cur, label });
+      await set("priceHistory", { ...all, [searchId]: list.slice(-30) });
+    },
+
+    /** Shopping list entry of a folder's build: { budget, cur, done } per slot. */
+    setShop: (name, slot, patch) =>
+      update("folders", (list) =>
+        list.map((f) => (f.name === name ? { ...f, shop: { ...f.shop, [slot]: { ...f.shop?.[slot], ...patch } } } : f))
+      ),
     updateSearch: (id, patch) =>
       update("searches", (list) =>
         list.map((s) => (s.id === id ? { ...s, ...(typeof patch === "function" ? patch(s) : patch) } : s))

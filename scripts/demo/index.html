@@ -246,7 +246,7 @@ body.panel-mode .popup p{display:none}
     const whisper = `@${ign} Hi, I would like to buy your ${name} ${type} listed for ${price.replace(" × ", " ")} in ${g === "poe2" ? "Standard" : "Settlers"}`;
     return `<div class="row ${rarity === "r" ? "rare" : ""}" data-id="demo-${n}">
       <div class="art" style="color:${rarity === "r" ? "var(--rare)" : "var(--unique)"}">${esc(name[0])}</div>
-      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div><div class="mods">${mod.map((m, i) => `<div class="explicitMod"><span class="lc l ${i % 2 ? "suf" : "pre"}">${i % 2 ? "S" : "P"}${(n + i) % 6 + 1}</span><span class="lc s">${esc(m)}</span></div>`).join("")}</div></div>
+      <div class="left"><div class="itemHeader"><span class="itemName">${esc(name)}</span><span class="typeLine">${esc(type)}</span></div>${/Greathelm/.test(type) ? `<div class="displayProperty">Armour: ${260 + (n % 4) * 90}</div>` : ""}<div class="mods">${mod.map((m, i) => `<div class="explicitMod"><span class="lc l ${i % 2 ? "suf" : "pre"}">${i % 2 ? "S" : "P"}${(n + i) % 6 + 1}</span><span class="lc s">${esc(m)}</span></div>`).join("")}</div></div>
       <div class="right">
         ${kind === "asking"
           ? `<span class="price" data-field="price"><small>Asking Price:</small><br>${esc(price.split(" × ")[0])}× <img alt="Chaos Orb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1"> Chaos Orb<br><small>Fee: 20,136</small><br><small style="color:#d6a33a">Item is in demand</small></span>`

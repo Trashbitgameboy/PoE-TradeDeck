@@ -1114,3 +1114,28 @@
 #td-upgrade-bar .td-upgrade-hint {
   color: #a38d6d;
 }
+
+/* ---------- resistance warning & best upgrade per price ---------- */
+.td-build-part.td-build--warn {
+  color: #ffb347;
+  font-weight: 700;
+}
+
+.resultset .row.td-value-row,
+.results .row.td-value-row {
+  position: relative;
+}
+
+.td-value-tag {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  z-index: 5;
+  padding: 2px 8px 1px;
+  border: 1px solid #62c462;
+  background: rgba(14, 34, 14, 0.92);
+  color: #9be89b;
+  font: 12px/1.2 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
