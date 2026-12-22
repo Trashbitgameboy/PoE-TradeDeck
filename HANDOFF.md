@@ -1,7 +1,6 @@
 # Übergabe: Build am Ordner (DPS & EHP vergleichen)
 
-Stand: aus `feature/build-vergleich` nach `main` übernommen. Noch **kein** Release,
-Version bleibt 0.7.4. Der CHANGELOG-Eintrag steht unter „Unreleased“.
+Stand: aus `feature/build-vergleich` nach `main` übernommen und als 0.8.0 veröffentlicht.
 
 ## Ziel (Wunsch des Nutzers)
 

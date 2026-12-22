@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-22
+
 ### Hinzugefügt
 - **Build am Ordner (DPS & EHP vergleichen):** Im Ordner-Fenster lässt sich ein Build verknüpfen, als pobb.in-, pastebin- oder poe.ninja/pob-Link oder als PoB-Code. Bei Maxroll und poe.ninja-Charakterseiten nimmt man den „Path of Building“-Export. TradeDeck liest die von PoB berechneten Werte (DPS, EHP, Leben, ES, Resistenzen) und die getragenen Items. Ohne eigenes Ordnerbild übernimmt der Ordner das Bild der Ascendancy
   - In der Seitenleiste zeigt der Ordner **⚔ DPS · 🛡 EHP** und einen Schalter **Aktiv**. Das Öffnen einer Suche aus dem Ordner aktiviert den Build ebenfalls
