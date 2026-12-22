@@ -828,6 +828,20 @@ button:hover,
   margin: 0 0 8px;
 }
 
+/* Live-Tracker: hint on its own line above the buttons */
+.live-head--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.live-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
 .live-ninja {
   display: inline-block;
   margin-top: 3px;

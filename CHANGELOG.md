@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.4] – 2026-12-22
+
+### Geändert
+- **Live-Tracker:** Der Hinweis „Noch keine Live-Treffer“ bzw. die Trefferzahl steht jetzt in voller Breite über den Knöpfen, statt links daneben gequetscht zu werden
+
 ## [0.7.3] – 2026-12-22
 
 ### Geändert
