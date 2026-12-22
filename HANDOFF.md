@@ -1,6 +1,6 @@
 # Übergabe: Build am Ordner (DPS & EHP vergleichen)
 
-Branch: `feature/build-vergleich` (basiert auf `main` v0.7.4). Noch **nicht** gemergt, **kein** Release,
+Stand: aus `feature/build-vergleich` nach `main` übernommen. Noch **kein** Release,
 Version bleibt 0.7.4. Der CHANGELOG-Eintrag steht unter „Unreleased“.
 
 ## Ziel (Wunsch des Nutzers)
@@ -41,9 +41,14 @@ Vereinbarter Ansatz (der Nutzer hat die Kombination aus 1 und 2 gewählt):
 
 ## Offen / nicht getestet
 
-1. **Weg mit PoB-Gewichten zusammen mit dem Build** (`upgradeBaseFromBuild`) ist **ungetestet**. Dafür braucht man eine echte „Trade for these items“-Suche auf der Trade-Seite.
-2. **Echte Trade-Seite:** Die Slot-Erkennung nutzt `SELECTORS.typeLine`. Zu prüfen ist, ob die Badges an echten PoE-1/2-Angeboten richtig sitzen.
-3. **PlayerStat-Namen:** Angenommen sind die PoB-Namen oben. Bei PoB2 ist zu prüfen, ob `FullDPS`/`TotalEHP`/`Spec:LifeInc` so im Export stehen. Fehlen sie, zeigt der Ordner nur Leben bzw. nichts.
+1. **Weg mit PoB-Gewichten** (`upgradeBaseFromBuild`) ist in der Demo mit einem nachgestellten
+   Suchzustand (ein Life-Gewicht) getestet: Vergleichswert, Prozente und Build Aus/Ein stimmen. Offen ist
+   eine echte „Trade for these items“-Suche.
+2. **Echte Trade-Seite:** Zu prüfen ist, ob die Badges an echten PoE-1/2-Angeboten richtig sitzen. Die
+   Slot-Zuordnung selbst ist gegen alle 2890 Ausrüstungs-Basen aus PoB (PoE 1 und 2) geprüft.
+3. **PlayerStat-Namen:** Am PoB2-Quellcode bestätigt. Offen ist ein Test mit einem echten Export.
+   `Spec:LifeInc`/`Spec:EnergyShieldInc` enthalten nur die Boni aus dem Baum, die Schätzung ist
+   dort also grob.
 4. **EHP-Schätzung** ignoriert Armour, Evasion, Block und Suppression. Möglicher Ausbau: Basis-Defenses aus den Item-Eigenschaften der Trade-Seite.
 5. **Maxroll:** Es gibt keine öffentliche API, der Nutzer nimmt den PoB-Export. **poe.ninja-Charakterseiten** (`/builds/…`) werden ebenfalls nicht gelesen, nur `poe.ninja/pob/…`.
 6. Vor dem Mergen gilt die Gewohnheit des Nutzers: **zuerst Demo bzw. Screenshots zeigen, erst nach OK pushen und releasen** (Version erhöhen, CHANGELOG „Unreleased“ → neue Version, Commit „Release X.Y.Z: …“ auf `main`; der Release-Workflow baut dann automatisch).

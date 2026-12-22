@@ -36,7 +36,8 @@
       res[el.toLowerCase()] = v === null ? null : { value: v, over: over ?? 0 };
     }
     return {
-      dps: first(s, ["FullDPS", "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage"]),
+      // PoB writes FullDPS 0 when no skill is ticked for "Full DPS": take the next number then.
+      dps: ["FullDPS", "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage"].map((n) => num(s[n])).find((v) => v > 0) ?? null,
       ehp: first(s, ["TotalEHP"]),
       life: first(s, ["Life"]),
       lifeInc: first(s, ["Spec:LifeInc"]),
@@ -57,6 +58,40 @@
   }
 
   // ---------- slot of a listing ----------
+  // Base types the general words below miss or get wrong ("Ring Mail" is no ring).
+  // Full names, checked first; taken from Path of Building's base item lists.
+  const irregular = (names) => new RegExp(`\\b(${names})\\b`, "i");
+  const RINGS = ["Ring 1", "Ring 2", "Ring 3"];
+  const IRREGULAR_RULES = [
+    [
+      irregular(
+        "ring mail|pelt mantle|chestplate|platemail|vestments|primal markings|garment|full (wyrm|dragon|wyvern)scale"
+      ),
+      ["Body Armour"]
+    ],
+    [
+      // weapons
+      irregular(
+        "ring flail|crown mace|mail breaker|plate piercer|hatchet|tomahawk|chest splitter|woodsplitter|labrys|fleshripper|" +
+          "nailed fist|awl|cat's paw|tiger's paw|hellion's paw|blinder|gouger|gut ripper|throat stabber|shadow fangs|malign fangs|void fangs|" +
+          "knife|glass shank|poignard|trisula|ambusher|sai|skean|dirk|cinquedea|" +
+          "rock breaker|tenderizer|gavel|pernach|warpick|battle pick|strife pick|mallet|morning star|steelhead|piledriver|meatgrinder|" +
+          "blunt force condenser|crushing force magnifier|impact force propagator|aberrant sledge|" +
+          "grinning fetish|sekhem|gnarled branch|lathi|rotwood oar|" +
+          "baselard|grappler|tiger hook|pecoraro|kopis|messer|machete|claymore|montante|khanda|flamberge|" +
+          "goat's horn|faun's horn|demon's horn|runic fork|trarthan cannon|conscripted instrument|trap"
+      ),
+      ["Weapon 1"]
+    ],
+    [irregular("spiked bundle|golden flame|glacial fortress|venerable defender"), ["Weapon 2"]],
+    [irregular("runic crest|golden wreath|ancient visor"), ["Helmet"]],
+    [irregular("runic gages|tethering bands|manchettes|fists of stone"), ["Gloves"]],
+    [irregular("treads|sollerets|caligae|cuisses"), ["Boots"]],
+    [irregular("golden obi"), ["Belt"]],
+    [irregular("golden hoop|abyssal signet"), RINGS],
+    [irregular("veridical chain"), ["Amulet"]]
+  ];
+
   // Order matters: "Leather Belt" is a belt, "Ringmail" a body armour, "Lion Pelt" a helmet.
   const SLOT_RULES = [
     [/\bring\b/i, ["Ring 1", "Ring 2", "Ring 3"]],
@@ -80,8 +115,8 @@
     ]
   ];
 
-  /** Slots a listing could go into, from its base type (and the build's own bases). */
-  function slotsFor(typeLine, buildItems = []) {
+  /** Slots a listing could go into, from its base type (and the build's own bases). game: "poe1" | "poe2". */
+  function slotsFor(typeLine, buildItems = [], game = "") {
     const t = (typeLine || "").trim();
     if (!t) return [];
     const same = buildItems.filter((it) => it.base && t.toLowerCase().endsWith(it.base.toLowerCase())).map((it) => it.slot);
@@ -89,7 +124,9 @@
       // A ring base also fits the other ring slot.
       return /^ring /i.test(same[0]) ? ["Ring 1", "Ring 2", "Ring 3"] : same;
     }
-    for (const [re, slots] of SLOT_RULES) if (re.test(t)) return slots;
+    // Talismans are amulets in PoE 1, but weapons in PoE 2.
+    if (game === "poe2" && /\btalisman\b/i.test(t)) return ["Weapon 1"];
+    for (const [re, slots] of [...IRREGULAR_RULES, ...SLOT_RULES]) if (re.test(t)) return slots;
     return [];
   }
 
@@ -237,7 +274,7 @@
    */
   function compare(build, listingLines, typeLine, normalize, valueOf) {
     const items = build?.items || [];
-    const slots = slotsFor(typeLine, items);
+    const slots = slotsFor(typeLine, items, build?.game);
     const worn = items.filter((it) => slots.includes(it.slot));
     if (!slots.length) return null;
     const sum = summary(build.stats);

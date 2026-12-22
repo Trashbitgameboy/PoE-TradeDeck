@@ -247,7 +247,7 @@
     if (!Object.keys(u.texts).length) return; // stat texts still loading
     const items = state.build.data.items || [];
     const row = rows.find((r) => text(r.querySelector(SELECTORS.typeLine)) || getItem(r));
-    const slots = row ? Build.slotsFor(text(row.querySelector(SELECTORS.typeLine)) || getItem(row), items) : [];
+    const slots = row ? Build.slotsFor(text(row.querySelector(SELECTORS.typeLine)) || getItem(row), items, state.build.data.game) : [];
     const worn = items.filter((it) => slots.includes(it.slot));
     if (!worn.length) return;
     const scored = worn
