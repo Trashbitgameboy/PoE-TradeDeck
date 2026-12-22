@@ -35,7 +35,7 @@
     },
     {
       "matches": ["https://*.pathofexile.com/trade*", "https://*.pathofexile2.com/trade*"],
-      "js": ["lib/storage.js", "lib/trade-site.js", "lib/pricing.js", "lib/sounds.js", "lib/upgrade.js", "content/content.js"],
+      "js": ["lib/storage.js", "lib/trade-site.js", "lib/pricing.js", "lib/sounds.js", "lib/upgrade.js", "lib/build.js", "content/content.js"],
       "css": ["content/content.css"],
       "run_at": "document_idle"
     }

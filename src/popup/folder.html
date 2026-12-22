@@ -22,6 +22,24 @@
       </div>
       <div id="dlg-grid" class="dlg-grid"></div>
 
+      <section class="dlg-build" aria-labelledby="dlg-build-head">
+        <h2 id="dlg-build-head">Build verknüpfen <small>(optional)</small></h2>
+        <p class="hint small">
+          pobb.in-, pastebin- oder poe.ninja/pob-Link oder PoB-Code. Bei Maxroll und poe.ninja-Charakterseiten dort den
+          „Path of Building“-Export nutzen. Ist der Ordner aktiv, vergleicht die Trade-Seite jedes Angebot mit deinem Item im selben Slot.
+        </p>
+        <div class="dlg-build-row">
+          <input id="dlg-build-src" placeholder="Link oder PoB-Code" autocomplete="off" spellcheck="false" />
+          <button type="button" id="dlg-build-load" class="primary">Laden</button>
+        </div>
+        <div id="dlg-build-info" class="dlg-build-info" hidden>
+          <span id="dlg-build-text"></span>
+          <button type="button" id="dlg-build-clear" class="ghost tiny" title="Build vom Ordner lösen">Entfernen</button>
+        </div>
+        <label class="check" id="dlg-build-active-row" hidden><input type="checkbox" id="dlg-build-active" checked /> Diesen Build auf der Trade-Seite verwenden (Ordner aktiv)</label>
+        <p id="dlg-build-status" class="hint small" role="status"></p>
+      </section>
+
       <p id="dlg-error" class="hint small dlg-error" role="alert"></p>
       <div class="dlg-actions">
         <button type="button" id="dlg-cancel" class="ghost">Abbrechen</button>
@@ -32,6 +50,8 @@
     <script src="../lib/storage.js"></script>
     <script src="../lib/skins.js"></script>
     <script src="../lib/ascendancy.js"></script>
+    <script src="../lib/pob.js"></script>
+    <script src="../lib/build.js"></script>
     <script src="folder.js"></script>
   </body>
 </html>

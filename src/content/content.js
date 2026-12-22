@@ -27,6 +27,7 @@
   const Pricing = globalThis.TDPricing;
   const Sounds = globalThis.TDSounds;
   const Up = globalThis.TDUpgrade;
+  const Build = globalThis.TDBuild;
 
   const state = {
     settings: Store.DEFAULTS.settings,
@@ -36,6 +37,7 @@
     ninjaError: "",
     liveArmedFor: null, // canonical URL of the live search whose first batch is done
     urlStats: { key: null, ids: [] }, // stat filter ids packed into the search URL
+    build: null, // { name, data } – build of the active folder (see lib/build.js)
     // Upgrade search (weighted sum): weights of the current search, stat texts for them,
     // and the score of the compare item chosen in the side panel.
     upgrade: { key: null, body: null, weights: [], min: null, texts: {}, labels: {}, base: null, baseLabel: "" },
@@ -48,7 +50,17 @@
 
   const normalizeDock = (pos) => (pos === "left" || pos === "window" ? pos : "right");
 
+  async function loadActiveBuild() {
+    const [name, folders] = await Promise.all([Store.get("activeBuild"), Store.get("folders")]);
+    const data = name ? folders.find((f) => f.name === name)?.build : null;
+    const page = info();
+    state.buildGame = page?.game || null;
+    // Only a build of the same game as this trade page.
+    state.build = data && (!page || data.game === page.game) ? { name, data } : null;
+  }
+
   async function loadState() {
+    await loadActiveBuild();
     state.settings = await Store.get("settings");
     state.settings.panelPosition = normalizeDock(state.settings.panelPosition);
     document.documentElement.dataset.tdSkin = state.settings.skin || "classic";
@@ -221,6 +233,31 @@
     const cur = saved?.upgrade?.current;
     state.upgrade.base = typeof cur?.score === "number" && cur.score > 0 ? cur.score : null;
     state.upgrade.baseLabel = cur?.label || "";
+    state.upgrade.baseFromBuild = false;
+  }
+
+  /**
+   * No compare item set for this upgrade search, but a build is active: score the
+   * build's own item in the listings' slot with PoB's weights (for two rings the
+   * weaker one – that's the one you would replace).
+   */
+  function upgradeBaseFromBuild(rows) {
+    const u = state.upgrade;
+    if (!state.build || !u.weights.length || (u.base !== null && !u.baseFromBuild)) return;
+    if (!Object.keys(u.texts).length) return; // stat texts still loading
+    const items = state.build.data.items || [];
+    const row = rows.find((r) => text(r.querySelector(SELECTORS.typeLine)) || getItem(r));
+    const slots = row ? Build.slotsFor(text(row.querySelector(SELECTORS.typeLine)) || getItem(row), items) : [];
+    const worn = items.filter((it) => slots.includes(it.slot));
+    if (!worn.length) return;
+    const scored = worn
+      .map((it) => ({ it, score: Up.scoreLines(Build.itemLines(it, normalizeStat, modLineValue), u.weights, u.texts, matchesStat).score }))
+      .sort((a, b) => a.score - b.score);
+    const pick = scored[0];
+    if (!(pick.score > 0)) return;
+    u.base = pick.score;
+    u.baseLabel = `Build „${state.build.name}“ · ${pick.it.slotLabel || pick.it.slot}: ${pick.it.name}`;
+    u.baseFromBuild = true;
   }
 
   /**
@@ -265,6 +302,7 @@
   const fmtScore = (v) => (Math.round(v * 10) / 10).toLocaleString("de-DE");
 
   function renderUpgrade(rows) {
+    upgradeBaseFromBuild(rows);
     const u = state.upgrade;
     if (!u.weights.length) {
       document.querySelectorAll(".td-wscore, .td-ws-best-tag").forEach((n) => n.remove());
@@ -368,6 +406,108 @@
       h.textContent = hint;
       bar.append(h);
     }
+  }
+
+  // ---------- active build: better or worse than your item? ----------
+  // Without PoB weights: estimate (EHP from life/ES/resistances, DPS only as a tendency).
+  // With weights (upgrade search) the exact score above is used instead, against the
+  // build's own item (upgradeBaseFromBuild).
+  function renderBuild(rows) {
+    // The page moved to the other game (PoE 1 <-> PoE 2): look the build up again.
+    const game = info()?.game || null;
+    if (game !== state.buildGame) {
+      state.buildGame = game;
+      loadActiveBuild().then(queueHighlight);
+    }
+    const b = state.build;
+    const estimate = b && !state.upgrade.weights.length;
+    if (!estimate) {
+      document.querySelectorAll(".td-build").forEach((n) => n.remove());
+    }
+    updateBuildBar(rows);
+    if (!estimate) return;
+
+    for (const row of rows) {
+      const lines = rowData(row).lines.filter((l) => !l.extra);
+      const typeLine = text(row.querySelector(SELECTORS.typeLine)) || getItem(row);
+      const res = Build.compare(b.data, lines, typeLine, normalizeStat, modLineValue);
+      let badge = row.querySelector(".td-build");
+      if (!res || (!res.ehp && !res.dps.trend)) {
+        badge?.remove();
+        continue;
+      }
+      const pct = res.ehp ? Math.round(res.ehp.pct * 10) / 10 : null;
+      const key = JSON.stringify([b.name, res.label, pct, res.dps.trend]);
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.className = "td-build";
+        const anchor = row.querySelector(".td-wscore") || row.querySelector(SELECTORS.price);
+        if (anchor) anchor.after(badge);
+        else row.append(badge);
+      }
+      if (badge.dataset.key === key) continue;
+      badge.dataset.key = key;
+
+      const part = (cls, label, value) => {
+        const sp = document.createElement("span");
+        sp.className = `td-build-part ${cls}`;
+        sp.textContent = `${label} ${value}`;
+        return sp;
+      };
+      const parts = [];
+      if (pct !== null && (Math.abs(pct) >= 0.5 || res.ehp.parts.length)) {
+        const dir = Math.abs(pct) < 0.5 ? "eq" : pct > 0 ? "up" : "down";
+        const val = dir === "eq" ? "± 0 %" : `${pct > 0 ? "▲ +" : "▼ −"}${Math.abs(pct).toLocaleString("de-DE")} %`;
+        parts.push(part(`td-build--${dir}`, "🛡 EHP", val));
+      }
+      const t = res.dps.trend;
+      parts.push(part(`td-build--${t > 0 ? "up" : t < 0 ? "down" : "eq"} td-build-trend`, "⚔ DPS", t > 0 ? "▲" : t < 0 ? "▼" : "±"));
+      badge.replaceChildren(...parts);
+      badge.title = [
+        `Vergleich mit deinem Item: ${res.label}`,
+        `Build „${b.name}“ (${b.data.title.replace(/^PoB:\s*/, "")})`,
+        res.ehp
+          ? `EHP: ${pct > 0 ? "+" : ""}${pct} %${res.ehp.value ? ` → ≈ ${Build.short(res.ehp.value)}` : ""}${res.ehp.parts.length ? ` (${res.ehp.parts.join(", ")})` : ""}`
+          : "EHP: Build ohne Leben/ES-Werte",
+        `DPS: ${t > 0 ? "eher mehr" : t < 0 ? "eher weniger" : "kaum Unterschied"} – grobe Tendenz aus Angriffs-/Zauber-Mods`,
+        "",
+        "Schätzung ohne Path-of-Building-Rechnung.",
+        "Genau: in PoB „Trade for these items“ öffnen – TradeDeck rechnet dann mit den PoB-Gewichten."
+      ].join("\n");
+    }
+  }
+
+  function updateBuildBar(rows) {
+    const b = state.build;
+    let bar = document.getElementById("td-build-bar");
+    if (!b || !rows.length) {
+      bar?.remove();
+      return;
+    }
+    const container = rows[0].parentElement;
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "td-build-bar";
+    }
+    const upBar = document.getElementById("td-upgrade-bar");
+    const anchor = upBar && upBar.parentElement === container.parentElement ? upBar : container;
+    if (bar.nextElementSibling !== anchor) anchor.before(bar);
+    const sum = Build.summary(b.data.stats);
+    const nums = [sum.dps !== null ? `⚔ ${Build.short(sum.dps)} DPS` : "", sum.ehp !== null ? `🛡 ${Build.short(sum.ehp)} EHP` : ""].filter(Boolean);
+    const exact = state.upgrade.weights.length > 0;
+    const mode = exact
+      ? state.upgrade.baseFromBuild
+        ? "Genau: PoB-Gewichte gegen dein Item"
+        : "PoB-Gewichte aktiv"
+      : "Schätzung je Slot (EHP aus Leben/ES/Res, DPS als Tendenz)";
+    const key = JSON.stringify([b.name, nums, mode]);
+    if (bar.dataset.key === key) return;
+    bar.dataset.key = key;
+    const title = document.createElement("b");
+    title.textContent = `Build „${b.name}“`;
+    const info2 = document.createElement("span");
+    info2.textContent = [...nums, mode].join(" · ");
+    bar.replaceChildren(title, info2);
   }
 
   /** Lines of a row that carry one of the searched stat ids (data-field="stat.<id>"). */
@@ -926,6 +1066,7 @@
     rows.forEach((row) => highlightRow(row, searched));
     priceAll(rows);
     renderUpgrade(rows);
+    renderBuild(rows);
   }
 
   // ---------- fuzzy search: auto "~" in the site's search inputs ----------
@@ -1301,6 +1442,15 @@
     }, 300);
 
     chrome.storage.onChanged.addListener(async (changes, area) => {
+      if (area === "local" && (changes.activeBuild || changes.folders)) {
+        await loadActiveBuild();
+        if (state.upgrade.baseFromBuild) {
+          state.upgrade.base = null;
+          state.upgrade.baseFromBuild = false;
+        }
+        document.querySelectorAll(".td-build").forEach((n) => n.remove());
+        queueHighlight();
+      }
       if (area === "local" && changes.searches && state.upgrade.weights.length) {
         await loadUpgradeBase();
         queueHighlight();

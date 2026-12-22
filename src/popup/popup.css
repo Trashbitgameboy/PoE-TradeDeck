@@ -2203,6 +2203,84 @@ body.dialog {
 .asc-grid.big .asc-opt small {
   font-size: 12px;
 }
+/* ---------- folder with a linked build ---------- */
+.folder-build {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 0 4px;
+  padding: 3px 6px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.folder-build.is-active {
+  border-left-color: #62c462;
+  color: var(--text);
+}
+
+.folder-build-nums {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.build-toggle {
+  flex: none;
+  white-space: nowrap;
+}
+
+.build-toggle.is-active {
+  border-color: rgba(98, 196, 98, 0.7);
+  background: rgba(20, 52, 20, 0.7);
+  color: #7fdc7f;
+}
+
+/* ---------- folder window: linked build ---------- */
+.dlg-build {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.dlg-build h2 {
+  margin: 0 0 4px;
+  color: var(--bright);
+  font: 500 15px/1.2 var(--sc);
+}
+
+.dlg-build h2 small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dlg-build-row {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.dlg-build-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.dlg-build-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-hi);
+  color: var(--bright);
+}
+
+#dlg-build-status:empty {
+  display: none;
+}
+
 .dlg-error:empty {
   display: none;
 }

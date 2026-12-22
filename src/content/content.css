@@ -1050,6 +1050,51 @@
   pointer-events: none;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
+/* ---------- active build: better / worse than your item ---------- */
+.td-build {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border: 1px solid rgba(127, 179, 213, 0.45);
+  background: rgba(12, 24, 34, 0.65);
+  color: #cfe0ec;
+  font: 12px/1.3 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+  text-align: left;
+  cursor: help;
+}
+.td-build-part {
+  white-space: nowrap;
+}
+.td-build--up {
+  color: #7fdc7f;
+}
+.td-build--down {
+  color: #e0705a;
+}
+.td-build--eq {
+  color: #a9b6bf;
+}
+.td-build-trend {
+  opacity: 0.85;
+}
+#td-build-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 6px 0 4px;
+  padding: 6px 10px;
+  border: 1px solid rgba(127, 179, 213, 0.55);
+  background: rgba(12, 24, 34, 0.78);
+  backdrop-filter: blur(4px);
+  color: #dbe7ef;
+  font: 13px/1.3 "FontinSmallCaps", "Fontin SmallCaps", "TD SC", Georgia, serif;
+}
+#td-build-bar b {
+  color: #8fc6ea;
+}
 #td-upgrade-bar {
   display: flex;
   flex-wrap: wrap;

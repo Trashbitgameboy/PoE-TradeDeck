@@ -7,7 +7,8 @@
   const DEFAULTS = {
     searches: [], // { id, name, folder, url, game: "poe1"|"poe2", createdAt, upgrade? } – upgrade: see lib/upgrade.js
     pobLast: null, // last loaded PoB build { title, game, items, loadedAt } – compare item for upgrade searches
-    folders: [], // { name, asc: { game, id } | null } – folder icons; folders also exist implicitly via searches
+    folders: [], // { name, asc: { game, id } | null, build? } – build: linked build, see setFolderBuild
+    activeBuild: null, // name of the folder whose build the trade page compares listings with
     liveHits: [], // { id, item, price, seller, game, url, tabId, time }
     settings: {
       liveNotifications: true,
@@ -220,11 +221,26 @@
         if (idx >= 0) return list.map((f, i) => (i === idx ? { ...f, asc: asc || null } : f));
         return [...list, { name, asc: asc || null }];
       }),
-    removeFolder: (name) => update("folders", (list) => list.filter((f) => f.name !== name)),
+    async removeFolder(name) {
+      await update("folders", (list) => list.filter((f) => f.name !== name));
+      if ((await get("activeBuild")) === name) await set("activeBuild", null);
+    },
     async renameFolder(from, to) {
       await update("searches", (list) => list.map((s) => (s.folder === from ? { ...s, folder: to } : s)));
-      await update("folders", (list) => list.filter((f) => f.name !== from));
+      // Keep icon and linked build under the new name.
+      await update("folders", (list) => list.map((f) => (f.name === from ? { ...f, name: to } : f)).filter((f, i, all) => all.findIndex((g) => g.name === f.name) === i));
+      if ((await get("activeBuild")) === from) await set("activeBuild", to);
     },
+    /**
+     * Linked build of a folder: { source, game, title, level, stats, items, loadedAt } or null.
+     * stats = PoB PlayerStats (Life, TotalEHP, FullDPS, …), items = equipped items (lib/pob.js).
+     */
+    setFolderBuild: (name, build) =>
+      update("folders", (list) => {
+        const idx = list.findIndex((f) => f.name === name);
+        if (idx >= 0) return list.map((f, i) => (i === idx ? { ...f, build: build || null } : f));
+        return [...list, { name, asc: null, build: build || null }];
+      }),
     reorderFolders: (dragName, targetName, allNames) =>
       update("folders", (list) => {
         const map = new Map(list.map((f) => [f.name, f]));

@@ -11,7 +11,23 @@
       { id: "s2", name: "Cheap 6-Link Body", priceLimit: "≤ 40 c", folder: "Leveling", url: "https://www.pathofexile.com/trade/search/Settlers/6Lnk", game: "poe1", league: "Settlers", createdAt: now - 3e6 },
       { id: "s3", name: "Bow +3 Arrows", priceLimit: "≤ 5 div", folder: "", url: "https://pathofexile2.com/trade/search/poe2/Standard/Bow3", game: "poe2", league: "Standard", createdAt: now - 6e5 }
     ],
-    folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" } }],
+    // "PoE 2 Monk" carries a linked build (sample numbers) and is the active one.
+    activeBuild: "PoE 2 Monk",
+    folders: [{ name: "Chase", asc: { game: "poe1", id: "Deadeye" } }, { name: "Leveling", asc: { game: "poe1", id: "Juggernaut" } }, { name: "PoE 2 Monk", asc: { game: "poe2", id: "Invoker" }, build: {
+      source: "https://pobb.in/Beispiel-Invoker", game: "poe2", title: "PoB: Invoker Lv 92", level: 92, ascendancy: "Invoker", className: "Monk",
+      stats: { Life: 3480, "Spec:LifeInc": 96, EnergyShield: 1210, "Spec:EnergyShieldInc": 140, FireResist: 75, FireResistOverCap: 12, ColdResist: 75, ColdResistOverCap: 0,
+        LightningResist: 68, ChaosResist: 9, TotalEHP: 38900, FullDPS: 864000 },
+      loadedAt: Date.now() - 36e5,
+      items: [
+        { slot: "Helmet", slotLabel: "Helm", rarity: "RARE", name: "Grim Visor", base: "Fierce Greathelm",
+          implicits: [], explicits: [{ text: "+142 to maximum Life", tags: [] }, { text: "+31% to Fire Resistance", tags: [] }, { text: "+18% to Lightning Resistance", tags: [] }, { text: "61% increased Armour", tags: [] }] },
+        { slot: "Weapon 1", slotLabel: "Waffe", rarity: "RARE", name: "Storm Fletch", base: "Gemini Bow",
+          implicits: [], explicits: [{ text: "Adds 14 to 26 Physical Damage", tags: [] }, { text: "9% increased Attack Speed", tags: [] }, { text: "+1 to Level of all Projectile Skills", tags: [] }] },
+        { slot: "Ring 1", slotLabel: "Ring 1", rarity: "RARE", name: "Doom Loop", base: "Ruby Ring",
+          implicits: [{ text: "+25% to Fire Resistance", tags: [] }], explicits: [{ text: "+58 to maximum Life", tags: [] }, { text: "+22% to Cold Resistance", tags: [] }] },
+        { slot: "Gloves", slotLabel: "Handschuhe", rarity: "RARE", name: "Rapture Grip", base: "Riveted Gloves",
+          implicits: [], explicits: [{ text: "+71 to maximum Life", tags: [] }, { text: "+29% to Lightning Resistance", tags: [] }, { text: "8% increased Attack Speed", tags: [] }] }
+      ] } }],
     liveHits: [
       { id: "lh1", rowId: "demo-2", tabId: 1, item: "Blood Price Fierce Greathelm", price: "4 × chaos", seller: "BargainBetty", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", stats: { "#% increased armour": 95, "# to maximum life": 210 }, ninja: { price: "5 c", pct: -21, cls: "good" }, time: now - 120e3 },
       { id: "lh3", rowId: "demo-3", tabId: 1, item: "Blood Price Runemastered Fierce Greathelm", price: "20 × chaos", seller: "RuneTrader", game: "poe2", url: "https://pathofexile2.com/trade/search/poe2/Standard/Qw7Rt/live", stats: { "#% increased armour": 99, "# to maximum life": 205 }, time: now - 240e3 },

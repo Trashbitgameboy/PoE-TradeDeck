@@ -1,0 +1,265 @@
+/*
+ * PoE TradeDeck – build comparison for folders with a linked build.
+ *
+ * A folder can carry a build (PoB code / pobb.in / pastebin / poe.ninja/pob link).
+ * When that folder is active, the trade page compares every listing with the item
+ * the build wears in the same slot:
+ *
+ *  - EHP: estimated from the listing's and the worn item's defensive mods (life, ES,
+ *    resistances) against the build's own numbers from the PoB export
+ *    (Life, EnergyShield, resistances, "Spec:LifeInc", TotalEHP, …).
+ *  - DPS: only a tendency (▲/▼) from common offensive mods. The exact DPS change
+ *    needs PoB's own calculation; with PoB's "Trade for these items" weights the
+ *    existing upgrade score (lib/upgrade.js) is used instead and is exact.
+ *
+ * Pure functions, no DOM, no network. Loaded as a classic script (globalThis.TDBuild)
+ * in the content script, the side panel and the folder window.
+ */
+(() => {
+  // ---------- build numbers from PoB's <PlayerStat> list ----------
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const first = (stats, names) => {
+    for (const n of names) {
+      const v = num(stats?.[n]);
+      if (v !== null) return v;
+    }
+    return null;
+  };
+
+  /** Compact summary of a build's PlayerStats (all values may be null). */
+  function summary(stats) {
+    const s = stats || {};
+    const res = {};
+    for (const el of ["Fire", "Cold", "Lightning", "Chaos"]) {
+      const v = first(s, [`${el}Resist`]);
+      const over = first(s, [`${el}ResistOverCap`]);
+      res[el.toLowerCase()] = v === null ? null : { value: v, over: over ?? 0 };
+    }
+    return {
+      dps: first(s, ["FullDPS", "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage"]),
+      ehp: first(s, ["TotalEHP"]),
+      life: first(s, ["Life"]),
+      lifeInc: first(s, ["Spec:LifeInc"]),
+      es: first(s, ["EnergyShield"]),
+      esInc: first(s, ["Spec:EnergyShieldInc"]),
+      res
+    };
+  }
+
+  /** 1240000 -> "1.24M", 45210 -> "45.2k". */
+  function short(v) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "–";
+    const a = Math.abs(v);
+    if (a >= 1e9) return `${(v / 1e9).toFixed(2).replace(/\.?0+$/, "")}B`;
+    if (a >= 1e6) return `${(v / 1e6).toFixed(2).replace(/\.?0+$/, "")}M`;
+    if (a >= 1e3) return `${(v / 1e3).toFixed(1).replace(/\.0$/, "")}k`;
+    return String(Math.round(v));
+  }
+
+  // ---------- slot of a listing ----------
+  // Order matters: "Leather Belt" is a belt, "Ringmail" a body armour, "Lion Pelt" a helmet.
+  const SLOT_RULES = [
+    [/\bring\b/i, ["Ring 1", "Ring 2", "Ring 3"]],
+    [/\b(amulet|talisman|choker|pendant|torc)\b/i, ["Amulet"]],
+    [/\b(belt|sash|vise|girdle)\b/i, ["Belt"]],
+    [/\b(boots|greaves|slippers|shoes|sandals|sabatons|leggings)\b/i, ["Boots"]],
+    [/\b(gloves|gauntlets|mitts|bracers|wraps|grips|handwraps|cuffs)\b/i, ["Gloves"]],
+    [
+      /\b(helmet|helm|greathelm|cap|hood|mask|crown|circlet|burgonet|bascinet|sallet|coif|tricorne|pelt|visage|cage|hat|veil|cowl|tiara|diadem|casque|armet)\b/i,
+      ["Helmet"]
+    ],
+    [/\b(shield|buckler|quiver|focus|targe)\b/i, ["Weapon 2"]],
+    [
+      // no leading \b: "Shortbow", "Broadsword", "Greataxe"
+      /(bow|sword|blade|sabre|falchion|scimitar|cutlass|estoc|gladius|rapier|foil|axe|cleaver|chopper|mace|hammer|maul|club|staff|quarterstaff|wand|sceptre|dagger|kris|stiletto|claw|crossbow|spear|flail|lance|trident|glaive|halberd|poleaxe|bardiche|scythe|pike|sickle|rod|totem)\b/i,
+      ["Weapon 1"]
+    ],
+    [
+      /\b(armour|plate|vest|robe|garb|coat|jerkin|brigandine|doublet|chainmail|ringmail|hauberk|raiment|regalia|silks|tunic|lamellar|mantle|cuirass|vestment|jacket|gown|leather|cloak|wrap|mail|carapace|jacket)\b/i,
+      ["Body Armour"]
+    ]
+  ];
+
+  /** Slots a listing could go into, from its base type (and the build's own bases). */
+  function slotsFor(typeLine, buildItems = []) {
+    const t = (typeLine || "").trim();
+    if (!t) return [];
+    const same = buildItems.filter((it) => it.base && t.toLowerCase().endsWith(it.base.toLowerCase())).map((it) => it.slot);
+    if (same.length) {
+      // A ring base also fits the other ring slot.
+      return /^ring /i.test(same[0]) ? ["Ring 1", "Ring 2", "Ring 3"] : same;
+    }
+    for (const [re, slots] of SLOT_RULES) if (re.test(t)) return slots;
+    return [];
+  }
+
+  // ---------- mod lines -> defensive / offensive numbers ----------
+  /** Value of a PoB mod: rolled number, or the {range:x} point of a "(a-b)" range. */
+  function pobModValue(mod, valueOf) {
+    const v = valueOf(mod.text);
+    if (v !== null && Number.isFinite(v)) return v;
+    const m = mod.text.match(/\(\s*([-+]?[\d.]+)\s*[-–]\s*([-+]?[\d.]+)\s*\)/);
+    if (!m) return null;
+    const tag = (mod.tags || []).find((t) => t.startsWith("range:"));
+    const r = tag ? Number(tag.slice(6)) : 0.5;
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    return a + (b - a) * (Number.isFinite(r) ? r : 0.5);
+  }
+
+  /** Lines ({ norm, value }) of a build item. */
+  function itemLines(item, normalize, valueOf) {
+    return [...(item?.implicits || []), ...(item?.explicits || [])].map((m) => ({
+      norm: normalize(m.text),
+      value: pobModValue(m, valueOf)
+    }));
+  }
+
+  const ELEMENTS = ["fire", "cold", "lightning"];
+
+  /** Life / ES / resistance contributions of mod lines. */
+  function defence(lines) {
+    const d = { life: 0, lifeInc: 0, es: 0, esInc: 0, res: { fire: 0, cold: 0, lightning: 0, chaos: 0 } };
+    for (const l of lines) {
+      const v = l?.value;
+      if (v === null || v === undefined || !Number.isFinite(v)) continue;
+      const n = l.norm || "";
+      if (/^# to maximum life$/.test(n)) d.life += v;
+      else if (/^#% increased maximum life$/.test(n)) d.lifeInc += v;
+      else if (/^# to maximum energy shield$/.test(n)) d.es += v;
+      else if (/^#% increased maximum energy shield$/.test(n)) d.esInc += v;
+      else if (/^#% to all resistances$/.test(n)) {
+        for (const e of [...ELEMENTS, "chaos"]) d.res[e] += v;
+      } else if (/^#% to all elemental resistances$/.test(n)) {
+        for (const e of ELEMENTS) d.res[e] += v;
+      } else {
+        const one = n.match(/^#% to (fire|cold|lightning|chaos) resistance$/);
+        const two = n.match(/^#% to (fire|cold|lightning) and (fire|cold|lightning) resistances$/);
+        if (one) d.res[one[1]] += v;
+        else if (two) {
+          d.res[two[1]] += v;
+          d.res[two[2]] += v;
+        }
+      }
+    }
+    return d;
+  }
+
+  // Rough value of common offensive mods (per point). Only used for a ▲/▼ tendency.
+  const OFFENCE = [
+    [/^# to level of all .*(gems|skills)$/, 8],
+    [/^#% increased (attack|cast) speed$/, 1],
+    [/^#% increased critical (strike|hit) chance/, 0.4],
+    [/^#% to critical (strike multiplier|damage bonus)/, 0.6],
+    [/^adds # to # .*damage/, 0.15],
+    [/^#% increased .*damage$/, 0.4],
+    [/^gain #% of .*damage as extra/, 1.5],
+    [/^#% increased (projectile speed|area of effect)$/, 0.1],
+    [/^# to (strength|dexterity|intelligence)$/, 0.05]
+  ];
+
+  function offence(lines) {
+    let score = 0;
+    for (const l of lines) {
+      const v = l?.value;
+      if (v === null || v === undefined || !Number.isFinite(v)) continue;
+      const n = l.norm || "";
+      if (/taken|of enemies|enemies|minions? deal/.test(n)) continue;
+      const rule = OFFENCE.find(([re]) => re.test(n));
+      if (rule) score += v * rule[1];
+    }
+    return score;
+  }
+
+  // ---------- comparison ----------
+  /**
+   * EHP factor when the worn item's lines are swapped for the listing's lines.
+   * Life/ES: flat values scaled by the build's "increased" total, "% increased" on the
+   * base pool. Resistances: damage taken (1 − res) per element, capped (the build's
+   * current value plus over-cap decides how much a loss hurts). The four damage types
+   * count equally. Returns { factor, parts } or null without build numbers.
+   */
+  function ehpChange(sum, worn, cand) {
+    if (!sum || !(sum.life > 0 || sum.es > 0)) return null;
+    const parts = [];
+    const pool = (sum.life || 0) + (sum.es || 0);
+    const lifeInc = sum.lifeInc ?? 100;
+    const esInc = sum.esInc ?? 100;
+    const lifeBase = (sum.life || 0) / (1 + lifeInc / 100);
+    const esBase = (sum.es || 0) / (1 + esInc / 100);
+    const dLife = (cand.life - worn.life) * (1 + lifeInc / 100) + lifeBase * ((cand.lifeInc - worn.lifeInc) / 100);
+    const dEs = sum.es > 0 ? (cand.es - worn.es) * (1 + esInc / 100) + esBase * ((cand.esInc - worn.esInc) / 100) : 0;
+    if (Math.round(dLife)) parts.push(`Leben ${dLife > 0 ? "+" : "−"}${Math.abs(Math.round(dLife))}`);
+    if (Math.round(dEs)) parts.push(`ES ${dEs > 0 ? "+" : "−"}${Math.abs(Math.round(dEs))}`);
+    const poolFactor = pool > 0 ? Math.max(0.01, (pool + dLife + dEs) / pool) : 1;
+
+    let resSum = 0;
+    let count = 0;
+    for (const e of [...ELEMENTS, "chaos"]) {
+      const cur = sum.res?.[e];
+      if (!cur) continue;
+      const delta = cand.res[e] - worn.res[e];
+      const capped = cur.over > 0 || (e !== "chaos" && cur.value >= 75);
+      const cap = capped ? cur.value : 75;
+      const raw = cur.value + Math.max(0, cur.over || 0);
+      const now = Math.min(cap, cur.value);
+      const next = Math.min(cap, raw + delta);
+      const taken = (r) => Math.max(0.01, 1 - r / 100);
+      resSum += taken(now) / taken(next);
+      count++;
+      if (Math.round(next - now)) parts.push(`${RES_DE[e]} ${next - now > 0 ? "+" : "−"}${Math.abs(Math.round(next - now))} %`);
+      else if (delta && capped) parts.push(`${RES_DE[e]} ${delta > 0 ? "+" : "−"}${Math.abs(Math.round(delta))} % (Overcap)`);
+    }
+    const resFactor = count ? resSum / count : 1;
+    return { factor: poolFactor * resFactor, parts };
+  }
+
+  const SLOT_DE = {
+    "Weapon 1": "Waffe",
+    "Weapon 2": "Offhand",
+    Helmet: "Helm",
+    "Body Armour": "Rüstung",
+    Gloves: "Handschuhe",
+    Boots: "Stiefel",
+    Amulet: "Amulett",
+    "Ring 1": "Ring 1",
+    "Ring 2": "Ring 2",
+    "Ring 3": "Ring 3",
+    Belt: "Gürtel"
+  };
+
+  const RES_DE = { fire: "Feuer-Res", cold: "Kälte-Res", lightning: "Blitz-Res", chaos: "Chaos-Res" };
+
+  /**
+   * Compares a listing (its mod lines) with the build's item(s) in the matching slot.
+   * Returns { slot, label, ehp: { pct, value, parts } | null, dps: { trend, delta } } or null.
+   * For several possible slots (rings) the one where the listing helps most is used.
+   */
+  function compare(build, listingLines, typeLine, normalize, valueOf) {
+    const items = build?.items || [];
+    const slots = slotsFor(typeLine, items);
+    const worn = items.filter((it) => slots.includes(it.slot));
+    if (!slots.length) return null;
+    const sum = summary(build.stats);
+    const candDef = defence(listingLines);
+    const candOff = offence(listingLines);
+    const options = (worn.length ? worn : [null]).map((it) => {
+      const lines = it ? itemLines(it, normalize, valueOf) : [];
+      const wornDef = defence(lines);
+      const e = ehpChange(sum, wornDef, candDef);
+      const dOff = candOff - offence(lines);
+      return { it, e, dOff };
+    });
+    options.sort((a, b) => (b.e?.factor ?? 1) - (a.e?.factor ?? 1) || b.dOff - a.dOff);
+    const best = options[0];
+    const pct = best.e ? (best.e.factor - 1) * 100 : null;
+    return {
+      slot: best.it?.slot || slots[0],
+      label: best.it ? `${best.it.slotLabel || best.it.slot}: ${best.it.name}` : `${SLOT_DE[slots[0]] || slots[0]} (leer im Build)`,
+      ehp: best.e ? { pct, value: sum.ehp ? sum.ehp * best.e.factor : null, parts: best.e.parts } : null,
+      dps: { trend: Math.abs(best.dOff) < 0.5 ? 0 : best.dOff > 0 ? 1 : -1, delta: best.dOff }
+    };
+  }
+
+  globalThis.TDBuild = { summary, short, slotsFor, itemLines, pobModValue, defence, offence, ehpChange, compare };
+})();

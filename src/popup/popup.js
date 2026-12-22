@@ -108,6 +108,8 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
   })
 );
 
+const Build = globalThis.TDBuild;
+
 // ---------- folders (dialog window: popup/folder.html) ----------
 const Asc = globalThis.TDAsc;
 
@@ -119,7 +121,7 @@ function openFolderDialog(name = "", { thenSave = false } = {}) {
   if (thenSave) params.set("save", "1"); // put the pending search into the new folder
   const query = params.toString();
   const url = chrome.runtime.getURL(`popup/folder.html${query ? `?${query}` : ""}`);
-  chrome.windows.create({ url, type: "popup", width: 600, height: 680 });
+  chrome.windows.create({ url, type: "popup", width: 600, height: 860 });
 }
 $("#folder-new").addEventListener("click", () => openFolderDialog());
 
@@ -147,11 +149,12 @@ async function toggleFolderCollapsed(name) {
 }
 
 async function renderSearches() {
-  const [all, folders, collapsed, { activeLive }] = await Promise.all([
+  const [all, folders, collapsed, { activeLive }, activeBuild] = await Promise.all([
     Store.get("searches"),
     Store.get("folders"),
     getCollapsedFolders(),
-    chrome.storage.local.get("activeLive")
+    chrome.storage.local.get("activeLive"),
+    Store.get("activeBuild")
   ]);
   const liveMap = activeLive && typeof activeLive === "object" ? activeLive : {};
   const activeLiveCount = Object.keys(liveMap).length;
@@ -273,6 +276,42 @@ async function renderSearches() {
     }
 
     box.append(head);
+
+    // Linked build: numbers + "active" switch (the trade page compares listings with it).
+    const fb = folder ? meta.get(folder)?.build : null;
+    if (fb) {
+      const on = activeBuild === folder;
+      const sum = Build.summary(fb.stats);
+      const nums = [
+        sum.dps !== null ? `⚔ ${Build.short(sum.dps)} DPS` : "",
+        sum.ehp !== null ? `🛡 ${Build.short(sum.ehp)} EHP` : sum.life !== null ? `♥ ${Build.short(sum.life)} Leben` : ""
+      ].filter(Boolean);
+      box.append(
+        el(
+          "div",
+          { className: `folder-build${on ? " is-active" : ""}` },
+          el("button", {
+            type: "button",
+            className: `ghost tiny build-toggle${on ? " is-active" : ""}`,
+            role: "switch",
+            ariaChecked: String(on),
+            title: on
+              ? "Build aktiv: Die Trade-Seite vergleicht Angebote mit deinen Items. Klicken zum Ausschalten."
+              : "Build aktivieren: Die Trade-Seite vergleicht Angebote mit den Items dieses Builds.",
+            textContent: on ? "◉ Aktiv" : "○ Aktivieren",
+            onclick: async () => {
+              await Store.set("activeBuild", on ? null : folder);
+              renderSearches();
+            }
+          }),
+          el("span", {
+            className: "folder-build-nums",
+            textContent: nums.join(" · ") || fb.title.replace(/^PoB:\s*/, ""),
+            title: `${fb.title.replace(/^PoB:\s*/, "")} · ${fb.items.length} Items · geladen ${new Date(fb.loadedAt).toLocaleString("de-DE")}`
+          })
+        )
+      );
+    }
     if (isCollapsed) return;
 
     if (folder && !items.length) {
@@ -280,7 +319,11 @@ async function renderSearches() {
     }
 
     items.forEach((s) => {
-      const open = () => chrome.tabs.create({ url: s.url });
+      const open = async () => {
+        // Opening a search of a folder with a linked build makes that build the active one.
+        if (fb && activeBuild !== folder) await Store.set("activeBuild", folder);
+        chrome.tabs.create({ url: s.url });
+      };
       const isLive = Number.isInteger(liveMap[s.id]);
       const toggleLive = async () => {
         const res = await chrome.runtime.sendMessage({ type: "toggle-live", searchId: s.id, url: s.url });
@@ -1280,7 +1323,7 @@ $("#reset-app").addEventListener("click", async (e) => {
 // Keep the lists in sync when the trade page changes data while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.searches || changes.folders || changes.activeLive) {
+  if (changes.searches || changes.folders || changes.activeLive || changes.activeBuild) {
     renderSearches();
     renderActiveLive();
   }

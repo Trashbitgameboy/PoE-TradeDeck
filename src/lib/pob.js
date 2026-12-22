@@ -32,6 +32,10 @@
         }
       }
     }
+    if (/^https?:\/\/(?:www\.)?maxroll\.gg\//i.test(v))
+      throw new Error("Maxroll-Planer lassen sich nicht direkt auslesen. Im Planer „Export → Path of Building“ wählen und den Code hier einfügen.");
+    if (/^https?:\/\/(?:www\.)?poe\.ninja\/(?:poe2\/)?builds\//i.test(v))
+      throw new Error("poe.ninja-Charakterseiten lassen sich nicht direkt auslesen. Dort auf „Path of Building“ klicken und den Code (oder einen poe.ninja/pob-Link) hier einfügen.");
     if (/^https?:\/\//i.test(v)) throw new Error("Unbekannter Link. Unterstützt: pobb.in, pastebin.com, poe.ninja/pob – oder der PoB-Code direkt.");
     return v;
   }
@@ -153,8 +157,24 @@
       items.push({ slot: slotName, slotLabel: SLOT_DE[slotName] || slotName, ...item });
     });
 
+    // Numbers PoB calculated for the build (Life, EnergyShield, TotalEHP, FullDPS, …).
+    const stats = {};
+    build?.querySelectorAll(":scope > PlayerStat").forEach((ps) => {
+      const v = Number(ps.getAttribute("value"));
+      const k = ps.getAttribute("stat");
+      if (k && Number.isFinite(v)) stats[k] = v;
+    });
+
     const title = [cls, level && `Lv ${level}`].filter(Boolean).join(" ");
-    return { game, title: title ? `PoB: ${title}` : "PoB-Build", ascendancy: build?.getAttribute("ascendClassName") || "", className: build?.getAttribute("className") || "", items };
+    return {
+      game,
+      title: title ? `PoB: ${title}` : "PoB-Build",
+      ascendancy: build?.getAttribute("ascendClassName") || "",
+      className: build?.getAttribute("className") || "",
+      level: Number(level) || null,
+      stats,
+      items
+    };
   }
 
   // ---------- 4. items -> trade queries ----------
