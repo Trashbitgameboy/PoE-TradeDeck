@@ -1,6 +1,6 @@
 # Übergabe: Build am Ordner (DPS & EHP vergleichen)
 
-Stand: aus `feature/build-vergleich` nach `main` übernommen und als 0.8.0 veröffentlicht.
+Stand: aus `feature/build-vergleich` nach `main` übernommen und veröffentlicht (Build-Vergleich 0.8.0, Upgrade-Helfer, Teilen und Preisverlauf 0.9.0).
 
 ## Ziel (Wunsch des Nutzers)
 

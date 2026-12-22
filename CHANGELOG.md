@@ -4,6 +4,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.0] – 2026-12-22
+
 ### Hinzugefügt
 - **Alarm nur bei Upgrades** (⚙ → Live-Alarme): Benachrichtigung und Ton nur, wenn ein Live-Treffer mindestens X % besser ist als dein Item (aktiver Build oder gewichtete Suche). Ohne PoB-Gewichte zählt auch eine DPS-Tendenz nach oben. Alle anderen Treffer stehen still im Tracker
 - **Warnung „Res-Cap verloren“:** Fällt eine Resistenz durch den Tausch unter dein Cap, steht das direkt am Angebot
