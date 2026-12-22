@@ -956,10 +956,11 @@ async function renderLive() {
   const tpBtn = $("#live-auto-confirm");
   const tpOn = Boolean(settings.autoConfirmDemand);
   tpBtn.classList.toggle("is-active", tpOn);
-  tpBtn.setAttribute("aria-pressed", String(tpOn));
+  tpBtn.setAttribute("aria-checked", String(tpOn));
+  tpBtn.querySelector(".tp-state").textContent = tpOn ? "An" : "Aus";
   tpBtn.title = tpOn
-    ? "In-Demand-Teleport: an. „Hideout“ im Tracker bestätigt die Rückfrage der Trade-Seite („Item is in demand“) automatisch. Klicken zum Ausschalten."
-    : "In-Demand-Teleport: aus. Bei Items mit „Item is in demand“ fragt die Trade-Seite vor dem Teleport nach. Klicken, damit „Hideout“ im Tracker die Rückfrage automatisch bestätigt.";
+    ? "Sofort-TP an: „Hideout“ im Tracker teleportiert immer – auch wenn die Trade-Seite wegen „Item is in demand“ nachfragt. Klicken zum Ausschalten."
+    : "Sofort-TP aus: Bei „Item is in demand“ fragt die Trade-Seite vor dem Teleport nach. Klicken zum Einschalten.";
   const soundBtn = $("#live-sound-toggle");
   if (soundBtn) {
     const on = Boolean(settings.liveSound);
@@ -1007,8 +1008,9 @@ async function renderLive() {
             autoConfirm: Boolean(settings.autoConfirmDemand)
           });
           if (res?.ok) {
-            btn.textContent = "Hideout ✓";
-            setTimeout(() => (btn.textContent = "Hideout"), 1600);
+            const label = btn.textContent;
+            btn.textContent = `${label} ✓`;
+            setTimeout(() => (btn.textContent = label), 1600);
             return;
           }
         } catch {
@@ -1047,8 +1049,10 @@ async function renderLive() {
         ),
         el("button", {
           className: "primary",
-          textContent: "Hideout",
-          title: "Direkt ins Hideout reisen (klickt „Travel to Hideout“ am Angebot)",
+          textContent: settings.autoConfirmDemand ? "✈ Hideout" : "Hideout",
+          title: settings.autoConfirmDemand
+            ? "Direkt ins Hideout reisen – Sofort-TP ist an, eine „In demand“-Rückfrage wird automatisch bestätigt"
+            : "Direkt ins Hideout reisen (klickt „Travel to Hideout“ am Angebot)",
           onclick: travelHideout
         }),
         h.url || Number.isInteger(h.tabId)

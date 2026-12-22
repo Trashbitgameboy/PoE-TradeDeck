@@ -3054,5 +3054,51 @@ button.danger:hover {
 
 /* "✈ Sofort-TP" next to the sound button: same active look as the pin buttons (per skin above) */
 .live-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   white-space: nowrap;
+}
+
+/* small on/off switch inside the "✈ Sofort-TP" button */
+.tp-switch {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  opacity: 0.75;
+}
+
+.tp-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.15s;
+}
+
+.live-toggle.is-active .tp-switch {
+  opacity: 1;
+  background: rgba(127, 220, 127, 0.25);
+}
+
+.live-toggle.is-active .tp-switch::after {
+  transform: translateX(10px);
+}
+
+.tp-state {
+  font-weight: 700;
+}
+
+[data-skin="pixel"] .tp-switch,
+[data-skin="pixel"] .tp-switch::after,
+[data-skin="pob"] .tp-switch,
+[data-skin="pob"] .tp-switch::after {
+  border-radius: 0;
 }

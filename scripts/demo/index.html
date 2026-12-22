@@ -116,6 +116,11 @@ body:not(.panel-collapsed) #td-dock-toggle{opacity:0;pointer-events:none;transfo
 .profile-link{font-size:14px;color:var(--muted)}
 .profile-link a{color:var(--ink);text-decoration:none}
 .whisper-btn{min-height:38px;padding:0 12px;border:1px solid var(--line-hi);background:linear-gradient(#3a2a19,#1f150c);color:#d9c19a;font:500 15px var(--sc)}
+.demo-confirm{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:100010;width:min(360px,calc(100vw - 24px));padding:16px;border:1px solid #6b4a26;background:#0d0b09;box-shadow:0 0 0 1px #000,0 20px 60px #000;color:var(--ink);font-size:15px}
+.demo-confirm p{margin:0 0 12px}
+.demo-confirm b{color:#d6a33a}
+.demo-confirm div{display:flex;justify-content:flex-end;gap:8px}
+.demo-confirm button{min-height:38px;padding:0 16px;border:1px solid var(--line-hi);background:linear-gradient(#3a2a19,#1f150c);color:#d9c19a;font:500 15px var(--sc)}
 .whisper-btn:hover{color:var(--bright);background:linear-gradient(#4b3520,#2a1c10)}
 .popup{position:sticky;top:18px;align-self:start}
 .popup .frame{border:1px solid var(--line-hi);box-shadow:0 0 0 1px #000,0 10px 40px #000}
@@ -219,7 +224,7 @@ body.panel-mode .popup p{display:none}
       ["Death Song", "Gemini Bow", ["Bow Attacks fire 3 additional Arrows", "18% increased Attack Speed", "Adds 12 to 24 Physical Damage"], "12 × exalted", "Wraeclast_Wren", "r"]
     ],
     live: [
-      ["Kaom's Heart", "Glorious Plate", ["+500 to maximum Life", "+25% to Fire Resistance"], "4 × divine", "FlipMaster"],
+      ["Kaom's Heart", "Glorious Plate", ["+500 to maximum Life", "+25% to Fire Resistance"], "3120 × chaos", "FlipMaster", "u", "asking"],
       ["Rage Hold", "Stealth Gloves", ["+75 to maximum Life", "+40% to Cold Resistance"], "20 × chaos", "SnipeQueen", "r"],
       ["The Taming", "Prismatic Ring", ["+20% to all Elemental Resistances"], "35 × chaos", "PriceFixer99"],
       ["Ashes of the Stars", "Onyx Amulet", ["+30% to Quality of all Skill Gems", "+1 to Level of all Skill Gems"], "18 × divine", "AtlasAndy"]
@@ -246,6 +251,7 @@ body.panel-mode .popup p{display:none}
           ? `<span class="price" data-field="price"><small>Asking Price:</small><br>${esc(price.split(" × ")[0])}× <img alt="Chaos Orb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1"> Chaos Orb<br><small>Fee: 20,136</small><br><small style="color:#d6a33a">Item is in demand</small></span>`
           : `<span class="price" data-field="price"><small>Exact Price:</small> ${esc(price)}</span>`}
         <span class="profile-link">IGN: <a href="/account/view-profile/${encodeURIComponent(seller)}">${esc(seller)}</a></span>
+        <button class="btn whisper-btn travel-btn" data-seller="${esc(seller)}">Travel to Hideout</button>
         <button class="btn whisper-btn" data-whisper="${esc(whisper)}">Direct Whisper</button>
       </div></div>`;
   }
@@ -322,7 +328,37 @@ body.panel-mode .popup p{display:none}
     $("results").insertAdjacentHTML("afterbegin", rowHtml(it, game));
   };
 
+  // Mimics the trade site's travel flow: items "in demand" ask again in a dialog first.
+  function demoToast(msg) {
+    const t = document.createElement("div");
+    t.className = "td-toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+  function askInDemand(seller) {
+    document.querySelector(".demo-confirm")?.remove();
+    const d = document.createElement("div");
+    d.className = "demo-confirm";
+    d.setAttribute("role", "dialog");
+    d.innerHTML = `<p><b>This item is in demand.</b><br>Other players may already be travelling to this seller. Travel to the hideout anyway?</p>
+      <div><button type="button" data-a="no">No</button><button type="button" data-a="yes">Yes</button></div>`;
+    d.addEventListener("click", (e) => {
+      const a = e.target.closest("button")?.dataset.a;
+      if (!a) return;
+      d.remove();
+      if (a === "yes") demoToast(`✈ Teleport ins Hideout von ${seller}`);
+    });
+    document.body.appendChild(d);
+  }
   $("results").addEventListener("click", (e) => {
+    const tb = e.target.closest(".travel-btn");
+    if (tb) {
+      const row = tb.closest(".row");
+      if (/in demand/i.test(row?.textContent || "")) askInDemand(tb.dataset.seller);
+      else demoToast(`✈ Teleport ins Hideout von ${tb.dataset.seller}`);
+      return;
+    }
     const b = e.target.closest(".whisper-btn");
     if (!b) return;
     navigator.clipboard.writeText(b.dataset.whisper).catch(() => {});

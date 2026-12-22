@@ -999,10 +999,7 @@
         sendResponse({ ok: false, error: "Angebot nicht mehr sichtbar" });
         return;
       }
-      const btn =
-        [...row.querySelectorAll("button, a")].find((b) =>
-          /\b(travel to hideout|versteck|hideout|direct whisper)\b/i.test(b.textContent || "")
-        ) || row.querySelector(".whisper-btn, .direct-btn");
+      const btn = findTravelButton(row);
       if (!btn) {
         sendResponse({ ok: false, error: "Hideout-Button nicht gefunden" });
         return;
@@ -1015,12 +1012,24 @@
     }
   });
 
-  // ---------- "In-Demand-Teleport immer bestätigen" ----------
-  // For in-demand items the site asks again before travelling. After a Tracker "Hideout"
-  // click (setting on) TradeDeck answers that question for a few seconds, whichever form
-  // it takes: a confirm() dialog (answered by content/page-confirm.js in the page's own
-  // world), a dialog of the page, or the button itself asking for a second click.
-  const CONFIRM_WINDOW_MS = 6000;
+  /** The row's travel button: "Travel to Hideout" first, "Direct Whisper" as fallback. */
+  function findTravelButton(row) {
+    const btns = [...row.querySelectorAll("button, a")];
+    return (
+      btns.find((b) => /\b(travel to hideout|versteck|hideout)\b/i.test(b.textContent || "")) ||
+      btns.find((b) => /\bdirect whisper\b/i.test(b.textContent || "")) ||
+      row.querySelector(".whisper-btn, .direct-btn")
+    );
+  }
+
+  // ---------- Live-Tracker "✈ Sofort-TP" (toggle) ----------
+  // For in-demand items the site asks again before travelling. While the toggle is on, a
+  // Tracker "Hideout" click always travels: for a few seconds TradeDeck answers that
+  // question, whichever form it takes – a confirm() dialog (answered by
+  // content/page-confirm.js in the page's own world), a dialog of the page, the button
+  // asking for a second click, or just a notice next to the same button.
+  // Clicks directly on the trade page are never touched.
+  const CONFIRM_WINDOW_MS = 10000;
   const CONFIRM_TEXT = /in demand|are you sure|sure you want|really|anyway|wirklich|sicher|trotzdem|bestätig|confirm/i;
   const YES_BUTTON = /^(?:yes|ok|okay|confirm|continue|proceed|travel|teleport|go|ja|bestätigen|fortfahren|weiter|trotzdem)\b|travel to hideout|travel anyway|trotzdem/i;
   const NO_BUTTON = /\b(?:no|cancel|close|nein|abbrechen|schließen)\b/i;
@@ -1028,7 +1037,13 @@
     "[role='dialog'], [role='alertdialog'], .modal, [class*='modal'], [class*='dialog'], [class*='confirm'], [class*='popover'], [class*='tooltip']";
 
   function autoConfirmTravel(row, firstBtn) {
-    const until = Date.now() + CONFIRM_WINDOW_MS;
+    const startedAt = Date.now();
+    const until = startedAt + CONFIRM_WINDOW_MS;
+    let reclicked = false;
+    // Labels that were already there (e.g. "Item is in demand" in the price box) don't count
+    // as the site asking – only notices that appear after the click do.
+    const NOTICE_SEL = `${DIALOG_SEL}, [class*='notice'], [class*='warning'], [class*='alert']`;
+    const before = new Set(document.querySelectorAll(NOTICE_SEL));
     document.documentElement.dataset.tdAutoConfirm = String(until);
     const btnText = text(firstBtn);
     const yesIn = (box) =>
@@ -1056,6 +1071,23 @@
         if (again) {
           again.click();
           return `Button: ${text(again)}`;
+        }
+      }
+      // 3. The page only shows a notice ("Item is in demand – click again") and keeps the
+      //    same button: click the travel button once more.
+      if (!reclicked && row.isConnected && Date.now() - startedAt > 250) {
+        const notice = [...document.querySelectorAll(NOTICE_SEL)].find(
+          (d) =>
+            !before.has(d) &&
+            !d.closest(OWN_SEL) &&
+            d.getClientRects().length &&
+            /in demand|gefragt|nachgefragt/i.test(d.textContent || "")
+        );
+        const btn = firstBtn.isConnected ? firstBtn : findTravelButton(row);
+        if (notice && btn && !btn.disabled) {
+          reclicked = true;
+          btn.click();
+          return `erneuter Klick: ${text(btn)}`;
         }
       }
       return "";

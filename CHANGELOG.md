@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.3] – 2026-12-22
+
+### Geändert
+- **Live-Tracker `✈ Sofort-TP` ist jetzt ein echter An/Aus-Schalter:** Der Knopf zeigt einen Schiebeschalter und „An“/„Aus“. Solange er an ist, heißt der Tracker-Knopf „✈ Hideout“ und **teleportiert immer**, auch wenn die Trade-Seite wegen „Item is in demand“ nachfragt. Klicks direkt auf der Trade-Seite fragen weiter wie gewohnt nach
+- Die Rückfrage wird jetzt 10 statt 6 Sekunden lang automatisch bestätigt. Neu erkannt wird auch der Fall, dass die Seite nur einen Hinweis einblendet und denselben Reise-Button noch einmal braucht. Am Angebot wird „Travel to Hideout“ jetzt vor „Direct Whisper“ gewählt
+
 ## [0.7.2] – 2026-12-20
 
 ### Behoben
