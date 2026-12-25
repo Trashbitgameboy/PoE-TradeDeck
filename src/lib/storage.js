@@ -25,7 +25,7 @@
       highlightMods: true,
       ninjaPrices: true, // compare listings with poe.ninja and mark the cheapest
       forceInstantBuyout: false, // force status dropdown to "Instant Buyout" & hide In-Person listings
-      fuzzySearch: true, // put "~" in front of trade-site search inputs (full-text search)
+      fuzzySearch: true, // put "~" in front of what is typed into "+ Add Stat Filter" (full-text search)
       skin: "classic",
       panelPosition: "right", // "right" | "left" | "bottom" | "window"
       updateCheck: true, // look for new GitHub releases (see lib/update.js)

@@ -1172,7 +1172,7 @@
     recordPrice(rows);
   }
 
-  // ---------- fuzzy search: auto "~" in the site's search inputs ----------
+  // ---------- fuzzy search: auto "~" in the "+ Add Stat Filter" input ----------
   // The trade site treats a leading "~" as a fuzzy, word-by-word search
   // ("cold fire res" finds "+#% to Fire and Cold Resistances").
   // Start with a space to search exactly as typed.

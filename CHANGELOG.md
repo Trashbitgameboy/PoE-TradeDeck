@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.1] – 2026-12-25
+
+### Geändert
+- **Volltextsuche nur noch in „+ Add Stat Filter“:** Die Item-Suche und alle anderen Felder bekommen kein `~` mehr vorangestellt
+
 ## [0.9.0] – 2026-12-22
 
 ### Hinzugefügt
